@@ -1,0 +1,21 @@
+{
+  "name": "team-apex-alumni-website",
+  "version": "1.0.0",
+  "description": "GIET University Alumni Network - Official Global Community",
+  "type": "module",
+  "scripts": {
+    "start": "npx serve .",
+    "test": "echo \"No tests configured\" && exit 0"
+  },
+  "keywords": [
+    "alumni",
+    "university",
+    "giet",
+    "community"
+  ],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@vercel/speed-insights": "^1.0.0"
+  }
+}
