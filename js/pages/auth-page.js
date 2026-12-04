@@ -5,16 +5,21 @@
  * ==========================================================================
  */
 
-import { login, signup, resetPassword, getCurrentUser, onAuthStateChange } from '../auth.js';
-import { showToast } from '../nav.js';
+import { login, signup, resetPassword, onAuthStateChange } from '../auth.js';
+import { showToast, openAccessibleModal, closeAccessibleModal } from '../nav.js';
 
 document.addEventListener('DOMContentLoaded', () => {
-  // If already logged in, redirect to profile
+  // If already logged in before visiting login/signup from elsewhere, go to profile
   onAuthStateChange((user) => {
     if (user && !window.location.search.includes('redirect=false')) {
-      // If coming to login while already authenticated, redirect to profile
-      // Allow user to stay if they explicitly want to
-      if (document.referrer.includes('login.html') || document.referrer.includes('signup.html')) {
+      let safeRef = '';
+      try {
+        if (document.referrer && new URL(document.referrer).origin === window.location.origin) {
+          safeRef = document.referrer;
+        }
+      } catch (_) {}
+
+      if (safeRef && !safeRef.includes('login.html') && !safeRef.includes('signup.html')) {
         window.location.href = 'profile.html';
       }
     }
@@ -38,9 +43,13 @@ function initLoginForm() {
     const submitBtn = form.querySelector('button[type="submit"]');
 
     if (!email || !password) {
+      if (!email) document.getElementById('login-email')?.setAttribute('aria-invalid', 'true');
+      if (!password) document.getElementById('login-password')?.setAttribute('aria-invalid', 'true');
       showAlert(alertBox, 'Please provide both email and password.', 'error');
       return;
     }
+    document.getElementById('login-email')?.removeAttribute('aria-invalid');
+    document.getElementById('login-password')?.removeAttribute('aria-invalid');
 
     try {
       submitBtn.disabled = true;
@@ -85,14 +94,18 @@ function initSignupForm() {
     }
 
     if (confirmPassword && password !== confirmPassword) {
+      document.getElementById('signup-confirm-password')?.setAttribute('aria-invalid', 'true');
       showAlert(alertBox, 'Passwords do not match.', 'error');
       return;
     }
+    document.getElementById('signup-confirm-password')?.removeAttribute('aria-invalid');
 
     if (password.length < 6) {
+      document.getElementById('signup-password')?.setAttribute('aria-invalid', 'true');
       showAlert(alertBox, 'Password should be at least 6 characters long.', 'error');
       return;
     }
+    document.getElementById('signup-password')?.removeAttribute('aria-invalid');
 
     try {
       submitBtn.disabled = true;
@@ -120,27 +133,28 @@ function initForgotPasswordModal() {
   const modal = document.getElementById('forgot-password-modal');
   const closeBtn = document.getElementById('close-forgot-modal');
   const form = document.getElementById('forgot-password-form');
+  const emailInput = document.getElementById('forgot-email');
 
   if (!trigger || !modal) return;
 
   trigger.addEventListener('click', (e) => {
     e.preventDefault();
-    modal.classList.add('open');
+    openAccessibleModal(modal, emailInput || closeBtn);
   });
 
-  closeBtn?.addEventListener('click', () => modal.classList.remove('open'));
+  closeBtn?.addEventListener('click', () => closeAccessibleModal(modal));
   modal.addEventListener('click', (e) => {
-    if (e.target === modal) modal.classList.remove('open');
+    if (e.target === modal) closeAccessibleModal(modal);
   });
 
   form?.addEventListener('submit', async (e) => {
     e.preventDefault();
-    const email = document.getElementById('forgot-email').value.trim();
+    const email = emailInput?.value.trim() || '';
     if (!email) return;
 
     try {
       await resetPassword(email);
-      modal.classList.remove('open');
+      closeAccessibleModal(modal);
       showToast('Password reset instructions sent to your email.', 'info');
     } catch (err) {
       showToast(err.message || 'Error sending reset email.', 'danger');

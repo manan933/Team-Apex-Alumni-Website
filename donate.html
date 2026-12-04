@@ -3,9 +3,23 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Giving &amp; Philanthropy — Apex University Alumni</title>
-  <meta name="description" content="Support university endowments, student scholarships, and research grants through alumni giving programs." />
-  
+  <title>Giving &amp; Endowment — GIET University Alumni Network</title>
+  <meta name="description" content="Support GIET University endowments, student scholarships, and campus innovation labs through verified alumni philanthropy." />
+
+  <!-- Google Fonts Preconnect & Stylesheet -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=Inter:ital,opsz,wght@0,14..32,300..800;1,14..32,300..800&family=Playfair+Display:ital,wght@0,400..900;1,400..900&display=swap" rel="stylesheet" />
+
+  <!-- PWA Manifest & Meta Tags -->
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#0B192C" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="GIET Alumni" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" href="favicon.png" />
+
   <link rel="stylesheet" href="css/tokens.css" />
   <link rel="stylesheet" href="css/base.css" />
   <link rel="stylesheet" href="css/components.css" />
@@ -32,22 +46,22 @@
         <div class="giving-metrics-bar">
           <div class="metric-pill">
             <span class="metric-val">84%</span>
-            <span class="metric-label">Scholars on Aid</span>
+            <span class="metric-label">Scholars Aided</span>
           </div>
-          <div class="metric-divider"></div>
+          <div class="metric-divider" aria-hidden="true"></div>
           <div class="metric-pill">
-            <span class="metric-val">$42.8M</span>
-            <span class="metric-label">Active Endowment</span>
+            <span class="metric-val">&#8377;2.2 Cr+</span>
+            <span class="metric-label">Endowment Corpus</span>
           </div>
-          <div class="metric-divider"></div>
+          <div class="metric-divider" aria-hidden="true"></div>
           <div class="metric-pill">
             <span class="metric-val">100%</span>
             <span class="metric-label">To Direct Funds</span>
           </div>
-          <div class="metric-divider"></div>
+          <div class="metric-divider" aria-hidden="true"></div>
           <div class="metric-pill">
-            <span class="metric-val">501(c)(3)</span>
-            <span class="metric-label">Tax Deductible</span>
+            <span class="metric-val">80G</span>
+            <span class="metric-label">Eligible Receipts</span>
           </div>
         </div>
       </div>
@@ -66,12 +80,12 @@
             </p>
           </div>
 
-          <!-- 3-Column Responsive Donor Cards Grid matching Reference Design -->
-          <div class="giet-donor-cards-grid" id="donor-honor-roll-list" role="list">
+          <!-- 3-Column Responsive Donor Cards Grid -->
+          <div class="giet-donor-cards-grid" id="donor-honor-roll-list">
             <!-- Card 1: Nagendra Kumar Subudhi -->
             <div class="giet-donor-card" tabindex="0" role="button" aria-haspopup="dialog" aria-label="View donation details for Nagendra Kumar Subudhi" data-donor-id="1" data-index="0">
               <div class="giet-donor-photo-wrap">
-                <img src="donateImages/nagendra-subudhi.webp" alt="Nagendra Kumar Subudhi" class="giet-donor-photo" onerror="this.src='data/assets/donors/default-avatar.svg'" />
+                <img src="donateImages/nagendra-subudhi.webp" alt="Nagendra Kumar Subudhi" class="giet-donor-photo" />
                 <span class="giet-donor-badge" title="Verified Contribution" aria-label="Verified Contribution">✓</span>
               </div>
               <h3 class="giet-donor-name">Nagendra Kumar Subudhi</h3>
@@ -88,7 +102,7 @@
             <!-- Card 2: GIET Alumni Association -->
             <div class="giet-donor-card" tabindex="0" role="button" aria-haspopup="dialog" aria-label="View donation details for GIET Alumni Association" data-donor-id="2" data-index="1">
               <div class="giet-donor-photo-wrap">
-                <img src="donateImages/alumni-rep-1.webp" alt="GIET Alumni Association" class="giet-donor-photo" onerror="this.src='data/assets/donors/default-avatar.svg'" />
+                <img src="donateImages/alumni-rep-1.webp" alt="GIET Alumni Association" class="giet-donor-photo" />
                 <span class="giet-donor-badge" title="Verified Contribution" aria-label="Verified Contribution">✓</span>
               </div>
               <h3 class="giet-donor-name">GIET Alumni Association</h3>
@@ -105,7 +119,7 @@
             <!-- Card 3: GIET Alumni Association -->
             <div class="giet-donor-card" tabindex="0" role="button" aria-haspopup="dialog" aria-label="View donation details for GIET Alumni Association" data-donor-id="3" data-index="2">
               <div class="giet-donor-photo-wrap">
-                <img src="donateImages/alumni-rep-2.webp" alt="GIET Alumni Association" class="giet-donor-photo" onerror="this.src='data/assets/donors/default-avatar.svg'" />
+                <img src="donateImages/alumni-rep-2.webp" alt="GIET Alumni Association" class="giet-donor-photo" />
                 <span class="giet-donor-badge" title="Verified Contribution" aria-label="Verified Contribution">✓</span>
               </div>
               <h3 class="giet-donor-name">GIET Alumni Association</h3>
@@ -122,7 +136,7 @@
             <!-- Card 4: GIET Alumni Association -->
             <div class="giet-donor-card" tabindex="0" role="button" aria-haspopup="dialog" aria-label="View donation details for GIET Alumni Association" data-donor-id="4" data-index="3">
               <div class="giet-donor-photo-wrap">
-                <img src="donateImages/alumni-rep-3.webp" alt="GIET Alumni Association" class="giet-donor-photo" onerror="this.src='data/assets/donors/default-avatar.svg'" />
+                <img src="donateImages/alumni-rep-3.webp" alt="GIET Alumni Association" class="giet-donor-photo" />
                 <span class="giet-donor-badge" title="Verified Contribution" aria-label="Verified Contribution">✓</span>
               </div>
               <h3 class="giet-donor-name">GIET Alumni Association</h3>
@@ -139,7 +153,7 @@
             <!-- Card 5: GIET Alumni Association -->
             <div class="giet-donor-card" tabindex="0" role="button" aria-haspopup="dialog" aria-label="View donation details for GIET Alumni Association" data-donor-id="5" data-index="4">
               <div class="giet-donor-photo-wrap">
-                <img src="donateImages/alumni-rep-4.webp" alt="GIET Alumni Association" class="giet-donor-photo" onerror="this.src='data/assets/donors/default-avatar.svg'" />
+                <img src="donateImages/alumni-rep-4.webp" alt="GIET Alumni Association" class="giet-donor-photo" />
                 <span class="giet-donor-badge" title="Verified Contribution" aria-label="Verified Contribution">✓</span>
               </div>
               <h3 class="giet-donor-name">GIET Alumni Association</h3>
@@ -156,7 +170,7 @@
             <!-- Card 6: Rajesh Pattnaik -->
             <div class="giet-donor-card" tabindex="0" role="button" aria-haspopup="dialog" aria-label="View donation details for Rajesh Pattnaik" data-donor-id="6" data-index="5">
               <div class="giet-donor-photo-wrap">
-                <img src="donateImages/donor-6.webp" alt="Rajesh Pattnaik" class="giet-donor-photo" onerror="this.src='data/assets/donors/default-avatar.svg'" />
+                <img src="donateImages/donor-6.webp" alt="Rajesh Pattnaik" class="giet-donor-photo" />
                 <span class="giet-donor-badge" title="Verified Contribution" aria-label="Verified Contribution">✓</span>
               </div>
               <h3 class="giet-donor-name">Rajesh Pattnaik</h3>
@@ -198,38 +212,38 @@
 
               <!-- Fixed INR Contribution Cards Grid -->
               <div class="donation-tiers-grid" id="tiers-grid">
-                <div class="tier-card" data-amount="5000" data-tier="₹5,000 Contribution">
+                <button type="button" class="tier-card" data-amount="5000" data-tier="₹5,000 Contribution" aria-pressed="false">
                   <div class="tier-top">
                     <span class="tier-label">Contribution</span>
                     <div class="tier-amount">₹5,000</div>
                   </div>
                   <p class="tier-desc">Supports student learning materials &amp; campus library resources.</p>
-                </div>
+                </button>
 
-                <div class="tier-card tier-card-featured" data-amount="15000" data-tier="₹15,000 Contribution">
+                <button type="button" class="tier-card tier-card-featured active" data-amount="15000" data-tier="₹15,000 Contribution" aria-pressed="true">
                   <span class="badge badge-accent tier-popular-badge">Popular</span>
                   <div class="tier-top">
                     <span class="tier-label">Contribution</span>
                     <div class="tier-amount">₹15,000</div>
                   </div>
                   <p class="tier-desc">Subsidizes student innovation projects &amp; academic equipment.</p>
-                </div>
+                </button>
 
-                <div class="tier-card" data-amount="25000" data-tier="₹25,000 Contribution">
+                <button type="button" class="tier-card" data-amount="25000" data-tier="₹25,000 Contribution" aria-pressed="false">
                   <div class="tier-top">
                     <span class="tier-label">Contribution</span>
                     <div class="tier-amount">₹25,000</div>
                   </div>
                   <p class="tier-desc">Underwrites student merit scholarships &amp; laboratory aid.</p>
-                </div>
+                </button>
 
-                <div class="tier-card" data-amount="50000" data-tier="₹50,000 Contribution">
+                <button type="button" class="tier-card" data-amount="50000" data-tier="₹50,000 Contribution" aria-pressed="false">
                   <div class="tier-top">
                     <span class="tier-label">Contribution</span>
                     <div class="tier-amount">₹50,000</div>
                   </div>
                   <p class="tier-desc">Supports campus infrastructure &amp; smart classroom technology.</p>
-                </div>
+                </button>
               </div>
 
               <!-- Custom Amount Box (INR) -->
@@ -343,14 +357,14 @@
   </main>
 
   <!-- Donation / Gift Modal -->
-  <div class="modal-overlay" id="donation-modal" role="dialog" aria-modal="true" aria-labelledby="donation-modal-title">
+  <div class="modal-overlay" id="donation-modal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="donation-modal-title">
     <div class="modal-content donation-modal-box">
       <div class="modal-header">
         <div>
-          <span class="badge badge-accent" id="modal-tier-badge">₹15,000 Contribution</span>
+          <span class="badge badge-accent" id="modal-tier-badge">&#8377;15,000 Contribution</span>
           <h2 class="modal-title" id="donation-modal-title" style="margin-top: 6px;">GIET Donation Confirmation</h2>
         </div>
-        <button class="modal-close" id="close-donation-modal" aria-label="Close modal">&times;</button>
+        <button type="button" class="modal-close" id="close-donation-modal" aria-label="Close modal">&times;</button>
       </div>
 
       <form id="donation-form" class="donation-form">
@@ -394,11 +408,11 @@
         </div>
 
         <div class="form-payment-stub">
-          <span class="payment-stub-label">GIET Alumni Contribution Portal</span>
-          <div class="payment-pills">
-            <span class="payment-pill active">Online UPI / NetBanking</span>
-            <span class="payment-pill">Direct Bank Transfer</span>
-            <span class="payment-pill">Alumni Association Fund</span>
+          <span class="payment-stub-label">GIET Alumni Contribution Method</span>
+          <div class="payment-pills" role="group" aria-label="Select payment method">
+            <button type="button" class="payment-pill active" data-method="Online UPI / NetBanking" aria-pressed="true">Online UPI / NetBanking</button>
+            <button type="button" class="payment-pill" data-method="Direct Bank Transfer" aria-pressed="false">Direct Bank Transfer</button>
+            <button type="button" class="payment-pill" data-method="Alumni Association Fund" aria-pressed="false">Alumni Association Fund</button>
           </div>
         </div>
 
@@ -413,7 +427,7 @@
   </div>
 
   <!-- Digital Certificate / Receipt Modal -->
-  <div class="modal-overlay" id="receipt-modal" role="dialog" aria-modal="true" aria-labelledby="receipt-modal-title">
+  <div class="modal-overlay" id="receipt-modal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="receipt-modal-title">
     <div class="modal-content receipt-modal-box">
       <div class="receipt-seal-header">
         <div class="receipt-crest">GIET</div>
@@ -448,9 +462,9 @@
   <!-- Interactive Donor Details Modal -->
   <div class="modal-overlay" id="donor-details-modal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="donor-modal-name">
     <div class="modal-content donor-details-card">
-      <button class="modal-close" id="close-donor-modal" aria-label="Close modal">&times;</button>
+      <button type="button" class="modal-close" id="close-donor-modal" aria-label="Close modal">&times;</button>
       <div class="donor-modal-header">
-        <img id="donor-modal-photo" class="donor-modal-avatar" src="data/assets/donors/default-avatar.svg" alt="Donor portrait" />
+        <img id="donor-modal-photo" class="donor-modal-avatar" src="assets/logos/academic-beacon-laurel.webp" alt="Donor portrait" />
         <div class="donor-modal-head-info">
           <div class="donor-modal-title-wrap">
             <h3 id="donor-modal-name" class="donor-modal-name"></h3>
@@ -494,13 +508,13 @@
 
   <!-- Real-Time Verified Recent Gift Notification Toast (Hidden on page load) -->
   <div id="recent-donor-toast" class="recent-donor-toast toast-hidden" hidden role="status" aria-live="polite">
-    <button id="close-donor-toast" class="toast-close-btn" aria-label="Dismiss notification">&times;</button>
+    <button type="button" id="close-donor-toast" class="toast-close-btn" aria-label="Dismiss notification">&times;</button>
     <div class="toast-header-tag">
       <span class="toast-tag-pulse"></span>
       <span class="toast-tag-text">RECENT GIFT &bull; Verified</span>
     </div>
     <div class="toast-content-body">
-      <img id="toast-donor-photo" class="toast-avatar" src="data/assets/donors/default-avatar.svg" alt="Recent Donor" />
+      <img id="toast-donor-photo" class="toast-avatar" src="assets/logos/academic-beacon-laurel.webp" alt="Recent Donor" />
       <div class="toast-info">
         <h4 id="toast-donor-name" class="toast-name"></h4>
         <p id="toast-donor-meta" class="toast-meta"></p>
@@ -510,8 +524,8 @@
   </div>
 
   <div id="site-footer-container"></div>
+  <script type="module" src="js/pwa.js"></script>
   <script type="module" src="js/components.js"></script>
-  <script type="module" src="js/nav.js"></script>
   <script type="module" src="js/pages/donate.js"></script>
 </body>
 </html>

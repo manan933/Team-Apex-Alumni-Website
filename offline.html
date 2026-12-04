@@ -4,6 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Offline — GIET University Alumni Network</title>
+
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#0B192C" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="GIET Alumni" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" href="favicon.png" />
   
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -23,7 +31,7 @@
         </div>
         <div class="brand-info">
           <span class="brand-title">GIET University</span>
-          <span class="brand-subtitle">Alumni Network &bull; Est. 1881</span>
+          <span class="brand-subtitle">Alumni Network</span>
         </div>
       </a>
       <div class="header-actions">
@@ -36,7 +44,7 @@
     <div class="container-narrow" style="max-width: 540px;">
       
       <!-- Offline Icon Seal -->
-      <div style="width: 80px; height: 80px; margin: 0 auto var(--space-6); border-radius: 50%; background: var(--color-accent-light); border: 2px solid var(--color-accent); display: flex; align-items: center; justify-content: center; color: var(--color-accent-hover);">
+      <div style="width: 80px; height: 80px; margin: 0 auto var(--space-6); border-radius: 50%; background: var(--color-accent-light); border: 2px solid var(--color-accent); display: flex; align-items: center; justify-content: center; color: var(--color-accent-ink);">
         <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <line x1="1" y1="1" x2="23" y2="23"></line>
           <path d="M16.72 11.06A10.94 10.94 0 0 1 19 12.55"></path>
@@ -55,7 +63,7 @@
       </p>
 
       <div style="display: flex; gap: var(--space-3); justify-content: center; flex-wrap: wrap;">
-        <button id="retry-btn" class="btn btn-primary" onclick="window.location.reload();">
+        <button type="button" id="retry-btn" class="btn btn-primary" onclick="window.location.reload();">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
           Try Reconnecting
         </button>
@@ -72,6 +80,7 @@
     </div>
   </footer>
 
+  <script type="module" src="js/pwa.js"></script>
   <script>
     window.addEventListener('online', () => {
       window.location.reload();

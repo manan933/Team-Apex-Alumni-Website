@@ -9,40 +9,37 @@
 
 import { onAuthStateChange, getCurrentUser } from '../auth.js';
 import { getAlumni, getAlumniById, saveAlumniProfile, uploadProfilePhoto, getSubmissions } from '../storage-service.js';
-import { showToast } from '../nav.js';
+import {
+  showToast,
+  escapeHTML,
+  safeImageURL,
+  safeExternalURL,
+  getFallbackAvatarDataURI,
+  initGlobalNavUI
+} from '../nav.js';
 
 let activeAlumnus = null;
 let currentLoggedUser = null;
 let currentPhotoURL = null;
 
-function escapeHTML(str) {
-  if (!str) return '';
-  const div = document.createElement('div');
-  div.textContent = String(str);
-  return div.innerHTML;
-}
-
-document.addEventListener('DOMContentLoaded', async () => {
+document.addEventListener('DOMContentLoaded', () => {
   const urlParams = new URLSearchParams(window.location.search);
   const targetId = urlParams.get('id') || urlParams.get('uid');
+
+  initModeSwitchers();
+  initFormListeners();
+  initPhotoUpload();
 
   onAuthStateChange(async (user) => {
     currentLoggedUser = user;
 
     if (targetId) {
-      // Direct public profile lookup
-      await loadPublicProfile(targetId);
+      await loadPublicProfile(targetId, true);
     } else if (user) {
-      // Logged-in user viewing their own profile
-      await loadPublicProfile(user.uid);
+      await loadPublicProfile(user.uid, false);
     } else {
-      // Fallback to flagship alumnus (Dr. Elena Rostova) for unauthenticated visitors without an ID
-      await loadPublicProfile('alumni-001');
+      await loadPublicProfile('alumni-001', false);
     }
-
-    initModeSwitchers();
-    initFormListeners();
-    initPhotoUpload();
   });
 });
 
@@ -51,18 +48,33 @@ document.addEventListener('DOMContentLoaded', async () => {
  * 1. PUBLIC EDITORIAL PROFILE VIEW
  * ==========================================================================
  */
-async function loadPublicProfile(uid) {
+async function loadPublicProfile(uid, isExplicitLookup = false) {
+  const publicView = document.getElementById('public-profile-view');
+  const editView = document.getElementById('edit-profile-view');
+  const notFoundView = document.getElementById('profile-not-found-view');
+
   try {
     activeAlumnus = await getAlumniById(uid);
     if (!activeAlumnus) {
       const all = await getAlumni();
-      activeAlumnus = all.find(a => a.uid === uid) || all[0];
+      activeAlumnus = all.find(a => a.uid === uid) || (isExplicitLookup ? null : all[0]);
     }
 
-    if (!activeAlumnus) return;
+    if (!activeAlumnus) {
+      document.title = 'Alumni Record Not Found — GIET University Alumni Network';
+      if (publicView) publicView.style.display = 'none';
+      if (editView) editView.style.display = 'none';
+      if (notFoundView) notFoundView.style.display = 'block';
+      return;
+    }
+
+    if (notFoundView) notFoundView.style.display = 'none';
+    if (publicView && editView && editView.style.display !== 'block') {
+      publicView.style.display = 'block';
+    }
 
     // Set page title
-    document.title = `${activeAlumnus.name} — Apex University Alumni`;
+    document.title = `${activeAlumnus.name || 'Alumni Profile'} — GIET University Alumni Network`;
 
     // Populate Hero Section
     const avatar = document.getElementById('pub-avatar');
@@ -77,22 +89,32 @@ async function loadPublicProfile(uid) {
     const linkedinLink = document.getElementById('pub-linkedin-link');
     const verifiedBadge = document.getElementById('pub-verified-badge');
 
-    if (avatar) avatar.src = activeAlumnus.photoURL || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=400&q=80';
-    if (name) name.textContent = activeAlumnus.name;
+    const fallbackAvatar = getFallbackAvatarDataURI(activeAlumnus.name || 'GIET');
+    const safePhoto = safeImageURL(activeAlumnus.photoURL, fallbackAvatar);
+
+    if (avatar) {
+      avatar.src = safePhoto;
+      avatar.alt = `${activeAlumnus.name || 'Alumni'} Portrait`;
+      avatar.onerror = () => {
+        if (avatar.src !== fallbackAvatar) avatar.src = fallbackAvatar;
+      };
+    }
+    if (name) name.textContent = activeAlumnus.name || 'Alumni Member';
     if (company) company.textContent = activeAlumnus.company || 'Distinguished Organization';
     if (headline) {
-      headline.innerHTML = `${escapeHTML(activeAlumnus.jobTitle || 'Fellow')} at <strong>${escapeHTML(activeAlumnus.company || 'Alumni Network')}</strong>`;
+      headline.innerHTML = `${escapeHTML(activeAlumnus.jobTitle || 'Alumni Member')} at <strong>${escapeHTML(activeAlumnus.company || 'GIET Alumni Network')}</strong>`;
     }
     if (badgeIndustry) badgeIndustry.textContent = activeAlumnus.industry || 'Academic Excellence';
-    if (badgeBatch) badgeBatch.textContent = `Class of ${activeAlumnus.gradYear}`;
+    if (badgeBatch) badgeBatch.textContent = activeAlumnus.gradYear ? `Class of ${activeAlumnus.gradYear}` : 'Alumni Cohort';
     if (location) location.textContent = [activeAlumnus.city, activeAlumnus.country].filter(Boolean).join(', ') || 'Global';
-    if (degree) degree.textContent = activeAlumnus.degree || 'Degree of Apex University';
+    if (degree) degree.textContent = activeAlumnus.degree || 'GIET University Graduate';
     if (bio) bio.textContent = `"${activeAlumnus.bio || 'Where legacy and discovery converge to transform society.'}"`;
     if (verifiedBadge) verifiedBadge.style.display = activeAlumnus.verified ? 'flex' : 'none';
 
+    const safeLinkedIn = safeExternalURL(activeAlumnus.linkedin);
     if (linkedinLink) {
-      if (activeAlumnus.linkedin) {
-        linkedinLink.href = activeAlumnus.linkedin;
+      if (safeLinkedIn) {
+        linkedinLink.href = safeLinkedIn;
         linkedinLink.style.display = 'inline-flex';
       } else {
         linkedinLink.style.display = 'none';
@@ -103,19 +125,41 @@ async function loadPublicProfile(uid) {
     const recBatch = document.getElementById('rec-batch');
     const recDegree = document.getElementById('rec-degree');
     const recChapter = document.getElementById('rec-chapter');
+    const recVerified = document.getElementById('rec-verified-status');
 
-    if (recBatch) recBatch.textContent = `Class of ${activeAlumnus.gradYear}`;
+    if (recBatch) recBatch.textContent = activeAlumnus.gradYear ? `Class of ${activeAlumnus.gradYear}` : 'Registered Batch';
     if (recDegree) recDegree.textContent = activeAlumnus.degree || 'Official Credential';
-    if (recChapter) recChapter.textContent = `${(activeAlumnus.city || 'Global').split(',')[0].trim()} Chapter`;
+    if (recChapter) recChapter.textContent = `${(activeAlumnus.city || 'Gunupur').split(',')[0].trim()} Chapter`;
+    if (recVerified) {
+      recVerified.textContent = activeAlumnus.verified ? 'Official Fellow ✓' : 'Verified Graduate';
+      recVerified.style.color = activeAlumnus.verified ? 'var(--color-accent)' : 'var(--color-text-inverse)';
+    }
 
-    // Populate Timeline
+    // Populate Dynamic Timeline Steps
     const timelineTitle = document.getElementById('timeline-current-title');
     const timelineCompany = document.getElementById('timeline-current-company');
     const timelineDegree = document.getElementById('timeline-edu-degree');
+    const timelineEduDesc = document.getElementById('timeline-edu-desc');
+    const timelineFoundationTitle = document.getElementById('timeline-foundation-title');
+    const timelineFoundationDesc = document.getElementById('timeline-foundation-desc');
 
-    if (timelineTitle) timelineTitle.textContent = activeAlumnus.jobTitle || 'Executive Appointment';
-    if (timelineCompany) timelineCompany.textContent = `Leading initiatives and global strategy at ${activeAlumnus.company || 'Enterprise'}.`;
-    if (timelineDegree) timelineDegree.textContent = activeAlumnus.degree || 'Degree Program';
+    if (timelineTitle) timelineTitle.textContent = activeAlumnus.jobTitle || 'Professional Appointment';
+    if (timelineCompany) {
+      timelineCompany.textContent = activeAlumnus.company
+        ? `Leading initiatives and impact in ${activeAlumnus.industry || 'their field'} at ${activeAlumnus.company}.`
+        : 'Advancing leadership and professional excellence across industry.';
+    }
+    if (timelineDegree) timelineDegree.textContent = activeAlumnus.degree || 'GIET University Degree Program';
+    if (timelineEduDesc) {
+      const yrText = activeAlumnus.gradYear ? ` (Class of ${activeAlumnus.gradYear})` : '';
+      timelineEduDesc.textContent = `Completed university studies at GIET University, Gunupur${yrText}.`;
+    }
+    if (timelineFoundationTitle) {
+      timelineFoundationTitle.textContent = `${(activeAlumnus.city || 'Global').split(',')[0].trim()} Chapter Member`;
+    }
+    if (timelineFoundationDesc) {
+      timelineFoundationDesc.textContent = `Connecting with fellow GIET graduates and mentoring emerging scholars across ${activeAlumnus.industry || 'multiple disciplines'}.`;
+    }
 
     // Check if the viewer owns this profile
     const ownerActions = document.getElementById('owner-toggle-actions');
@@ -127,10 +171,8 @@ async function loadPublicProfile(uid) {
       }
     }
 
-    // Load Related Alumni
+    // Load Related Alumni & Author Stories
     await loadRelatedAlumni(activeAlumnus);
-
-    // Load Author Stories
     await loadAuthorStories(activeAlumnus.uid);
 
   } catch (err) {
@@ -146,19 +188,30 @@ async function loadRelatedAlumni(target) {
   const related = all.filter(a => a.uid !== target.uid && (a.gradYear === target.gradYear || a.industry === target.industry)).slice(0, 4);
 
   if (!related.length) {
-    container.innerHTML = `<p style="font-size: var(--text-xs); color: var(--color-text-muted);">No related cohort alumni found.</p>`;
+    container.innerHTML = `<p style="font-size: var(--text-xs); color: var(--color-text-secondary);">No related cohort alumni found.</p>`;
     return;
   }
 
-  container.innerHTML = related.map(a => `
-    <a href="profile.html?id=${a.uid}" class="related-alumnus-item">
-      <img src="${a.photoURL}" alt="${escapeHTML(a.name)}" class="related-alumnus-avatar" />
-      <div>
-        <div class="related-alumnus-name">${escapeHTML(a.name)}</div>
-        <div class="related-alumnus-role">${escapeHTML(a.jobTitle)} at ${escapeHTML(a.company)} &bull; '${String(a.gradYear).slice(-2)}</div>
-      </div>
-    </a>
-  `).join('');
+  container.innerHTML = related.map(a => {
+    const fb = getFallbackAvatarDataURI(a.name || 'GIET');
+    const imgSrc = safeImageURL(a.photoURL, fb);
+    return `
+      <a href="profile.html?id=${encodeURIComponent(a.uid || '')}" class="related-alumnus-item">
+        <img src="${escapeHTML(imgSrc)}" data-fallback="${escapeHTML(fb)}" alt="${escapeHTML(a.name)}" class="related-alumnus-avatar" loading="lazy" />
+        <div>
+          <div class="related-alumnus-name">${escapeHTML(a.name)}</div>
+          <div class="related-alumnus-role">${escapeHTML(a.jobTitle || 'Alumni')} at ${escapeHTML(a.company || 'GIET Network')}${a.gradYear ? ` &bull; '${escapeHTML(String(a.gradYear).slice(-2))}` : ''}</div>
+        </div>
+      </a>
+    `;
+  }).join('');
+
+  container.querySelectorAll('.related-alumnus-avatar').forEach(img => {
+    img.addEventListener('error', () => {
+      const fb = img.getAttribute('data-fallback');
+      if (fb && img.src !== fb) img.src = fb;
+    }, { once: true });
+  });
 }
 
 async function loadAuthorStories(uid) {
@@ -240,10 +293,19 @@ function populateEditForm(profile) {
   document.getElementById('profile-linkedin').value = profile.linkedin || '';
   document.getElementById('profile-bio').value = profile.bio || '';
 
-  currentPhotoURL = profile.photoURL || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=400&q=80';
-  
+  const fallbackAvatar = getFallbackAvatarDataURI(profile.name || 'GIET');
+  currentPhotoURL = safeImageURL(profile.photoURL, fallbackAvatar);
+
   const avatarImg = document.getElementById('avatar-preview-img');
-  if (avatarImg) avatarImg.src = currentPhotoURL;
+  if (avatarImg) {
+    avatarImg.src = currentPhotoURL;
+    avatarImg.onerror = () => {
+      if (avatarImg.src !== fallbackAvatar) avatarImg.src = fallbackAvatar;
+    };
+  }
+
+  const previewVerified = document.getElementById('preview-verified-badge');
+  if (previewVerified) previewVerified.style.display = profile.verified ? 'flex' : 'none';
 
   updateLivePreview();
   loadMySubmissions(profile.uid);
@@ -265,22 +327,23 @@ function initFormListeners() {
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const saveBtn = document.getElementById('save-profile-btn');
-    if (!saveBtn) return;
+    if (!saveBtn || !activeAlumnus) return;
 
     saveBtn.disabled = true;
     saveBtn.textContent = 'Saving Changes...';
 
     try {
+      const rawLinkedin = document.getElementById('profile-linkedin').value.trim();
       const updatedProfile = {
         name: document.getElementById('profile-name').value.trim(),
-        gradYear: parseInt(document.getElementById('profile-gradyear').value, 10),
+        gradYear: parseInt(document.getElementById('profile-gradyear').value, 10) || activeAlumnus.gradYear,
         degree: document.getElementById('profile-degree').value.trim(),
         company: document.getElementById('profile-company').value.trim(),
         jobTitle: document.getElementById('profile-jobtitle').value.trim(),
         city: document.getElementById('profile-city').value.trim(),
         country: document.getElementById('profile-country').value.trim(),
         industry: document.getElementById('profile-industry').value,
-        linkedin: document.getElementById('profile-linkedin').value.trim(),
+        linkedin: safeExternalURL(rawLinkedin) || '',
         bio: document.getElementById('profile-bio').value.trim(),
         photoURL: currentPhotoURL,
         profileComplete: true
@@ -288,12 +351,29 @@ function initFormListeners() {
 
       await saveAlumniProfile(activeAlumnus.uid, updatedProfile);
       activeAlumnus = { ...activeAlumnus, ...updatedProfile };
+
+      // Sync cached session user if editing own account
+      try {
+        const authRaw = localStorage.getItem('alumni_auth_current_user');
+        if (authRaw) {
+          const authObj = JSON.parse(authRaw);
+          if (authObj.uid === activeAlumnus.uid) {
+            localStorage.setItem('alumni_auth_current_user', JSON.stringify({
+              ...authObj,
+              name: updatedProfile.name,
+              photoURL: updatedProfile.photoURL
+            }));
+            initGlobalNavUI();
+          }
+        }
+      } catch (_) {}
+
       showToast('Profile updated successfully!', 'success');
 
       // Auto-switch back to public view after brief delay
       setTimeout(() => {
         document.getElementById('switch-to-public-btn')?.click();
-      }, 700);
+      }, 650);
 
     } catch (err) {
       console.error(err);
@@ -323,7 +403,13 @@ function updateLivePreview() {
   if (previewRole) previewRole.innerHTML = `${escapeHTML(jobTitle)} at <strong>${escapeHTML(company)}</strong>`;
   if (previewMeta) previewMeta.textContent = `Class of ${gradYear}`;
   if (previewLocation) previewLocation.textContent = `${city}${country ? ', ' + country : ''}`;
-  if (previewAvatar && currentPhotoURL) previewAvatar.src = currentPhotoURL;
+  if (previewAvatar && currentPhotoURL) {
+    const fb = getFallbackAvatarDataURI(name || 'GIET');
+    previewAvatar.src = currentPhotoURL;
+    previewAvatar.onerror = () => {
+      if (previewAvatar.src !== fb) previewAvatar.src = fb;
+    };
+  }
 }
 
 function initPhotoUpload() {
@@ -333,8 +419,20 @@ function initPhotoUpload() {
   uploadBtn?.addEventListener('click', () => fileInput?.click());
 
   fileInput?.addEventListener('change', async (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
+    const file = e.target.files?.[0];
+    if (!file || !activeAlumnus) return;
+
+    if (!file.type.startsWith('image/')) {
+      showToast('Please select a valid image file (WebP, JPG, or PNG).', 'danger');
+      fileInput.value = '';
+      return;
+    }
+
+    if (file.size > 2 * 1024 * 1024) {
+      showToast('Portrait file size must be under 2 MB.', 'danger');
+      fileInput.value = '';
+      return;
+    }
 
     try {
       uploadBtn.disabled = true;

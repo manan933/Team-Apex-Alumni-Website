@@ -9,7 +9,7 @@ export const INITIAL_STATS = {
   totalAlumni: 28450,
   countriesRepresented: 52,
   activeChapters: 38,
-  yearsOfExcellence: 45
+  yearsOfExcellence: 29
 };
 
 export const INITIAL_ALUMNI = [
@@ -35,10 +35,10 @@ export const INITIAL_ALUMNI = [
   {
     uid: "alumni-002",
     name: "Marcus Vance",
-    email: "marcus.vance@apexcapital.co",
+    email: "marcus.vance@alumni.giet.edu",
     gradYear: 2008,
-    degree: "B.S. Economics & Data Science",
-    company: "Apex Capital Partners",
+    degree: "B.Tech & M.S. Data Science",
+    company: "Venture Growth Partners",
     jobTitle: "Managing Director & Co-Founder",
     city: "London",
     country: "United Kingdom",
@@ -214,7 +214,7 @@ export const INITIAL_SUBMISSIONS = [
     category: "Achievement",
     excerpt: "Elena's research team at Genovate Therapeutics has successfully passed Phase II clinical trials for a ground-breaking synthetic lipid carrier.",
     body: "After five years of intensive clinical lab trials, our team has achieved targeted blood-brain barrier penetration without systemic cytotoxicity. This breakthrough owes an immense debt to the foundational bioengineering principles forged in the university's advanced wet labs under Prof. Harrison. We look forward to initiating global pediatric compassionate use protocols by the fourth quarter.",
-    imageURL: "https://images.unsplash.com/photo-1532187863486-abf9dbad1b69?auto=format&fit=crop&w=800&q=80",
+    imageURL: "images/news/education-excellence-award.webp",
     status: "approved",
     createdAt: "2026-08-20T10:00:00Z",
     reviewedAt: "2026-08-21T12:00:00Z"
@@ -227,7 +227,7 @@ export const INITIAL_SUBMISSIONS = [
     category: "Story",
     excerpt: "Lumina Energy has completed its largest regional decentralised solar installation project in rural Kenya, powering schools and health clinics.",
     body: "Energy access transforms communities overnight. When children no longer have to study by kerosene fumes and medical refrigerators stay constantly chilled, maternal health outcomes surge. Our seed funding was originally sparked by the University Innovation Grant in 2016, proving that collegiate entrepreneurship ripples across the globe.",
-    imageURL: "https://images.unsplash.com/photo-1509391365360-2e959784a276?auto=format&fit=crop&w=800&q=80",
+    imageURL: "images/news/giet-van-mahotsav-plantation.webp",
     status: "approved",
     createdAt: "2026-08-14T09:30:00Z",
     reviewedAt: "2026-08-15T11:00:00Z"
@@ -240,7 +240,7 @@ export const INITIAL_SUBMISSIONS = [
     category: "News",
     excerpt: "Google DeepMind researcher Aria Chen shares reflections on establishing the Women in Robotics Endowment at the university.",
     body: "Technical milestones are exhilarating, but opening doors for curious minds is what endures. This month, we welcomed the third cohort of engineering scholars through our alumni-funded scholarship. If you are considering giving back your time as a student mentor this semester, please reach out to the university network office!",
-    imageURL: "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=800&q=80",
+    imageURL: "images/news/giet-learnathon-hackathon.webp",
     status: "approved",
     createdAt: "2026-08-01T15:20:00Z",
     reviewedAt: "2026-08-02T16:00:00Z"
@@ -252,8 +252,8 @@ export const INITIAL_SUBMISSIONS = [
     title: "Class of 2021 Bay Area Alumni Meetup Recap",
     category: "News",
     excerpt: "Over 65 alumni gathered at the Presidio in San Francisco for our annual West Coast autumn mixer.",
-    body: "From autonomous vehicle engineers to fintech founders and policy analysts, the spirit of our graduating class remains stronger than ever. Special thanks to Apex Capital for sponsoring our networking venue.",
-    imageURL: "https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=800&q=80",
+    body: "From autonomous vehicle engineers to fintech founders and policy analysts, the spirit of our graduating class remains stronger than ever. Special thanks to GIET Alumni Bay Area Chapter for sponsoring our networking venue.",
+    imageURL: "images/news/annual-convocation-2026.webp",
     status: "pending", // demonstrates moderation queue
     createdAt: "2026-09-08T18:40:00Z",
     reviewedAt: null
@@ -263,7 +263,7 @@ export const INITIAL_SUBMISSIONS = [
 export const INITIAL_VIDEOS = [
   {
     id: "video-001",
-    title: "Annual Alumni Gala: 45 Years of Academic Excellence",
+    title: "Annual Alumni Gala: 29 Years of Academic Excellence",
     youtubeId: "vpW2sGlCtaE", // UPenn Commencement Address keynote
     description: "Highlights from our prestigious annual homecoming gala celebrating international alumni achievements and scholarships.",
     category: "Reunions",

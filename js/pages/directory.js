@@ -15,6 +15,14 @@
  */
 
 import { getAlumni } from '../storage-service.js';
+import {
+  escapeHTML,
+  safeImageURL,
+  safeExternalURL,
+  getFallbackAvatarDataURI,
+  openAccessibleModal,
+  closeAccessibleModal
+} from '../nav.js';
 
 let allAlumni = [];
 let filteredAlumni = [];
@@ -31,13 +39,6 @@ let filterState = {
   degree: ''
 };
 
-function escapeHTML(str) {
-  if (!str) return '';
-  const div = document.createElement('div');
-  div.textContent = String(str);
-  return div.innerHTML;
-}
-
 document.addEventListener('DOMContentLoaded', async () => {
   try {
     allAlumni = await getAlumni();
@@ -53,7 +54,18 @@ document.addEventListener('DOMContentLoaded', async () => {
   } catch (err) {
     console.error('Error loading alumni directory:', err);
     const countSpan = document.getElementById('results-count');
-    if (countSpan) countSpan.textContent = 'Failed to load alumni records. Please refresh.';
+    if (countSpan) countSpan.textContent = 'Failed to load alumni records.';
+    const grid = document.getElementById('directory-grid');
+    if (grid) {
+      grid.innerHTML = `
+        <div class="directory-empty-state">
+          <h3 class="directory-empty-title">Unable to Load Alumni Records</h3>
+          <p class="directory-empty-desc">We encountered an issue loading the directory. Please try again.</p>
+          <button type="button" class="btn btn-outline btn-sm" id="retry-directory-btn">Retry Loading</button>
+        </div>
+      `;
+      document.getElementById('retry-directory-btn')?.addEventListener('click', () => window.location.reload());
+    }
   }
 });
 
@@ -76,6 +88,9 @@ function checkURLParams() {
   }
   if (urlParams.has('batch')) {
     filterState.batch = urlParams.get('batch');
+  }
+  if (urlParams.has('degree')) {
+    filterState.degree = urlParams.get('degree');
   }
 }
 
@@ -224,8 +239,10 @@ function bindViewModeSwitcher() {
       currentViewMode = 'grid';
       gridBtn.classList.add('active');
       tableBtn.classList.remove('active');
-      gridContainer.style.display = 'grid';
-      tableContainer.style.display = 'none';
+      gridBtn.setAttribute('aria-pressed', 'true');
+      tableBtn.setAttribute('aria-pressed', 'false');
+      if (gridContainer) gridContainer.style.display = 'grid';
+      if (tableContainer) tableContainer.style.display = 'none';
       applyFilters();
     });
 
@@ -233,8 +250,10 @@ function bindViewModeSwitcher() {
       currentViewMode = 'table';
       tableBtn.classList.add('active');
       gridBtn.classList.remove('active');
-      gridContainer.style.display = 'none';
-      tableContainer.style.display = 'block';
+      tableBtn.setAttribute('aria-pressed', 'true');
+      gridBtn.setAttribute('aria-pressed', 'false');
+      if (gridContainer) gridContainer.style.display = 'none';
+      if (tableContainer) tableContainer.style.display = 'block';
       applyFilters();
     });
   }
@@ -333,19 +352,6 @@ function renderActiveFilterTags() {
   if (filterState.degree) {
     tags.push({ key: 'degree', label: 'Program', value: filterState.degree });
   }
-  if (filterState.preset) {
-    const presetLabels = {
-      notable: 'Verified Fellows',
-      ai: 'AI & DeepTech',
-      biotech: 'Biotech & Health',
-      climate: 'Clean Energy',
-      finance: 'Venture Capital',
-      bayarea: 'San Francisco Hub',
-      london: 'London Hub',
-      batch2018: "Class of '18"
-    };
-    tags.push({ key: 'preset', label: 'Filter', value: presetLabels[filterState.preset] || filterState.preset });
-  }
 
   tags.forEach(tag => {
     const chip = document.createElement('span');
@@ -412,21 +418,26 @@ function renderAlumniGrid(alumniList = null) {
   listToRender.forEach(alumnus => {
     const card = document.createElement('article');
     card.className = 'alumni-card';
-    card.setAttribute('data-uid', alumnus.uid);
+    card.setAttribute('data-uid', alumnus.uid || '');
+    card.setAttribute('tabindex', '0');
+    card.setAttribute('role', 'button');
+    card.setAttribute('aria-label', `View dossier for ${alumnus.name || 'Alumni Member'}`);
 
-    const roleText = alumnus.jobTitle && alumnus.company 
-      ? `${alumnus.jobTitle} at ${alumnus.company}` 
+    const roleText = alumnus.jobTitle && alumnus.company
+      ? `${alumnus.jobTitle} at ${alumnus.company}`
       : (alumnus.jobTitle || alumnus.company || 'Alumni Member');
 
-    const disciplineTag = alumnus.industry 
+    const disciplineTag = alumnus.industry
       ? escapeHTML(alumnus.industry.split('&')[0].trim())
       : 'Graduate';
 
     const locationText = [alumnus.city, alumnus.country].filter(Boolean).join(', ') || 'Global';
+    const fallbackSrc = getFallbackAvatarDataURI(alumnus.name || 'GIET');
+    const photoSrc = safeImageURL(alumnus.photoURL, fallbackSrc);
 
     card.innerHTML = `
       <div class="alumni-card-photo-wrapper">
-        <img src="${escapeHTML(alumnus.photoURL)}" alt="${escapeHTML(alumnus.name)}" class="alumni-card-photo" loading="lazy" />
+        <img src="${escapeHTML(photoSrc)}" alt="${escapeHTML(alumnus.name || 'Alumnus')}" class="alumni-card-photo" loading="lazy" />
       </div>
       <div class="alumni-card-body">
         <h3 class="alumni-name">${escapeHTML(alumnus.name)}</h3>
@@ -436,7 +447,7 @@ function renderAlumniGrid(alumniList = null) {
           ${alumnus.gradYear ? `<span class="alumni-meta-divider">&bull;</span><span class="alumni-meta-item">Class of ${escapeHTML(String(alumnus.gradYear))}</span>` : ''}
           <span class="alumni-meta-divider">&bull;</span>
           <span class="alumni-location-tag">
-            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
               <circle cx="12" cy="10" r="3"></circle>
             </svg>
@@ -445,12 +456,25 @@ function renderAlumniGrid(alumniList = null) {
         </div>
         <div class="alumni-card-footer-cue">
           <span>View Dossier</span>
-          <span>&rarr;</span>
+          <span aria-hidden="true">&rarr;</span>
         </div>
       </div>
     `;
 
-    card.addEventListener('click', () => openAlumniModal(alumnus.uid));
+    const img = card.querySelector('.alumni-card-photo');
+    if (img) {
+      img.addEventListener('error', () => {
+        if (img.src !== fallbackSrc) img.src = fallbackSrc;
+      }, { once: true });
+    }
+
+    card.addEventListener('click', () => openAlumniModal(alumnus.uid, card));
+    card.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        openAlumniModal(alumnus.uid, card);
+      }
+    });
     grid.appendChild(card);
   });
 }
@@ -471,44 +495,72 @@ function renderAlumniTable(alumniList = null) {
       <tr>
         <td colspan="7" style="text-align: center; padding: var(--space-12) var(--space-4);">
           <div style="font-weight: var(--font-bold); color: var(--color-primary); margin-bottom: var(--space-2);">No matching alumni records found</div>
-          <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('clear-filters-btn').click();">Reset Filters</button>
+          <button type="button" class="btn btn-outline btn-sm" id="table-empty-reset-btn">Reset Filters</button>
         </td>
       </tr>
     `;
+    tbody.querySelector('#table-empty-reset-btn')?.addEventListener('click', resetAllFilters);
     return;
   }
 
   listToRender.forEach(a => {
     const tr = document.createElement('tr');
     tr.style.cursor = 'pointer';
+    tr.setAttribute('tabindex', '0');
+    tr.setAttribute('role', 'button');
+    tr.setAttribute('aria-label', `Preview dossier for ${a.name || 'Alumni Member'}`);
+
+    const fallbackSrc = getFallbackAvatarDataURI(a.name || 'GIET');
+    const photoSrc = safeImageURL(a.photoURL, fallbackSrc);
 
     tr.innerHTML = `
       <td>
         <div class="dense-graduate-cell">
           <div class="dense-avatar-wrap">
-            <img src="${escapeHTML(a.photoURL)}" alt="${escapeHTML(a.name)}" class="dense-avatar" loading="lazy" />
+            <img src="${escapeHTML(photoSrc)}" alt="${escapeHTML(a.name || 'Alumnus')}" class="dense-avatar" loading="lazy" />
           </div>
           <div>
             <div class="dense-name">${escapeHTML(a.name)}</div>
           </div>
         </div>
       </td>
-      <td>
-        <div style="font-weight: 600; color: var(--color-primary);">${escapeHTML(a.jobTitle || 'Alumni Member')}</div>
-        <div style="font-size: var(--text-xs); color: var(--color-text-muted);">${escapeHTML(a.company || '')}</div>
+      <td data-label="Role & Org">
+        <div>
+          <div style="font-weight: 600; color: var(--color-primary);">${escapeHTML(a.jobTitle || 'Alumni Member')}</div>
+          <div style="font-size: var(--text-xs); color: var(--color-text-secondary);">${escapeHTML(a.company || '')}</div>
+        </div>
       </td>
-      <td>${escapeHTML(a.degree || 'Degree Record')}</td>
-      <td>Class of '${String(a.gradYear).slice(-2)}</td>
-      <td>${escapeHTML([a.city, a.country].filter(Boolean).join(', ') || 'Global')}</td>
-      <td>${escapeHTML(a.industry ? a.industry.split('&')[0].trim() : 'General')}</td>
-      <td>
-        <a href="profile.html?id=${a.uid}" class="btn btn-outline btn-sm" onclick="event.stopPropagation();">
+      <td data-label="Degree">${escapeHTML(a.degree || 'Degree Record')}</td>
+      <td data-label="Batch">${a.gradYear ? `Class of '${escapeHTML(String(a.gradYear).slice(-2))}` : 'Alumni'}</td>
+      <td data-label="Location">${escapeHTML([a.city, a.country].filter(Boolean).join(', ') || 'Global')}</td>
+      <td data-label="Domain">${escapeHTML(a.industry ? a.industry.split('&')[0].trim() : 'General')}</td>
+      <td data-label="Action">
+        <a href="profile.html?id=${encodeURIComponent(a.uid || '')}" class="btn btn-outline btn-sm dossier-row-link">
           Dossier &rarr;
         </a>
       </td>
     `;
 
-    tr.addEventListener('click', () => openAlumniModal(a.uid));
+    const img = tr.querySelector('.dense-avatar');
+    if (img) {
+      img.addEventListener('error', () => {
+        if (img.src !== fallbackSrc) img.src = fallbackSrc;
+      }, { once: true });
+    }
+
+    const rowLink = tr.querySelector('.dossier-row-link');
+    if (rowLink) {
+      rowLink.addEventListener('click', (e) => e.stopPropagation());
+    }
+
+    tr.addEventListener('click', () => openAlumniModal(a.uid, tr));
+    tr.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        if (document.activeElement === rowLink) return;
+        e.preventDefault();
+        openAlumniModal(a.uid, tr);
+      }
+    });
     tbody.appendChild(tr);
   });
 }
@@ -571,7 +623,7 @@ function goToPage(page) {
   applyFilters();
   const mainEl = document.getElementById('directory-main');
   if (mainEl) {
-    const headerOffset = 90;
+    const headerOffset = (document.querySelector('.site-header')?.offsetHeight || 72) + 16;
     const topPos = mainEl.getBoundingClientRect().top + window.pageYOffset - headerOffset;
     window.scrollTo({ top: Math.max(0, topPos), behavior: 'smooth' });
   }
@@ -602,26 +654,29 @@ function bindPaginationEvents() {
 /**
  * Open Alumni Quick Detail Dossier Modal
  */
-window.openAlumniModal = function(uid) {
+window.openAlumniModal = function(uid, triggerEl = null) {
   const alumnus = allAlumni.find(a => a.uid === uid);
   if (!alumnus) return;
 
   const body = document.getElementById('alumni-modal-content-body');
   if (!body) return;
 
-  const roleText = alumnus.jobTitle && alumnus.company 
-    ? `${alumnus.jobTitle} at <strong>${alumnus.company}</strong>` 
-    : (alumnus.jobTitle || alumnus.company || 'Alumni Member');
+  const roleText = alumnus.jobTitle && alumnus.company
+    ? `${escapeHTML(alumnus.jobTitle)} at <strong>${escapeHTML(alumnus.company)}</strong>`
+    : escapeHTML(alumnus.jobTitle || alumnus.company || 'Alumni Member');
 
   const loc = [alumnus.city, alumnus.country].filter(Boolean).join(', ') || 'Global';
+  const fallbackSrc = getFallbackAvatarDataURI(alumnus.name || 'GIET');
+  const photoSrc = safeImageURL(alumnus.photoURL, fallbackSrc);
+  const safeLinkedIn = safeExternalURL(alumnus.linkedin);
 
   body.innerHTML = `
     <div class="dossier-hero-banner">
-      <img src="${escapeHTML(alumnus.photoURL)}" alt="${escapeHTML(alumnus.name)}" class="dossier-hero-photo" />
+      <img src="${escapeHTML(photoSrc)}" alt="${escapeHTML(alumnus.name || 'Alumnus')}" class="dossier-hero-photo" />
     </div>
 
     <div class="dossier-body">
-      <h2 class="dossier-name">${escapeHTML(alumnus.name)}</h2>
+      <h2 id="dossier-modal-title" class="dossier-name">${escapeHTML(alumnus.name)}</h2>
       <div class="dossier-role-title">${roleText}</div>
       
       ${alumnus.bio ? `
@@ -637,7 +692,7 @@ window.openAlumniModal = function(uid) {
         </div>
         <div class="dossier-cred-cell">
           <span class="dossier-cred-label">Academic Batch</span>
-          <span class="dossier-cred-val">Class of ${escapeHTML(String(alumnus.gradYear))}</span>
+          <span class="dossier-cred-val">${alumnus.gradYear ? `Class of ${escapeHTML(String(alumnus.gradYear))}` : 'Alumni Member'}</span>
         </div>
         <div class="dossier-cred-cell">
           <span class="dossier-cred-label">Current Base</span>
@@ -650,12 +705,12 @@ window.openAlumniModal = function(uid) {
       </div>
 
       <div class="dossier-actions-strip">
-        <a href="profile.html?id=${alumnus.uid}" class="btn btn-primary btn-sm">
+        <a href="profile.html?id=${encodeURIComponent(alumnus.uid || '')}" class="btn btn-primary btn-sm">
           Open Full Editorial Profile &rarr;
         </a>
-        ${alumnus.linkedin ? `
-          <a href="${escapeHTML(alumnus.linkedin)}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm dossier-linkedin-btn">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+        ${safeLinkedIn ? `
+          <a href="${escapeHTML(safeLinkedIn)}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm dossier-linkedin-btn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
               <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/>
             </svg>
             LinkedIn Dossier
@@ -665,11 +720,17 @@ window.openAlumniModal = function(uid) {
     </div>
   `;
 
+  const heroImg = body.querySelector('.dossier-hero-photo');
+  if (heroImg) {
+    heroImg.addEventListener('error', () => {
+      if (heroImg.src !== fallbackSrc) heroImg.src = fallbackSrc;
+    }, { once: true });
+  }
+
   const modal = document.getElementById('alumni-detail-modal');
+  const closeBtn = document.getElementById('modal-close-top-btn');
   if (modal) {
-    modal.classList.add('open');
-    modal.setAttribute('aria-hidden', 'false');
-    document.body.style.overflow = 'hidden';
+    openAccessibleModal(modal, closeBtn, triggerEl);
   }
 };
 
@@ -682,10 +743,7 @@ function initDetailModal() {
   const topCloseBtn = document.getElementById('modal-close-top-btn');
 
   const closeModal = () => {
-    if (!modal) return;
-    modal.classList.remove('open');
-    modal.setAttribute('aria-hidden', 'true');
-    document.body.style.overflow = '';
+    if (modal) closeAccessibleModal(modal);
   };
 
   if (closeBtn) closeBtn.addEventListener('click', closeModal);
@@ -696,10 +754,4 @@ function initDetailModal() {
       if (e.target === modal) closeModal();
     });
   }
-
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && modal && modal.classList.contains('open')) {
-      closeModal();
-    }
-  });
 }

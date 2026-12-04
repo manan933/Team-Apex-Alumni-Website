@@ -49,7 +49,7 @@
         <div id="nav-auth-container">
           <a href="login.html" class="btn btn-outline btn-sm">Alumni Login</a>
         </div>
-        <button class="mobile-toggle" aria-label="Toggle navigation menu">
+        <button type="button" class="mobile-toggle" aria-label="Open navigation menu" aria-expanded="false" aria-controls="mobile-nav-drawer">
           <span></span><span></span><span></span>
         </button>
       </div>
@@ -57,14 +57,17 @@
   </header>
 
   <!-- Mobile Drawer -->
-  <div class="mobile-drawer-backdrop"></div>
-  <div class="mobile-drawer">
-    <div class="brand" style="color: #fff;">
-      <div class="brand-crest"><img src="giet-logo.webp" alt="GIET University Logo" class="brand-logo-img" /></div>
-      <div class="brand-info">
-        <span class="brand-title" style="color: #fff;">GIET University</span>
-        <span class="brand-subtitle" style="color: var(--color-accent);">Alumni Network</span>
-      </div>
+  <div class="mobile-drawer-backdrop" aria-hidden="true"></div>
+  <div id="mobile-nav-drawer" class="mobile-drawer" role="dialog" aria-modal="true" aria-label="Mobile Navigation">
+    <div class="mobile-drawer-header">
+      <a href="index.html" class="brand" aria-label="GIET University Alumni Network Home">
+        <div class="brand-crest"><img src="giet-logo.webp" alt="GIET University Logo" class="brand-logo-img" /></div>
+        <div class="brand-info">
+          <span class="brand-title">GIET University</span>
+          <span class="brand-subtitle">Alumni Network</span>
+        </div>
+      </a>
+      <button type="button" class="mobile-drawer-close" aria-label="Close navigation menu">&times;</button>
     </div>
     <div class="mobile-nav-links">
       <a href="index.html" class="mobile-nav-link">Home</a>
@@ -117,7 +120,7 @@
             />
           </div>
 
-          <div style="display: grid; grid-template-columns: 1fr 1.2fr; gap: var(--space-3);">
+          <div class="auth-form-row">
             <div class="form-group">
               <label for="signup-gradyear" class="form-label">Class Year <span class="required">*</span></label>
               <input 
@@ -125,7 +128,7 @@
                 id="signup-gradyear" 
                 class="form-control" 
                 placeholder="2022" 
-                min="1950" 
+                min="1997" 
                 max="2030" 
                 required 
               />
@@ -136,7 +139,7 @@
                 type="text" 
                 id="signup-degree" 
                 class="form-control" 
-                placeholder="B.S. Computer Science" 
+                placeholder="B.Tech Computer Science" 
               />
             </div>
           </div>
@@ -148,6 +151,7 @@
               id="signup-password" 
               class="form-control" 
               placeholder="At least 6 characters" 
+              minlength="6"
               required 
               autocomplete="new-password"
             />

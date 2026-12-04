@@ -45,21 +45,24 @@
         <div id="nav-auth-container">
           <a href="login.html" class="btn btn-outline btn-sm">Alumni Login</a>
         </div>
-        <button class="mobile-toggle" aria-label="Toggle navigation menu">
+        <button type="button" class="mobile-toggle" aria-label="Open navigation menu" aria-expanded="false" aria-controls="mobile-nav-drawer">
           <span></span><span></span><span></span>
         </button>
       </div>
     </div>
   </header>
 
-  <div class="mobile-drawer-backdrop"></div>
-  <div class="mobile-drawer">
-    <div class="brand" style="color: #fff;">
-      <div class="brand-crest"><img src="giet-logo.webp" alt="GIET University Logo" class="brand-logo-img" /></div>
-      <div class="brand-info">
-        <span class="brand-title" style="color: #fff;">GIET University</span>
-        <span class="brand-subtitle" style="color: var(--color-accent);">Alumni Network</span>
-      </div>
+  <div class="mobile-drawer-backdrop" aria-hidden="true"></div>
+  <div id="mobile-nav-drawer" class="mobile-drawer" role="dialog" aria-modal="true" aria-label="Mobile Navigation">
+    <div class="mobile-drawer-header">
+      <a href="index.html" class="brand" aria-label="GIET University Alumni Network Home">
+        <div class="brand-crest"><img src="giet-logo.webp" alt="GIET University Logo" class="brand-logo-img" /></div>
+        <div class="brand-info">
+          <span class="brand-title">GIET University</span>
+          <span class="brand-subtitle">Alumni Network</span>
+        </div>
+      </a>
+      <button type="button" class="mobile-drawer-close" aria-label="Close navigation menu">&times;</button>
     </div>
     <div class="mobile-nav-links">
       <a href="index.html" class="mobile-nav-link">Home</a>
@@ -89,11 +92,12 @@
   <footer class="site-footer">
     <div class="container">
       <div class="footer-bottom" style="border-top: none; padding-top: 0;">
-        <div>&copy; 2026 GIET University Alumni Association. All rights reserved.</div>
+        <div>&copy; 2026 GIET University Alumni Association &bull; Gunupur, Odisha &bull; All rights reserved.</div>
         <div class="social-links">
-          <a href="#" class="social-link">LinkedIn</a>
-          <a href="#" class="social-link">YouTube</a>
-          <a href="#" class="social-link">X (Twitter)</a>
+          <a href="https://www.giet.edu/" target="_blank" rel="noopener noreferrer" class="social-link" aria-label="GIET University Official Website">GIET.edu</a>
+          <a href="directory.html" class="social-link">Directory</a>
+          <a href="events.html" class="social-link">Events</a>
+          <a href="donate.html" class="social-link">Giving</a>
         </div>
       </div>
     </div>

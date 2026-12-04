@@ -63,7 +63,7 @@
           <a href="login.html" class="btn btn-outline btn-sm">Alumni Login</a>
         </div>
 
-        <button class="mobile-toggle" aria-label="Toggle navigation menu">
+        <button class="mobile-toggle" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="mobile-nav-drawer">
           <span></span><span></span><span></span>
         </button>
       </div>
@@ -72,15 +72,18 @@
 
   <!-- Mobile Drawer -->
   <div class="mobile-drawer-backdrop" aria-hidden="true"></div>
-  <div class="mobile-drawer" role="dialog" aria-modal="true" aria-label="Mobile Navigation">
-    <div class="brand">
-      <div class="brand-crest">
-        <img src="giet-logo.webp" alt="GIET University Logo" class="brand-logo-img" />
-      </div>
-      <div class="brand-info">
-        <span class="brand-title">GIET University</span>
-        <span class="brand-subtitle">Alumni Network &bull; Est. 1881</span>
-      </div>
+  <div id="mobile-nav-drawer" class="mobile-drawer" role="dialog" aria-modal="true" aria-label="Mobile Navigation">
+    <div class="mobile-drawer-header">
+      <a href="index.html" class="brand" aria-label="GIET University Alumni Network Home">
+        <div class="brand-crest">
+          <img src="giet-logo.webp" alt="GIET University Logo" class="brand-logo-img" />
+        </div>
+        <div class="brand-info">
+          <span class="brand-title">GIET University</span>
+          <span class="brand-subtitle">Alumni Network &bull; Est. 1997</span>
+        </div>
+      </a>
+      <button type="button" class="mobile-drawer-close" aria-label="Close navigation menu">&times;</button>
     </div>
 
     <div class="mobile-nav-links">
@@ -110,39 +113,13 @@
          1. CINEMATIC EDITORIAL HERO WITH ACADEMIC CREST & LIVE ALUMNI COMPOSITION
          ====================================================================== -->
     <section class="hero-cinematic section-cream">
-      <!-- Subtle Collegiate Watermark Seal -->
-      <div class="heritage-watermark-seal" aria-hidden="true">
-        <svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <circle cx="100" cy="100" r="92" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 2" opacity="0.6"/>
-          <circle cx="100" cy="100" r="82" stroke="currentColor" stroke-width="2"/>
-          <circle cx="100" cy="100" r="64" stroke="currentColor" stroke-width="1"/>
-          <!-- Greek Omega Crest Symbol -->
-          <path d="M72 136H84C88 126 92 110 92 98C84 98 76 90 76 78C76 64 88 54 100 54C112 54 124 64 124 78C124 90 116 98 108 98C108 110 112 126 116 136H128V144H106C106 136 104 124 104 114H96C96 124 94 136 94 144H72V136Z" fill="currentColor" opacity="0.85"/>
-          <path d="M100 24L103 33H112L105 39L108 48L100 42L92 48L95 39L88 33H97L100 24Z" fill="currentColor"/>
-          <!-- Latin Inscription Arc Representation -->
-          <text font-family="'Cinzel', 'Playfair Display', serif" font-size="8.5" font-weight="600" letter-spacing="2.8" fill="currentColor" text-anchor="middle">
-            <textPath href="#seal-text-path" startOffset="50%">
-              AD ASTRA PER ASPERA &bull; GIET UNIVERSITY 
-            </textPath>
-          </text>
-          <defs>
-            <path id="seal-text-path" d="M28,100 A72,72 0 1,1 172,100" />
-          </defs>
-        </svg>
-      </div>
-
       <div class="container hero-inner-grid">
         <div class="hero-text-col">
-          <div class="hero-tag-wrap reveal">
-            
-            
-          </div>
-
-          <h1 class="hero-headline reveal reveal-delay-1">
+          <h1 class="hero-headline">
             Once a GIETian, Always a <span class="accent-italic">GIETian.</span>
           </h1>
 
-          <div class="hero-actions-wrap reveal reveal-delay-3">
+          <div class="hero-actions-wrap">
             <a href="directory.html" class="btn btn-primary btn-lg">Explore Alumni Directory &rarr;</a>
             <a href="signup.html" class="btn btn-outline btn-lg">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="8.5" cy="7" r="4"></circle><line x1="20" y1="8" x2="20" y2="14"></line><line x1="23" y1="11" x2="17" y2="11"></line></svg>
@@ -151,10 +128,10 @@
           </div>
 
           <!-- Academic Seal Micro-Credential -->
-          <div class="hero-credential-footnote reveal reveal-delay-4">
+          <div class="hero-credential-footnote">
             <span class="credential-item">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
-              27+ Years of Legacy
+              29+ Years of Legacy
             </span>
             <span class="credential-bullet">&bull;</span>
             <span class="credential-item">
@@ -226,36 +203,36 @@
          ====================================================================== -->
     <section class="stats-bar">
       <div class="container stats-grid">
-        <div class="stat-item reveal">
+        <div class="stat-item">
           <div class="stat-value">
-            <span id="stat-total-alumni">0</span>
+            <span id="stat-total-alumni">28,450</span>
             <span class="stat-suffix">+</span>
           </div>
           <div class="stat-label">Global Alumni Body</div>
           <div class="stat-sublabel">Graduates Across 6 Continents</div>
         </div>
-        <div class="stat-item reveal reveal-delay-1">
+        <div class="stat-item">
           <div class="stat-value">
-            <span id="stat-countries">0</span>
+            <span id="stat-countries">52</span>
             <span class="stat-suffix">+</span>
           </div>
           <div class="stat-label">Countries Represented</div>
           <div class="stat-sublabel">Sovereign Chapters &amp; Cohorts</div>
         </div>
-        <div class="stat-item reveal reveal-delay-2">
+        <div class="stat-item">
           <div class="stat-value">
-            <span id="stat-chapters">0</span>
+            <span id="stat-chapters">38</span>
           </div>
           <div class="stat-label">Regional Chapters</div>
           <div class="stat-sublabel">Active Metropolitan Hubs</div>
         </div>
-        <div class="stat-item reveal reveal-delay-3">
+        <div class="stat-item">
           <div class="stat-value">
-            <span id="stat-years">0</span>
+            <span id="stat-years">29</span>
             <span class="stat-suffix">yrs</span>
           </div>
           <div class="stat-label">Academic Excellence</div>
-          <div class="stat-sublabel">Chartered in 1980 &bull; Est. 1881</div>
+          <div class="stat-sublabel">Founded 1997 &bull; Gunupur, Odisha</div>
         </div>
       </div>
     </section>
@@ -264,7 +241,6 @@
     <div class="brass-divider-wrap" aria-hidden="true">
       <div class="brass-divider">
         <span class="brass-glyph">✦</span>
-        <span class="brass-crest-letter"></span>
         <span class="brass-glyph">✦</span>
       </div>
     </div>
@@ -292,7 +268,7 @@
               <span class="tab-label">Digital Innovation &amp; Venture</span>
             </button>
             <button class="timeline-tab" data-era="foundation" role="tab" aria-selected="false">
-              <span class="tab-badge">1980 – 2004</span>
+              <span class="tab-badge">1997 – 2004</span>
               <span class="tab-label">Foundation &amp; Civic Leadership</span>
             </button>
           </div>
@@ -319,7 +295,7 @@
         </div>
 
         <div class="geographic-grid reveal reveal-delay-1">
-          <div class="geo-card" onclick="window.location.href='directory.html?search=San%20Francisco'" tabindex="0" role="link" aria-label="Explore San Francisco & Silicon Valley Alumni Hub">
+          <a href="directory.html?search=San%20Francisco" class="geo-card" aria-label="Explore San Francisco & Silicon Valley Alumni Hub">
             <div class="geo-card-header">
               <span class="geo-hub-tag">Pacific Hub</span>
               <span class="geo-alumni-count">6,400+ Alumni</span>
@@ -332,9 +308,9 @@
               <span class="geo-pill">OpenAI</span>
             </div>
             <span class="geo-link">Explore Hub Alumni &rarr;</span>
-          </div>
+          </a>
 
-          <div class="geo-card" onclick="window.location.href='directory.html?search=London'" tabindex="0" role="link" aria-label="Explore London & Western Europe Alumni Hub">
+          <a href="directory.html?search=London" class="geo-card" aria-label="Explore London & Western Europe Alumni Hub">
             <div class="geo-card-header">
               <span class="geo-hub-tag">Europe Hub</span>
               <span class="geo-alumni-count">4,800+ Alumni</span>
@@ -342,14 +318,14 @@
             <h3 class="geo-city">London &amp; Western Europe</h3>
             <p class="geo-desc">Pioneering climate venture funds, cross-border fintech rails, and international environmental arbitration.</p>
             <div class="geo-meta-highlights">
-              <span class="geo-pill">Apex Capital</span>
+              <span class="geo-pill">Venture Growth</span>
               <span class="geo-pill">BioSphere</span>
               <span class="geo-pill">Stripe EU</span>
             </div>
             <span class="geo-link">Explore Hub Alumni &rarr;</span>
-          </div>
+          </a>
 
-          <div class="geo-card" onclick="window.location.href='directory.html?search=Boston'" tabindex="0" role="link" aria-label="Explore Boston & Cambridge Alumni Hub">
+          <a href="directory.html?search=Boston" class="geo-card" aria-label="Explore Boston & Cambridge Alumni Hub">
             <div class="geo-card-header">
               <span class="geo-hub-tag">Northeast Hub</span>
               <span class="geo-alumni-count">5,200+ Alumni</span>
@@ -362,9 +338,9 @@
               <span class="geo-pill">MIT Labs</span>
             </div>
             <span class="geo-link">Explore Hub Alumni &rarr;</span>
-          </div>
+          </a>
 
-          <div class="geo-card" onclick="window.location.href='directory.html?search=Tokyo'" tabindex="0" role="link" aria-label="Explore Tokyo, Singapore & Dubai Alumni Hub">
+          <a href="directory.html?search=Tokyo" class="geo-card" aria-label="Explore Tokyo, Singapore & Dubai Alumni Hub">
             <div class="geo-card-header">
               <span class="geo-hub-tag">Asia-Pacific Hub</span>
               <span class="geo-alumni-count">3,100+ Alumni</span>
@@ -377,7 +353,7 @@
               <span class="geo-pill">Lumina Asia</span>
             </div>
             <span class="geo-link">Explore Hub Alumni &rarr;</span>
-          </div>
+          </a>
         </div>
       </div>
     </section>
@@ -443,29 +419,14 @@
          9. GIVING & INSTITUTIONAL ENDOWMENT STATEMENT
          ====================================================================== -->
     <section class="section-dark giving-statement-section">
-      <!-- Watermark Seal on Dark Surface -->
-      <div class="giving-watermark-seal" aria-hidden="true">
-        <svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <circle cx="100" cy="100" r="90" stroke="currentColor" stroke-width="1.5" stroke-dasharray="6 3" opacity="0.4"/>
-          <circle cx="100" cy="100" r="80" stroke="currentColor" stroke-width="1.5" opacity="0.6"/>
-          <path d="M74 136H86C90 126 94 110 94 98C86 98 78 90 78 78C78 64 90 54 102 54C114 54 126 64 126 78C126 90 118 98 110 98C110 110 114 126 118 136H130V144H108C108 136 106 124 106 114H98C98 124 96 136 96 144H74V136Z" fill="currentColor" opacity="0.4"/>
-        </svg>
-      </div>
-
       <div class="container text-center reveal">
-        <!-- <span class="section-tag" style="color:var(--color-accent); justify-content:center;">Institutional Philanthropy</span>
-        <!-- <div class="giving-motto-crest"> -->
-          <!-- <span class="motto-latin">Ad Astra Per Aspera</span>
-          <span class="motto-divider">&bull;</span>
-          <span class="motto-translation">"To the stars through hardships"</span>
-        </div> --> 
+        <span class="section-tag" style="color:var(--color-accent); justify-content:center;">Institutional Philanthropy</span>
         <h2 class="giving-statement-heading">Your mentorship and generosity empower the next century of scholars.</h2>
         <p class="giving-statement-desc">
           Every contribution directly underwrites undergraduate bursaries, doctoral climate fellowships, and campus clean energy laboratories across our global chapters.
         </p>
         <div style="margin-top:var(--space-8); display:flex; justify-content:center; gap:var(--space-4); flex-wrap:wrap;">
           <a href="donate.html" class="btn btn-accent btn-lg">Support Alumni Endowments &rarr;</a>
-         
         </div>
       </div>
     </section>
@@ -491,9 +452,6 @@
           <p class="footer-desc">
             Empowering lifelong connections between our global alumni body and current student cohorts through mentorship, chapters, research consortiums, and community initiatives.
           </p>
-          <div class="footer-motto-tag">
-            
-          </div>
         </div>
 
         <div>
@@ -533,12 +491,12 @@
       </div>
 
       <div class="footer-bottom">
-        <div>&copy; 2026 GIET University Alumni Association. All rights reserved. &bull; Official Institutional Portal</div>
+        <div>&copy; 2026 GIET University Alumni Association &bull; Gunupur, Odisha &bull; All rights reserved.</div>
         <div class="social-links">
-          <a href="#" class="social-link" aria-label="LinkedIn">LinkedIn</a>
-          <a href="#" class="social-link" aria-label="YouTube">YouTube</a>
-          <a href="#" class="social-link" aria-label="X Twitter">X (Twitter)</a>
-          <a href="#" class="social-link" aria-label="Instagram">Instagram</a>
+          <a href="https://www.giet.edu/" target="_blank" rel="noopener noreferrer" class="social-link" aria-label="GIET University Official Website">GIET University</a>
+          <a href="directory.html" class="social-link">Directory</a>
+          <a href="events.html" class="social-link">Events</a>
+          <a href="donate.html" class="social-link">Giving</a>
         </div>
       </div>
     </div>

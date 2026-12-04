@@ -1,19 +1,24 @@
 /**
  * ==========================================================================
  * PAGE LOGIC: ALUMNI EVENTS & REUNIONS (events.html)
- * Owner: Guy 4 — Events Developer
  * Features:
- * - Past Events directory featuring verified institutional media (YouTube & Instagram)
- * - Upcoming Events directory featuring Shurjan 5.0 and Ayayakt 6.0
- * - Clean modular pagination (6 items per page) for scalability
- * - Accessible lightweight Media Viewer Modal with autoplay and stop-on-close
+ * - Past Events directory featuring verified institutional media
+ * - Upcoming Events directory featuring Shurjan 5.0 and Avyakta 6.0
+ * - Clean modular pagination (6 items per page)
+ * - Accessible Media Viewer Modal with autoplay and stop-on-close
  * ==========================================================================
  */
 
-/* --------------------------------------------------------------------------
-   1. CONSTANTS & EVENT DATASETS
-   -------------------------------------------------------------------------- */
+import {
+  escapeHTML,
+  safeImageURL,
+  safeExternalURL,
+  openAccessibleModal,
+  closeAccessibleModal
+} from '../nav.js';
+
 const PAGE_SIZE = 6;
+const EVENT_FALLBACK_IMG = 'assets/logos/academic-beacon-laurel.webp';
 
 /**
  * Past Events Dataset
@@ -40,18 +45,17 @@ const PAST_EVENTS_DATA = [
   },
   {
     id: 'past-event-2',
-    title: 'Avayakt',
+    title: 'Avyakta Cultural Fest',
     month: 'FEB',
     day: '20',
     year: '2026',
     dateDisplay: 'Friday, February 20, 2026',
     time: '10:00 AM – 4:00 PM',
-    location: 'Mechanical Audi',
+    location: 'Mechanical Auditorium',
     speaker: 'Guest: Chancellor & Distinguished Alumni Panel',
     description: 'Our flagship gathering celebrating university milestones, alumni achievements, and collaborative community mentorship initiatives.',
     coverImage: 'eventImages/avyakt.webp',
     mediaType: 'YouTube',
-  
     mediaUrl: 'https://youtube.com/shorts/DLVOemFDeX4?si=o2GzIdJ5ImCDWT2a',
     embedUrl: 'https://www.youtube-nocookie.com/embed/DLVOemFDeX4'
   },
@@ -97,12 +101,11 @@ const PAST_EVENTS_DATA = [
     year: '2025',
     dateDisplay: 'Saturday, November 15, 2025',
     time: '7:00 PM – 10:30 PM',
-    location: 'Heritage Ballroom, University Club',
+    location: 'Heritage Ballroom, GIET University Campus',
     speaker: 'Guest: Alumni Association Executive Board',
-    description: 'An elegant evening of dining, live music fellowship, and commemorative reflections marking university milestones and achievements.',
+    description: 'An elegant evening of fellowship, live cultural performances, and commemorative reflections marking GIET University milestones and achievements.',
     coverImage: 'eventImages/shurjan1.webp',
     mediaType: 'YouTube',
-   
     mediaUrl: 'https://www.youtube.com/live/qBfPCK69Q3A?si=AF8K98herAXEtjRi',
     embedUrl: 'https://www.youtube-nocookie.com/embed/qBfPCK69Q3A'
   },
@@ -114,23 +117,19 @@ const PAST_EVENTS_DATA = [
     year: '2025',
     dateDisplay: 'Tuesday, October 28, 2025',
     time: '2:00 PM – 5:00 PM',
-    location: 'Infront of CSE Buildiong',
+    location: 'In Front of CSE Building',
     speaker: 'Guest: Student Mentorship Circle',
     description: 'Candid moments and reflections connecting senior alumni mentors with student project teams and young researchers.',
     coverImage: 'videos images/campus1.webp',
-    mediaType: 'Instagram',
-   
+    mediaType: 'YouTube',
     mediaUrl: 'https://youtube.com/shorts/HPYQtSiylQk?si=adheOadD2iKB0vj6',
     embedUrl: 'https://www.youtube-nocookie.com/embed/HPYQtSiylQk'
-  }];
-   
-
-  
-    
+  }
+];
 
 /**
  * Upcoming Events Dataset
- * Includes Shurjan 5.0 and Ayayakt 6.0 with clean, replaceable fields.
+ * Includes Shurjan 5.0 and Avyakta 6.0 with verified campus details.
  */
 const UPCOMING_EVENTS_DATA = [
   {
@@ -141,26 +140,24 @@ const UPCOMING_EVENTS_DATA = [
     year: '2026',
     dateDisplay: 'November 20–22, 2026',
     time: '9:00 AM – 9:00 PM Daily (Nov 20–22, 2026)',
-    location: 'Apex University Main Campus & Stadium',
+    location: 'GIET University Main Campus & Stadium',
     speaker: 'Organizer: Student Council & Festival Directorate',
-    description: "The 5th edition of Apex University's flagship annual cultural and technical festival. Features inter-batch hackathons, music performances, startup pitch competitions, and alumni reunions.",
-    coverImage: 'https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=800&q=80',
-    
+    description: "The 5th edition of GIET University's flagship annual cultural and technical festival. Features inter-batch hackathons, music performances, startup pitch competitions, and alumni reunions.",
+    coverImage: 'eventImages/shurjan1.webp',
     statusNote: 'Open to All Alumni & Students'
   },
   {
     id: 'upcoming-event-2',
-    title: 'Ayayakt 6.0',
+    title: 'Avyakta 6.0',
     month: 'JAN',
     day: '15',
     year: '2027',
     dateDisplay: 'January 15–17, 2027',
     time: '10:00 AM – 6:00 PM (Jan 15–17, 2027)',
-    location: 'Grand Innovation Hall & Apex Convention Center',
-    speaker: 'Organizer: Apex Leadership Forum & Alumni Board',
+    location: 'Grand Innovation Hall & GIET Convention Center',
+    speaker: 'Organizer: GIET Alumni Board & Innovation Cell',
     description: 'The 6th annual leadership and technology conclave uniting global alumni innovators, founders, policy experts, and academic leaders for keynote dialogues and collaborative masterclasses.',
-    coverImage: 'https://images.unsplash.com/photo-1505373877841-8d25f7d46678?auto=format&fit=crop&w=800&q=80',
-   
+    coverImage: 'eventImages/avyakt.webp',
     statusNote: 'Program Schedule Announced'
   }
 ];
@@ -170,7 +167,6 @@ const UPCOMING_EVENTS_DATA = [
    -------------------------------------------------------------------------- */
 let pastEventsCurrentPage = 1;
 let upcomingEventsCurrentPage = 1;
-let lastFocusedElement = null;
 
 /* --------------------------------------------------------------------------
    3. DOM ELEMENT REFERENCES
@@ -279,6 +275,17 @@ function createUpcomingEventCardHTML(event) {
 /**
  * Renders Past Events for the specified page
  */
+function attachCardImageFallbacks(container) {
+  if (!container) return;
+  container.querySelectorAll('.event-card-img').forEach(img => {
+    img.addEventListener('error', () => {
+      if (img.getAttribute('src') !== EVENT_FALLBACK_IMG) {
+        img.src = EVENT_FALLBACK_IMG;
+      }
+    }, { once: true });
+  });
+}
+
 function renderPastEvents(page = 1) {
   if (!pastEventsList) return;
   pastEventsCurrentPage = page;
@@ -288,6 +295,7 @@ function renderPastEvents(page = 1) {
   const pageItems = PAST_EVENTS_DATA.slice(startIndex, startIndex + PAGE_SIZE);
 
   pastEventsList.innerHTML = pageItems.map(createPastEventCardHTML).join('');
+  attachCardImageFallbacks(pastEventsList);
   renderPaginationControls('past', totalItems, PAGE_SIZE, page);
 }
 
@@ -303,17 +311,24 @@ function renderUpcomingEvents(page = 1) {
   const pageItems = UPCOMING_EVENTS_DATA.slice(startIndex, startIndex + PAGE_SIZE);
 
   upcomingEventsList.innerHTML = pageItems.map(createUpcomingEventCardHTML).join('');
+  attachCardImageFallbacks(upcomingEventsList);
   renderPaginationControls('upcoming', totalItems, PAGE_SIZE, page);
 }
 
 /**
- * Builds and mounts pagination controls
+ * Builds and mounts pagination controls (hides when <= 1 page)
  */
 function renderPaginationControls(type, totalItems, pageSize, currentPage) {
   const container = type === 'past' ? pastEventsPagination : upcomingEventsPagination;
   if (!container) return;
 
   const totalPages = Math.ceil(totalItems / pageSize) || 1;
+  if (totalPages <= 1) {
+    container.style.display = 'none';
+    container.innerHTML = '';
+    return;
+  }
+  container.style.display = 'flex';
 
   let pagesHTML = '';
   for (let i = 1; i <= totalPages; i++) {
@@ -398,102 +413,8 @@ function scrollToSection(sectionId) {
 /* --------------------------------------------------------------------------
    5. MEDIA VIEWER MODAL LOGIC
    -------------------------------------------------------------------------- */
-
-/**
- * Guarantees the media modal's backdrop, card, and close button render and
- * are clickable, WITHOUT depending on events.css at all.
- *
- * This exists because repeated testing has shown the video itself plays
- * correctly (proving events.js reaches production), but the surrounding
- * modal chrome (dark backdrop, card, close button) has not been appearing
- * on the live deployment -- which points to the deployed events.css being
- * out of sync with what's been fixed here. Rather than depend on that file
- * loading correctly, this injects one small <style> tag directly into
- * <head> at runtime, with !important on every rule, so these five things
- * are guaranteed regardless of what any other stylesheet does:
- *   1. The modal is a full-screen, centered, dark, blurred backdrop.
- *   2. The video card itself has a real visible box (white, rounded, shadowed).
- *   3. The close (x) button floats top-right, high-contrast, always on top.
- *   4. None of this depends on any class defined in components.css/base.css.
- *   5. It only runs once (checked via the injected <style>'s id).
- */
-function ensureMediaModalRuntimeStyles() {
-  if (document.getElementById('media-modal-runtime-fix')) return;
-
-  const style = document.createElement('style');
-  style.id = 'media-modal-runtime-fix';
-  style.textContent = `
-    #media-modal:not([hidden]) {
-      position: fixed !important;
-      inset: 0 !important;
-      z-index: 999999 !important;
-      display: flex !important;
-      align-items: center !important;
-      justify-content: center !important;
-      background: rgba(6, 13, 23, 0.82) !important;
-      padding: 16px !important;
-      box-sizing: border-box !important;
-    }
-    #media-modal[hidden] {
-      display: none !important;
-    }
-    #media-modal .modal-content-media,
-    #media-modal .modal-content {
-      position: relative !important;
-      width: 100% !important;
-      max-width: 760px !important;
-      max-height: 90vh !important;
-      overflow: hidden !important;
-      overflow-y: auto !important;
-      border-radius: 12px !important;
-      background: #ffffff !important;
-      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4) !important;
-      box-sizing: border-box !important;
-    }
-    #close-media-modal {
-      position: absolute !important;
-      top: 12px !important;
-      right: 12px !important;
-      z-index: 1000000 !important;
-      width: 40px !important;
-      height: 40px !important;
-      min-width: 40px !important;
-      min-height: 40px !important;
-      border-radius: 50% !important;
-      background: rgba(11, 25, 44, 0.85) !important;
-      color: #ffffff !important;
-      border: 2px solid rgba(255, 255, 255, 0.9) !important;
-      font-size: 24px !important;
-      font-weight: 700 !important;
-      line-height: 1 !important;
-      display: flex !important;
-      align-items: center !important;
-      justify-content: center !important;
-      cursor: pointer !important;
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.4) !important;
-      padding: 0 !important;
-      opacity: 1 !important;
-      visibility: visible !important;
-      pointer-events: auto !important;
-    }
-    #close-media-modal:hover,
-    #close-media-modal:focus {
-      background: rgba(11, 25, 44, 1) !important;
-      outline: none !important;
-    }
-  `;
-  document.head.appendChild(style);
-}
-
-/**
- * Opens the lightweight Media Viewer Modal for a specific past event
- */
-function openMediaModal(event) {
+function openMediaModal(event, triggerBtn = null) {
   if (!mediaModal || !event) return;
-
-  ensureMediaModalRuntimeStyles();
-
-  lastFocusedElement = document.activeElement;
 
   if (mediaModalTitle) {
     mediaModalTitle.textContent = `${event.title} — Event Media`;
@@ -503,32 +424,14 @@ function openMediaModal(event) {
     mediaModalBadge.textContent = event.mediaType === 'Instagram' ? 'Instagram Reel' : 'Video Recording';
   }
 
+  const safeExtUrl = safeExternalURL(event.mediaUrl) || '#';
   if (mediaExternalLink) {
-    mediaExternalLink.href = event.mediaUrl;
+    mediaExternalLink.href = safeExtUrl;
     mediaExternalLink.textContent = event.mediaType === 'Instagram' ? 'Open Reel on Instagram ↗' : 'Watch on YouTube ↗';
+    mediaExternalLink.style.display = safeExtUrl === '#' ? 'none' : 'inline-flex';
   }
 
-  // Reveal the modal FIRST, before building any media markup.
-  //
-  // Root cause of "audio plays but no picture": the modal starts out with
-  // the `hidden` attribute, which CSS maps to `display: none !important`
-  // (see .modal-overlay[hidden] in events.css). The old code built the
-  // iframe's HTML (and so created + started loading the YouTube player)
-  // while the modal — and therefore the iframe's container — was still
-  // display:none, i.e. 0x0. YouTube's player still opens its connection and
-  // plays audio in that state, but it initializes its video surface against
-  // a zero-size viewport and never gets a real paint, so the picture stays
-  // invisible even after the modal is shown moments later. Making the modal
-  // visible before the iframe exists guarantees it has real, non-zero
-  // layout dimensions the moment the player initializes.
-  mediaModal.removeAttribute('hidden');
-  document.body.style.overflow = 'hidden';
-
-  // Force a synchronous layout flush right here, before any media markup is
-  // created. This guarantees the browser has already computed the modal's
-  // real, non-zero dimensions from the CSS at the moment the iframe element
-  // is inserted, rather than relying on the next paint cycle to catch up.
-  void mediaModal.offsetHeight;
+  openAccessibleModal(mediaModal, closeMediaModalBtn, triggerBtn);
 
   if (mediaModalBody) {
     if (event.mediaType === 'YouTube' && (event.mediaUrl || event.embedUrl)) {
@@ -536,7 +439,7 @@ function openMediaModal(event) {
       mediaModalBody.innerHTML = `
         <div class="media-video-container">
           <iframe 
-           src="${escapeHTML(embedSrc)}" 
+            src="${escapeHTML(embedSrc)}" 
             title="${escapeHTML(event.title)}" 
             width="100%"
             height="100%"
@@ -552,7 +455,6 @@ function openMediaModal(event) {
         </div>
       `;
     } else {
-      // Instagram presentation card
       mediaModalBody.innerHTML = `
         <div class="media-instagram-card">
           <div class="media-instagram-header">
@@ -563,11 +465,11 @@ function openMediaModal(event) {
             </svg>
             <div>
               <h4 class="media-instagram-title">Instagram Reel Highlight</h4>
-              <span style="font-size: var(--text-xs); color: var(--color-text-muted);">Official Apex University Alumni Network</span>
+              <span style="font-size: var(--text-xs); color: var(--color-text-secondary);">Official GIET University Alumni Network</span>
             </div>
           </div>
           <div class="media-instagram-preview">
-            <img src="${escapeHTML(event.coverImage)}" alt="${escapeHTML(event.title)}" class="media-instagram-thumb" />
+            <img src="${escapeHTML(safeImageURL(event.coverImage, EVENT_FALLBACK_IMG))}" alt="${escapeHTML(event.title)}" class="media-instagram-thumb" />
             <div class="media-instagram-overlay">
               <svg width="44" height="44" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                 <polygon points="5 3 19 12 5 21 5 3"></polygon>
@@ -583,10 +485,6 @@ function openMediaModal(event) {
       `;
     }
   }
-
-  if (closeMediaModalBtn) {
-    closeMediaModalBtn.focus();
-  }
 }
 
 /**
@@ -595,17 +493,10 @@ function openMediaModal(event) {
 function closeMediaModal() {
   if (!mediaModal) return;
 
-  mediaModal.setAttribute('hidden', '');
-  document.body.style.overflow = '';
-
-  // Clear modal body so video/audio stops playing immediately
   if (mediaModalBody) {
     mediaModalBody.innerHTML = '';
   }
-
-  if (lastFocusedElement && typeof lastFocusedElement.focus === 'function') {
-    lastFocusedElement.focus();
-  }
+  closeAccessibleModal(mediaModal);
 }
 
 /* --------------------------------------------------------------------------
@@ -613,33 +504,27 @@ function closeMediaModal() {
    -------------------------------------------------------------------------- */
 
 function initEventsPage() {
-  // Render initial pages
   renderPastEvents(1);
   renderUpcomingEvents(1);
 
-  // Delegated click listener for "View Event Media" buttons
   document.addEventListener('click', (e) => {
     const btn = e.target.closest('.view-media-btn');
     if (btn) {
       const eventId = btn.dataset.eventId;
       const foundEvent = PAST_EVENTS_DATA.find(ev => ev.id === eventId);
       if (foundEvent) {
-        openMediaModal(foundEvent);
+        openMediaModal(foundEvent, btn);
       }
     }
   });
 
-  // Modal Close Handlers
   if (closeMediaModalBtn) {
     closeMediaModalBtn.addEventListener('click', closeMediaModal);
-    closeMediaModalBtn.onclick = closeMediaModal; // redundant second wiring path -- belt and suspenders
   }
   if (mediaModalCloseBtn) {
     mediaModalCloseBtn.addEventListener('click', closeMediaModal);
-    mediaModalCloseBtn.onclick = closeMediaModal; // redundant second wiring path
   }
 
-  // Backdrop click closes modal
   if (mediaModal) {
     mediaModal.addEventListener('click', (e) => {
       if (e.target === mediaModal) {
@@ -648,9 +533,8 @@ function initEventsPage() {
     });
   }
 
-  // Escape key closes modal
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && mediaModal && !mediaModal.hasAttribute('hidden')) {
+    if (e.key === 'Escape' && mediaModal && mediaModal.classList.contains('open')) {
       closeMediaModal();
     }
   });
@@ -722,19 +606,6 @@ function getYouTubeEmbedSrc(event) {
   const videoId = extractYouTubeId(event.mediaUrl) || extractYouTubeId(event.embedUrl);
   if (!videoId) return '';
   return `https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&rel=0&modestbranding=1`;
-}
-
-/**
- * Utility: HTML sanitizer helper
- */
-function escapeHTML(str) {
-  if (!str) return '';
-  return String(str)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#039;');
 }
 
 // Self-initializing lifecycle

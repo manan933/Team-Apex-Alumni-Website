@@ -1,6 +1,6 @@
 /* ==========================================================================
    PAGE: DONATE & PHILANTHROPY (donate.html)
-   Apex University Endowment & Institutional Giving Portal
+   GIET University Endowment & Institutional Giving Portal
    ========================================================================== */
 
 /* Masthead Hero */
@@ -63,7 +63,7 @@
   font-size: var(--text-xs);
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: var(--color-text-muted);
+  color: var(--color-text-secondary);
   font-weight: 600;
   margin-top: 2px;
 }
@@ -81,6 +81,10 @@
   gap: var(--space-10);
   align-items: start;
   margin-bottom: var(--space-16);
+}
+
+.giving-config-col {
+  min-width: 0;
 }
 
 /* Giving Configuration Card */
@@ -103,7 +107,7 @@
   font-family: var(--font-heading);
   font-size: var(--text-sm);
   font-weight: 700;
-  color: var(--color-accent-hover);
+  color: var(--color-accent-ink);
   background: var(--color-cream);
   border: 1px solid var(--color-border-warm);
   width: 32px;
@@ -166,6 +170,9 @@
 }
 
 .tier-card {
+  width: 100%;
+  text-align: left;
+  font-family: inherit;
   background: var(--color-surface);
   border: 1.5px solid var(--color-border);
   border-radius: var(--radius-sm);
@@ -178,15 +185,15 @@
 }
 
 .tier-card:hover {
-  border-color: var(--color-accent);
+  border-color: var(--color-accent-ink);
   transform: translateY(-1px);
   box-shadow: var(--shadow-xs);
 }
 
 .tier-card.active {
-  border-color: var(--color-accent-hover);
+  border-color: var(--color-accent-ink);
   background: var(--color-cream);
-  box-shadow: 0 0 0 1px var(--color-accent-hover);
+  box-shadow: 0 0 0 1.5px var(--color-accent-ink);
 }
 
 .tier-popular-badge {
@@ -211,7 +218,7 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  color: var(--color-text-muted);
+  color: var(--color-text-secondary);
 }
 
 .tier-amount {
@@ -275,8 +282,8 @@
 }
 
 .custom-amount-input:focus {
-  border-color: var(--color-accent-hover);
-  box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.15);
+  border-color: var(--color-accent-ink);
+  box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.18);
 }
 
 /* Fund Options List */
@@ -310,7 +317,7 @@
 
 .fund-option input[type="radio"] {
   margin-top: 4px;
-  accent-color: var(--color-accent-hover);
+  accent-color: var(--color-accent-ink);
 }
 
 .fund-option-content {
@@ -353,7 +360,7 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  color: var(--color-accent-hover);
+  color: var(--color-accent-ink);
   margin-bottom: 2px;
 }
 
@@ -361,349 +368,6 @@
   font-size: var(--text-xs);
   color: var(--color-text-primary);
   line-height: var(--leading-normal);
-}
-
-/* Column 2: Impact & Campaign Card */
-.campaign-progress-card {
-  background: var(--color-primary-dark);
-  color: #FFFFFF;
-  border-radius: var(--radius-md);
-  padding: var(--space-8);
-  margin-bottom: var(--space-6);
-  position: relative;
-  overflow: hidden;
-}
-
-.campaign-progress-card::before {
-  content: '';
-  position: absolute;
-  top: -40px;
-  right: -40px;
-  width: 140px;
-  height: 140px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(212, 175, 55, 0.15) 0%, transparent 70%);
-  pointer-events: none;
-}
-
-.campaign-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: var(--space-4);
-}
-
-.campaign-badge {
-  background: rgba(212, 175, 55, 0.2);
-  color: var(--color-accent-hover);
-  border: 1px solid rgba(212, 175, 55, 0.4);
-  font-size: 10px;
-  font-weight: 700;
-  padding: 3px 8px;
-  border-radius: var(--radius-xs);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-}
-
-.campaign-deadline {
-  font-size: 11px;
-  color: #94A3B8;
-}
-
-.campaign-title {
-  font-family: var(--font-heading);
-  font-size: var(--text-xl);
-  color: #FFFFFF;
-  margin-bottom: var(--space-5);
-}
-
-.campaign-stats-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  margin-bottom: var(--space-3);
-}
-
-.campaign-stat-val {
-  font-family: var(--font-heading);
-  font-size: var(--text-3xl);
-  font-weight: 700;
-  color: #FFFFFF;
-  line-height: 1;
-}
-
-.campaign-stat-sub {
-  font-size: var(--text-xs);
-  color: #94A3B8;
-  margin-top: 4px;
-}
-
-.campaign-pct {
-  font-family: var(--font-heading);
-  font-size: var(--text-2xl);
-  font-weight: 700;
-  color: var(--color-accent);
-}
-
-.campaign-bar-track {
-  width: 100%;
-  height: 8px;
-  background: rgba(255, 255, 255, 0.12);
-  border-radius: 4px;
-  overflow: hidden;
-  margin-bottom: var(--space-6);
-}
-
-.campaign-bar-fill {
-  height: 100%;
-  background: linear-gradient(90deg, var(--color-accent) 0%, #F59E0B 100%);
-  border-radius: 4px;
-  transition: width 1s ease;
-}
-
-.allocation-legend {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: var(--space-3);
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
-  padding-top: var(--space-4);
-}
-
-.allocation-item {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.alloc-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  flex-shrink: 0;
-}
-
-.dot-aid { background: #60A5FA; }
-.dot-research { background: #D4AF37; }
-.dot-campus { background: #34D399; }
-.dot-grants { background: #F472B6; }
-
-.alloc-text {
-  font-size: 11px;
-  color: #CBD5E1;
-}
-
-/* Patron Quote Card */
-.patron-quote-card {
-  background: var(--color-cream);
-  border: 1px solid var(--color-border-warm);
-  border-radius: var(--radius-md);
-  padding: var(--space-6);
-  margin-bottom: var(--space-6);
-  position: relative;
-}
-
-.patron-quote-mark {
-  font-family: var(--font-heading);
-  font-size: 40px;
-  line-height: 1;
-  color: var(--color-accent);
-  opacity: 0.6;
-  margin-bottom: -10px;
-}
-
-.patron-quote-text {
-  font-family: var(--font-heading);
-  font-style: italic;
-  font-size: var(--text-base);
-  color: var(--color-primary);
-  line-height: var(--leading-relaxed);
-  margin-bottom: var(--space-4);
-}
-
-.patron-profile-meta {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-}
-
-.patron-avatar {
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  object-fit: cover;
-  border: 2px solid var(--color-surface);
-  box-shadow: var(--shadow-xs);
-}
-
-.patron-name {
-  font-size: var(--text-sm);
-  font-weight: 700;
-  color: var(--color-primary);
-}
-
-.patron-title {
-  font-size: 11px;
-  color: var(--color-text-secondary);
-}
-
-/* Trust Box */
-.trust-box {
-  background: var(--color-surface);
-  border: 1px solid var(--color-border-warm);
-  border-radius: var(--radius-sm);
-  padding: var(--space-5);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-}
-
-.trust-item {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-3);
-}
-
-.trust-icon {
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  background: var(--color-cream);
-  color: var(--color-accent-hover);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 12px;
-  font-weight: 700;
-  flex-shrink: 0;
-  border: 1px solid var(--color-border-warm);
-}
-
-.trust-item strong {
-  display: block;
-  font-size: var(--text-xs);
-  color: var(--color-primary);
-  margin-bottom: 2px;
-}
-
-.trust-item p {
-  font-size: 11px;
-  color: var(--color-text-secondary);
-  line-height: var(--leading-normal);
-  margin: 0;
-}
-
-/* Section: 2026 Donor Honor Roll */
-.donor-honor-roll-section {
-  background: var(--color-cream);
-  border: 1px solid var(--color-border-warm);
-  border-radius: var(--radius-md);
-  padding: var(--space-8);
-}
-
-.honor-roll-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  flex-wrap: wrap;
-  gap: var(--space-4);
-  margin-bottom: var(--space-6);
-  border-bottom: 1px solid var(--color-border-warm);
-  padding-bottom: var(--space-4);
-}
-
-.honor-roll-title {
-  font-family: var(--font-heading);
-  font-size: var(--text-2xl);
-  color: var(--color-primary);
-  margin-bottom: 2px;
-}
-
-.honor-roll-subtitle {
-  font-size: var(--text-sm);
-  color: var(--color-text-secondary);
-}
-
-.honor-roll-filters {
-  display: flex;
-  gap: var(--space-2);
-}
-
-.honor-pill {
-  padding: 6px 12px;
-  font-size: var(--text-xs);
-  font-weight: 600;
-  border-radius: var(--radius-xs);
-  border: 1px solid var(--color-border-warm);
-  background: var(--color-surface);
-  color: var(--color-text-secondary);
-  cursor: pointer;
-  transition: all var(--transition-fast);
-}
-
-.honor-pill:hover {
-  border-color: var(--color-accent);
-}
-
-.honor-pill.active {
-  background: var(--color-primary-dark);
-  color: #FFFFFF;
-  border-color: var(--color-primary-dark);
-}
-
-/* Donor Tags Cloud */
-.donor-tags-cloud {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: var(--space-3);
-}
-
-.donor-card-item {
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  padding: var(--space-3) var(--space-4);
-  box-shadow: var(--shadow-xs);
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  transition: transform var(--transition-fast), border-color var(--transition-fast);
-}
-
-.donor-card-item:hover {
-  transform: translateY(-1px);
-  border-color: var(--color-accent);
-}
-
-.donor-card-item.is-endowment {
-  border-left: 3px solid var(--color-accent-hover);
-}
-
-.donor-card-left {
-  display: flex;
-  flex-direction: column;
-}
-
-.donor-name-strong {
-  font-size: var(--text-sm);
-  font-weight: 700;
-  color: var(--color-primary);
-}
-
-.donor-meta-sub {
-  font-size: 11px;
-  color: var(--color-text-secondary);
-}
-
-.donor-tier-tag {
-  font-size: 10px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  padding: 2px 6px;
-  border-radius: var(--radius-xs);
-  background: var(--color-cream);
-  color: var(--color-accent-hover);
-  border: 1px solid var(--color-border-warm);
 }
 
 /* Modal Form Styles */
@@ -725,7 +389,7 @@
   font-size: 10px;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: var(--color-text-muted);
+  color: var(--color-text-secondary);
   font-weight: 700;
   display: block;
   margin-bottom: 2px;
@@ -764,7 +428,7 @@
   font-size: 10px;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  color: var(--color-text-muted);
+  color: var(--color-text-secondary);
   font-weight: 700;
   display: block;
   margin-bottom: 6px;
@@ -772,23 +436,33 @@
 
 .payment-pills {
   display: flex;
-  gap: 6px;
+  gap: 8px;
   flex-wrap: wrap;
 }
 
 .payment-pill {
-  font-size: 11px;
-  padding: 3px 8px;
+  font-family: inherit;
+  font-size: 12px;
+  min-height: 38px;
+  padding: 6px 12px;
   background: #FFFFFF;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-xs);
   color: var(--color-text-secondary);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.payment-pill:hover {
+  border-color: var(--color-accent-ink);
+  color: var(--color-primary);
 }
 
 .payment-pill.active {
-  border-color: var(--color-accent);
+  border-color: var(--color-accent-ink);
+  background: var(--color-cream);
   color: var(--color-primary);
-  font-weight: 600;
+  font-weight: 700;
 }
 
 /* Receipt Modal Box */
@@ -807,7 +481,7 @@
   font-family: var(--font-heading);
   font-size: 44px;
   line-height: 1;
-  color: var(--color-accent-hover);
+  color: var(--color-accent-ink);
   margin-bottom: 4px;
 }
 
@@ -815,7 +489,7 @@
   font-size: var(--text-xs);
   text-transform: uppercase;
   letter-spacing: 0.1em;
-  color: var(--color-text-muted);
+  color: var(--color-text-secondary);
   font-weight: 700;
   margin-bottom: 8px;
 }
@@ -830,7 +504,7 @@
 .receipt-serial {
   font-family: var(--font-mono);
   font-size: 11px;
-  color: #94A3B8;
+  color: var(--color-text-secondary);
   margin-top: 4px;
 }
 
@@ -854,7 +528,7 @@
   font-size: var(--text-xs);
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: var(--color-accent-hover);
+  color: var(--color-accent-ink);
   font-weight: 700;
   margin-bottom: 4px;
 }
@@ -876,12 +550,12 @@
 
 .receipt-date {
   font-size: 11px;
-  color: var(--color-text-muted);
+  color: var(--color-text-secondary);
 }
 
 .receipt-tax-note {
   font-size: 11px;
-  color: var(--color-text-muted);
+  color: var(--color-text-secondary);
   line-height: var(--leading-normal);
   margin-bottom: var(--space-6);
 }
@@ -897,292 +571,25 @@
   }
 }
 
-/* ==========================================================================
-   GIET UNIVERSITY GIVING & PHILANTHROPY ENHANCEMENTS
-   ========================================================================== */
-
-/* Requirement 1: Introductory Section Text & Fade-in */
-.donors-intro-text {
-  font-size: var(--text-base);
-  color: var(--color-text-secondary);
-  line-height: var(--leading-relaxed);
-  max-width: 820px;
-  margin-top: var(--space-2);
-  margin-bottom: var(--space-4);
-  opacity: 0;
-  transform: translateY(12px);
-  transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1), transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.donors-intro-text.in-view {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-/* Requirements 6 & 7: Controls Toolbar & Search Bar */
-.donor-controls-toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-4);
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: var(--space-6);
-  background: var(--color-surface);
-  padding: var(--space-4) var(--space-5);
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--color-border-warm);
-  box-shadow: var(--shadow-xs);
-}
-
-.donor-search-wrap {
-  position: relative;
-  flex: 1;
-  min-width: 260px;
-}
-
-.donor-search-icon {
+/* Modal close button & Verified badge */
+.modal-close {
   position: absolute;
-  left: 12px;
-  top: 50%;
-  transform: translateY(-50%);
-  color: var(--color-text-muted);
-  pointer-events: none;
-}
-
-.donor-search-input {
-  width: 100%;
-  padding: 8px 12px 8px 36px;
-  border-radius: var(--radius-xs);
-  border: 1px solid var(--color-border);
-  font-size: var(--text-sm);
-  background: #FFFFFF;
-  color: var(--color-primary);
-  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
-}
-
-.donor-search-input:focus {
-  outline: none;
-  border-color: var(--color-accent-hover);
-  box-shadow: 0 0 0 3px rgba(212, 163, 115, 0.2);
-}
-
-.donor-filter-pills {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-}
-
-.donor-select-group {
-  display: flex;
-  gap: var(--space-2);
-  flex-wrap: wrap;
-}
-
-.donor-select-control {
-  padding: 6px 12px;
-  border-radius: var(--radius-xs);
-  border: 1px solid var(--color-border-warm);
-  background: var(--color-surface);
-  font-size: var(--text-xs);
-  font-weight: 600;
-  color: var(--color-primary);
-  cursor: pointer;
-  transition: border-color var(--transition-fast);
-}
-
-.donor-select-control:focus,
-.donor-select-control:hover {
-  border-color: var(--color-accent-hover);
-  outline: none;
-}
-
-/* Requirements 2, 3, 4, 5, 14: Responsive Donor Cards Grid */
-.donor-cards-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: var(--space-5);
-}
-
-@media (max-width: 1024px) {
-  .donor-cards-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-
-@media (max-width: 640px) {
-  .donor-cards-grid {
-    grid-template-columns: 1fr;
-  }
-  .donor-controls-toolbar {
-    flex-direction: column;
-    align-items: stretch;
-  }
-}
-
-/* Requirement 2: Donor Card Hover & Click Interactions */
-.donor-card {
-  background: #FFFFFF;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  padding: var(--space-5);
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: var(--space-4);
-  position: relative;
-  box-shadow: 0 2px 8px rgba(15, 43, 72, 0.04);
-  cursor: pointer;
-  outline: none;
-  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), 
-              box-shadow 0.25s ease, 
-              border-color 0.25s ease;
-}
-
-.donor-card:hover,
-.donor-card:focus-visible {
-  transform: translateY(-5px);
-  box-shadow: 0 12px 24px rgba(15, 43, 72, 0.12);
-  border-color: rgba(212, 163, 115, 0.7);
-}
-
-.donor-card-header-row {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-}
-
-.donor-avatar-wrap {
-  position: relative;
-  flex-shrink: 0;
-}
-
-.donor-card-avatar {
-  width: 56px;
-  height: 56px;
+  top: 12px;
+  right: 12px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
-  object-fit: cover;
-  border: 2px solid var(--color-cream);
-  box-shadow: var(--shadow-xs);
-  transition: transform 0.3s ease;
-}
-
-.donor-card:hover .donor-card-avatar {
-  transform: scale(1.06);
-}
-
-.donor-card-title-group {
-  flex-grow: 1;
-  min-width: 0;
-}
-
-.donor-name-row {
+  border: 1px solid var(--color-border);
+  background: #FFFFFF;
+  color: var(--color-primary);
+  font-size: 1.4rem;
+  line-height: 1;
   display: flex;
   align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
+  justify-content: center;
+  cursor: pointer;
 }
 
-.donor-card-name {
-  font-family: var(--font-heading);
-  font-size: var(--text-base);
-  font-weight: 700;
-  color: var(--color-primary);
-  line-height: var(--leading-tight);
-}
-
-.donor-card-sub {
-  font-size: 11px;
-  color: var(--color-text-secondary);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  margin-top: 2px;
-}
-
-.donor-card-details-row {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.donor-card-purpose {
-  font-size: var(--text-xs);
-  font-weight: 600;
-  color: var(--color-primary);
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.purpose-icon {
-  font-size: 12px;
-}
-
-.donor-card-meta-pills {
-  display: flex;
-  gap: 6px;
-  flex-wrap: wrap;
-}
-
-.meta-pill-batch {
-  font-size: 10px;
-  font-weight: 700;
-  padding: 2px 6px;
-  background: var(--color-cream);
-  color: var(--color-primary);
-  border: 1px solid var(--color-border-warm);
-  border-radius: var(--radius-xs);
-}
-
-.meta-pill-type {
-  font-size: 10px;
-  font-weight: 600;
-  padding: 2px 6px;
-  background: #F1F5F9;
-  color: var(--color-text-secondary);
-  border-radius: var(--radius-xs);
-}
-
-.donor-card-footer-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  border-top: 1px solid var(--color-border-warm);
-  padding-top: var(--space-3);
-  margin-top: var(--space-1);
-}
-
-.amount-lbl {
-  font-size: 10px;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--color-text-muted);
-  font-weight: 700;
-  display: block;
-}
-
-.donor-card-amount {
-  font-family: var(--font-heading);
-  font-size: var(--text-lg);
-  font-weight: 700;
-  color: var(--color-accent-hover);
-  line-height: 1.1;
-}
-
-.click-details-hint {
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--color-accent-hover);
-  opacity: 0.8;
-  transition: opacity 0.2s ease, transform 0.2s ease;
-}
-
-.donor-card:hover .click-details-hint {
-  opacity: 1;
-  transform: translateX(3px);
-}
-
-/* Requirement 4: Verified Badge Tooltip */
 .verified-badge-pill {
   display: inline-flex;
   align-items: center;
@@ -1294,7 +701,7 @@
   font-size: 10px;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: var(--color-text-muted);
+  color: var(--color-text-secondary);
   font-weight: 700;
 }
 
@@ -1316,6 +723,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: var(--space-3);
   padding: 8px 12px;
   background: #F8FAFC;
   border-radius: var(--radius-xs);
@@ -1324,7 +732,7 @@
 
 .field-lbl {
   font-size: var(--text-xs);
-  color: var(--color-text-muted);
+  color: var(--color-text-secondary);
   font-weight: 600;
 }
 
@@ -1332,18 +740,19 @@
   font-size: var(--text-xs);
   font-weight: 700;
   color: var(--color-primary);
+  text-align: right;
 }
 
-/* Requirements 9, 13: Recent Gift Toast Notification Container */
+/* Recent Gift Toast Notification Container */
 .recent-donor-toast {
   position: fixed;
   bottom: 24px;
   right: 24px;
-  z-index: 9999;
+  z-index: 180;
   width: 350px;
   background: #FFFFFF;
   border: 1px solid rgba(15, 43, 72, 0.15);
-  border-left: 4px solid var(--color-accent-hover);
+  border-left: 4px solid var(--color-accent-ink);
   border-radius: var(--radius-md);
   padding: var(--space-4);
   box-shadow: 0 12px 32px rgba(15, 43, 72, 0.18);
@@ -1367,12 +776,14 @@
 
 .toast-close-btn {
   position: absolute;
-  top: 8px;
-  right: 10px;
+  top: 4px;
+  right: 4px;
+  min-width: 36px;
+  min-height: 36px;
   background: none;
   border: none;
   font-size: 18px;
-  color: var(--color-text-muted);
+  color: var(--color-text-secondary);
   cursor: pointer;
   padding: 2px 6px;
   line-height: 1;
@@ -1401,7 +812,7 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: var(--color-accent-hover);
+  color: var(--color-accent-ink);
 }
 
 .toast-content-body {
@@ -1446,7 +857,7 @@
   font-family: var(--font-heading);
   font-size: var(--text-sm);
   font-weight: 700;
-  color: var(--color-accent-hover);
+  color: var(--color-accent-ink);
   margin-top: 2px;
 }
 
@@ -1602,8 +1013,8 @@
 
 .giet-donor-amount-pill {
   background: #FDFBF7;
-  border: 1px solid rgba(212, 163, 115, 0.35);
-  color: #b4833c;
+  border: 1px solid rgba(124, 92, 8, 0.35);
+  color: var(--color-accent-ink);
   font-family: var(--font-heading);
   font-size: 16px;
   font-weight: 700;
@@ -1638,7 +1049,7 @@
   flex-direction: column;
   gap: 3px;
   font-size: 12px;
-  color: #64748b;
+  color: var(--color-text-secondary);
   align-items: center;
   width: 100%;
 }
@@ -1650,12 +1061,12 @@
 
 .giet-meta-org {
   font-weight: 500;
-  color: #475569;
+  color: var(--color-text-secondary);
 }
 
 .giet-meta-location {
   font-size: 11px;
-  color: #64748b;
+  color: var(--color-text-secondary);
 }
 
 @media (max-width: 480px) {
@@ -1715,7 +1126,7 @@
   font-size: 0.88rem;
   font-weight: 800;
   letter-spacing: 0.08em;
-  color: #B4833C;
+  color: var(--color-accent-ink);
   text-transform: uppercase;
 }
 
@@ -1728,7 +1139,43 @@
 .flow-arrow {
   font-size: 1.25rem;
   font-weight: 700;
-  color: #D4A373;
+  color: var(--color-accent-ink);
+}
+
+@media (max-width: 640px) {
+  .giving-metrics-bar {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--space-4);
+    padding: var(--space-4);
+  }
+  .metric-divider {
+    display: none;
+  }
+  .giving-form-card {
+    padding: var(--space-5);
+  }
+  .donation-tiers-grid,
+  .form-row-2,
+  .donor-modal-stat-grid {
+    grid-template-columns: 1fr;
+  }
+  .custom-amount-input,
+  #donation-form .form-input {
+    min-height: 44px;
+    font-size: 16px;
+  }
+  .donor-details-card {
+    padding: var(--space-5);
+  }
+  .modal-footer {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .modal-footer .btn {
+    width: 100%;
+    min-height: 44px;
+  }
 }
 
 @media (max-width: 540px) {

@@ -6,7 +6,7 @@
  * ==========================================================================
  */
 
-const CACHE_NAME = 'giet-alumni-v1.0.1';
+const CACHE_NAME = 'giet-alumni-v1.0.3';
 
 const PRECACHE_ASSETS = [
   './',
@@ -15,6 +15,7 @@ const PRECACHE_ASSETS = [
   './events.html',
   './videos.html',
   './news.html',
+  './donate.html',
   './profile.html',
   './login.html',
   './signup.html',
@@ -30,6 +31,7 @@ const PRECACHE_ASSETS = [
   './css/pages/events.css',
   './css/pages/videos.css',
   './css/pages/news.css',
+  './css/pages/donate.css',
   './css/pages/profile.css',
   './css/pages/auth.css',
   './css/pages/admin.css',
@@ -42,6 +44,7 @@ const PRECACHE_ASSETS = [
   './js/pages/events.js',
   './js/pages/videos.js',
   './js/pages/news.js',
+  './js/pages/donate.js',
   './js/pages/profile.js',
   './js/pages/auth-page.js',
   './js/pages/admin.js',

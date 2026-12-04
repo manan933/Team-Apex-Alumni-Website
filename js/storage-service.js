@@ -36,6 +36,19 @@ function initLocalMockDB() {
       localStorage.setItem(STORAGE_KEYS.VIDEOS, JSON.stringify(INITIAL_VIDEOS));
     }
   }
+  // Sanitize any stale broken Unsplash imageURL cached in mock localStorage
+  const storedSubs = localStorage.getItem(STORAGE_KEYS.SUBMISSIONS);
+  if (storedSubs && storedSubs.includes('photo-1509391365360-2e959784a276')) {
+    try {
+      const parsed = JSON.parse(storedSubs);
+      const patched = parsed.map(s =>
+        s.imageURL === 'https://images.unsplash.com/photo-1509391365360-2e959784a276?auto=format&fit=crop&w=800&q=80'
+          ? { ...s, imageURL: 'images/news/giet-van-mahotsav-plantation.webp' }
+          : s
+      );
+      localStorage.setItem(STORAGE_KEYS.SUBMISSIONS, JSON.stringify(patched));
+    } catch (_) { /* ignore */ }
+  }
   if (!localStorage.getItem(STORAGE_KEYS.SUBSCRIBERS)) {
     localStorage.setItem(STORAGE_KEYS.SUBSCRIBERS, JSON.stringify([]));
   }
@@ -82,7 +95,7 @@ export async function getAlumniById(uid) {
 export async function saveAlumniProfile(uid, profileData) {
   const updatedData = {
     ...profileData,
-    profileComplete: true,
+    profileComplete: profileData.profileComplete !== undefined ? Boolean(profileData.profileComplete) : true,
     updatedAt: new Date().toISOString()
   };
 
@@ -94,7 +107,11 @@ export async function saveAlumniProfile(uid, profileData) {
     } else {
       list.push({ uid, ...updatedData, createdAt: new Date().toISOString() });
     }
-    localStorage.setItem(STORAGE_KEYS.ALUMNI, JSON.stringify(list));
+    try {
+      localStorage.setItem(STORAGE_KEYS.ALUMNI, JSON.stringify(list));
+    } catch (err) {
+      throw new Error('Local browser storage is full. Please upload a smaller portrait image.');
+    }
     return { uid, ...updatedData };
   }
 

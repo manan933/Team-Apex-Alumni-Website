@@ -25,7 +25,7 @@ const videos = [
     title: 'Annual Celebration — The Creativity Forum',
     category: 'Events',
     imageOverride: 'videos images/event1.webp',
-    description: 'A panel of Apex alumni leaders revisit the landmark debate on transformative education and lifelong learning in the age of AI.',
+    description: 'A panel of GIET alumni leaders revisit landmark perspectives on transformative education and lifelong learning in the age of AI.',
     addedAt: '2026-07-22'
   },
   {
@@ -34,16 +34,16 @@ const videos = [
     title: 'From GIET to Industry — Understanding Neural Networks',
     category: 'Interviews',
     imageOverride: 'videos images/interview 2.webp',
-    description: 'Apex alumnus and DeepMind researcher Rohan Verma breaks down foundational AI concepts for a broad alumni audience — no PhD required.',
+    description: 'GIET alumnus and AI researcher Rohan Verma breaks down foundational AI concepts for a broad alumni audience.',
     addedAt: '2026-06-30'
   },
   {
     id: 'v-004',
     youtubeId: '8jPQjjsBbIc',
-    title: 'Avyat — Distinguished Speaker Series',
+    title: 'Avyakta — Distinguished Speaker Series',
     category: 'Events',
     imageOverride: 'videos images/event2.webp',
-    description: 'MIT\'s celebrated communication masterclass, hosted at Apex University\'s annual Distinguished Speakers Weekend. A must-watch for every alumnus.',
+    description: 'A celebrated leadership communication masterclass hosted during GIET University\'s Distinguished Speakers Series.',
     addedAt: '2026-05-18'
   },
   {
@@ -52,7 +52,7 @@ const videos = [
     title: 'Batch Reunion — Connecting the Dots',
     category: 'Reunions',
     imageOverride: 'videos images/reunioun1.webp',
-    description: 'The iconic commencement address that inspired a generation of Apex graduates — replayed at our 45th Foundation Anniversary gala celebration.',
+    description: 'Highlights from an inspiring commencement reflection shared during GIET University\'s Alumni Reunion Weekend.',
     addedAt: '2026-04-10'
   },
   {
@@ -61,7 +61,7 @@ const videos = [
     title: 'GIET Reunita — Highlights of a Landmark Evening',
     category: 'Reunions',
     imageOverride: 'videos images/reunioun2.webp',
-    description: 'Relive the most memorable moments from our sold-out annual alumni gala, including the Outstanding Alumni Award ceremony and live performances.',
+    description: 'Relive memorable moments from our annual alumni gala, including Outstanding Alumni Awards and cultural performances.',
     addedAt: '2026-03-05'
   },
   {
@@ -70,25 +70,25 @@ const videos = [
     title: 'A Day at GIET — Exploring New Innovation Labs',
     category: 'Campus Life',
     imageOverride: 'videos images/campus1.webp',
-    description: 'Take a guided video tour of Apex University\'s newly unveiled STEM Innovation Complex, collaborative maker studios, and expanded campus green spaces.',
+    description: 'Take a guided video tour of GIET University\'s Innovation Complex, collaborative maker studios, and scenic Gunupur campus.',
     addedAt: '2026-02-20'
   },
   {
     id: 'v-008',
     youtubeId: 'tX-XiPhS3Dg',
-    title: 'Learnathon 4.0 - AI and ML Hackathon',
+    title: 'Learnathon 4.0 — AI and ML Hackathon',
     category: 'Events',
     imageOverride: 'videos images/event3.webp',
-    description: 'Learnathon 4.0 was an intensive four-day artificial intelligence and machine learning hackathon and workshop.',
+    description: 'Learnathon 4.0 was an intensive four-day artificial intelligence and machine learning hackathon and technical workshop at GIET.',
     addedAt: '2026-01-14'
   },
   {
     id: 'v-009',
-    youtubeId: 'PLACEHOLDER_YOUTUBE_ID',
+    youtubeId: 'GHpgeeI9b2A',
     title: 'Learnathon 5.0',
     category: 'Events',
     imageOverride: 'eventImages/LEARNATHON 5.0.webp',
-    description: 'PLACEHOLDER: Add a short description of Learnathon 5.0 here.',
+    description: 'Highlights from GIET University\'s 5th annual Learnathon, showcasing student-built prototypes and alumni mentorship.',
     addedAt: '2026-09-28'
   }
 ];
@@ -196,6 +196,13 @@ function renderGrid() {
     .map((v, idx) => buildCardHTML(v, idx))
     .join('');
 
+  const fallbackSvg = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='360'%3E%3Crect width='640' height='360' fill='%230B192C'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' fill='%23D4AF37' font-size='48'%3E%E2%96%B6%3C/text%3E%3C/svg%3E";
+  grid.querySelectorAll('.video-thumb-img').forEach(img => {
+    img.addEventListener('error', () => {
+      if (img.src !== fallbackSvg) img.src = fallbackSvg;
+    }, { once: true });
+  });
+
   renderPagination(totalPages);
   initScrollReveal();
 }
@@ -208,9 +215,11 @@ function renderPagination(totalPages) {
   if (!pagination) return;
 
   if (totalPages <= 1) {
+    pagination.style.display = 'none';
     pagination.innerHTML = '';
     return;
   }
+  pagination.style.display = 'flex';
 
   let html = '';
 
@@ -289,16 +298,15 @@ function scrollToVideoGrid() {
 
 // ─── Video Card ───────────────────────────────────────────────────────────────
 
-function buildCardHTML(v, idx) {
+function buildCardHTML(v) {
   const thumbUrl = v.imageOverride ||
     `https://img.youtube.com/vi/${encodeURIComponent(v.youtubeId)}/hqdefault.jpg`;
 
-  const featuredClass = '';
   const dateLabel = formatDate(v.addedAt);
 
   return `
     <article
-      class="video-card${featuredClass} reveal"
+      class="video-card reveal"
       data-vid-id="${escapeAttr(v.id)}"
       tabindex="0"
       role="button"
@@ -306,12 +314,11 @@ function buildCardHTML(v, idx) {
     >
       <div class="video-thumb-wrap">
         <img
-          src="${thumbUrl}"
+          src="${escapeAttr(thumbUrl)}"
           alt="Thumbnail for ${escapeAttr(v.title)}"
           class="video-thumb-img"
           loading="lazy"
           decoding="async"
-          onerror="this.src='data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'640\' height=\'360\'%3E%3Crect width=\'640\' height=\'360\' fill=\'%230B192C\'/%3E%3Ctext x=\'50%25\' y=\'50%25\' dominant-baseline=\'middle\' text-anchor=\'middle\' fill=\'%23D4AF37\' font-size=\'48\'%3E▶%3C/text%3E%3C/svg%3E'"
         />
 
         <div class="video-play-btn" aria-hidden="true">
@@ -444,9 +451,11 @@ function openModal(vid, triggerEl) {
   modal.setAttribute('aria-hidden', 'false');
   document.body.style.overflow = 'hidden';
 
-  // Move focus into modal
+  // Move focus into modal close button
   requestAnimationFrame(() => {
-    modal.focus();
+    const closeBtn = document.getElementById('close-theater-modal');
+    if (closeBtn) closeBtn.focus();
+    else modal.focus();
   });
 }
 
@@ -466,15 +475,17 @@ function closeModal() {
   document.body.style.overflow = '';
 
   // Return focus to triggering element
+  const prevFocused = lastFocused;
+  lastFocused = null;
   if (
-    lastFocused &&
-    typeof lastFocused.focus === 'function'
+    prevFocused &&
+    typeof prevFocused.focus === 'function'
   ) {
     requestAnimationFrame(() => {
-      lastFocused.focus();
+      if (document.contains(prevFocused)) {
+        prevFocused.focus();
+      }
     });
-
-    lastFocused = null;
   }
 }
 

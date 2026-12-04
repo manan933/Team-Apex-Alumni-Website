@@ -55,7 +55,7 @@
           <a href="login.html" class="btn btn-outline btn-sm">Alumni Login</a>
         </div>
 
-        <button class="mobile-toggle" aria-label="Toggle navigation menu">
+        <button type="button" class="mobile-toggle" aria-label="Open navigation menu" aria-expanded="false" aria-controls="mobile-nav-drawer">
           <span></span><span></span><span></span>
         </button>
       </div>
@@ -63,16 +63,19 @@
   </header>
 
   <!-- Mobile Drawer -->
-  <div class="mobile-drawer-backdrop"></div>
-  <div class="mobile-drawer">
-    <div class="brand" style="color: #fff;">
-      <div class="brand-crest">
-        <img src="giet-logo.webp" alt="GIET University Logo" class="brand-logo-img" />
-      </div>
-      <div class="brand-info">
-        <span class="brand-title" style="color: #fff;">GIET University</span>
-        <span class="brand-subtitle" style="color: var(--color-accent);">Alumni Network</span>
-      </div>
+  <div class="mobile-drawer-backdrop" aria-hidden="true"></div>
+  <div id="mobile-nav-drawer" class="mobile-drawer" role="dialog" aria-modal="true" aria-label="Mobile Navigation">
+    <div class="mobile-drawer-header">
+      <a href="index.html" class="brand" aria-label="GIET University Alumni Network Home">
+        <div class="brand-crest">
+          <img src="giet-logo.webp" alt="GIET University Logo" class="brand-logo-img" />
+        </div>
+        <div class="brand-info">
+          <span class="brand-title">GIET University</span>
+          <span class="brand-subtitle">Alumni Network</span>
+        </div>
+      </a>
+      <button type="button" class="mobile-drawer-close" aria-label="Close navigation menu">&times;</button>
     </div>
 
     <div class="mobile-nav-links">
@@ -108,7 +111,7 @@
             
             <div class="sidebar-header">
               <h2 class="sidebar-title">Filter Records</h2>
-              <button id="clear-filters-btn" class="clear-filters-btn" style="display: none;">
+              <button type="button" id="clear-filters-btn" class="clear-filters-btn" style="display: none;">
                 Reset &times;
               </button>
             </div>
@@ -170,12 +173,12 @@
           <div class="directory-results-bar">
             <span id="results-count" class="results-count">Loading alumni records...</span>
 
-            <div class="view-mode-switcher" role="radiogroup" aria-label="Display view options">
-              <button class="view-mode-btn active" id="view-mode-grid" title="Cards View">
+            <div class="view-mode-switcher" role="group" aria-label="Display view options">
+              <button type="button" class="view-mode-btn active" id="view-mode-grid" aria-pressed="true" title="Cards View">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
                 <span>Cards</span>
               </button>
-              <button class="view-mode-btn" id="view-mode-table" title="Table View">
+              <button type="button" class="view-mode-btn" id="view-mode-table" aria-pressed="false" title="Table View">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>
                 <span>Table</span>
               </button>
@@ -184,7 +187,9 @@
 
           <!-- Mode 1: Editorial Cards Grid -->
           <div id="directory-grid" class="directory-grid">
-            <!-- Populated dynamically by js/pages/directory.js -->
+            <div class="directory-empty-state" style="padding: var(--space-10) var(--space-6);">
+              <p class="directory-empty-desc" style="margin-bottom: 0;">Loading verified alumni records...</p>
+            </div>
           </div>
 
           <!-- Mode 2: Dense Table View -->
@@ -230,14 +235,14 @@
   <!-- ========================================================================
        ALUMNI PROFILE QUICK DETAIL MODAL
        ======================================================================== -->
-  <div id="alumni-detail-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-hidden="true">
+  <div id="alumni-detail-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="dossier-modal-title" tabindex="-1">
     <div class="modal-content directory-modal-content">
       <button type="button" class="modal-close-icon-btn" id="modal-close-top-btn" aria-label="Close dossier">&times;</button>
       <div id="alumni-modal-content-body">
         <!-- Dynamically injected alumni details -->
       </div>
       <div class="modal-footer">
-        <button id="close-alumni-modal" class="btn btn-outline btn-sm">Close Preview</button>
+        <button type="button" id="close-alumni-modal" class="btn btn-outline btn-sm">Close Preview</button>
       </div>
     </div>
   </div>
@@ -296,12 +301,12 @@
       </div>
 
       <div class="footer-bottom">
-        <div>&copy; 2026 GIET University Alumni Association. All rights reserved.</div>
+        <div>&copy; 2026 GIET University Alumni Association &bull; Gunupur, Odisha &bull; All rights reserved.</div>
         <div class="social-links">
-          <a href="#" class="social-link" aria-label="LinkedIn">LinkedIn</a>
-          <a href="#" class="social-link" aria-label="YouTube">YouTube</a>
-          <a href="#" class="social-link" aria-label="X Twitter">X (Twitter)</a>
-          <a href="#" class="social-link" aria-label="Instagram">Instagram</a>
+          <a href="https://www.giet.edu/" target="_blank" rel="noopener noreferrer" class="social-link" aria-label="GIET University Official Website">GIET.edu</a>
+          <a href="events.html" class="social-link">Alumni Events</a>
+          <a href="news.html" class="social-link">News &amp; Gazette</a>
+          <a href="videos.html" class="social-link">Video Archive</a>
         </div>
       </div>
     </div>

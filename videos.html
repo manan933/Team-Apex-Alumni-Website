@@ -48,7 +48,9 @@
 
        <!-- Video Cards Grid -->
 <div id="videos-grid" class="videos-grid">
-  <!-- Populated dynamically from js/pages/videos.js -->
+  <div class="vg-empty-state" role="status">
+    <p class="vg-empty-text">Loading alumni video archive...</p>
+  </div>
 </div>
 
 <!-- Video Pagination -->
@@ -96,7 +98,6 @@
 
   <script type="module" src="js/pwa.js"></script>
   <script type="module" src="js/components.js"></script>
-  <script type="module" src="js/nav.js"></script>
   <script type="module" src="js/pages/videos.js"></script>
 </body>
 

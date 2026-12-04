@@ -14,12 +14,13 @@ let onAuthStateChange = (typeof window !== "undefined" && window.onAuthStateChan
 let showToast = (typeof window !== "undefined" && window.showToast) || null;
 
 // Dynamically connect to services if hosted over HTTP/HTTPS
+let storiesBooted = false;
 if (typeof window !== "undefined" && window.location && window.location.protocol.startsWith("http")) {
   import("../storage-service.js").then(module => {
     if (module) {
       if (typeof module.getSubmissions === "function") getSubmissions = module.getSubmissions;
       if (typeof module.createSubmission === "function") createSubmission = module.createSubmission;
-      if (typeof loadStories === "function") loadStories();
+      if (storiesBooted && typeof loadStories === "function") loadStories();
     }
   }).catch(() => {});
 
@@ -111,6 +112,50 @@ const featuredEditorialArchive = [
     authorUid: "usr-wellness",
     authorRole: "Directorate of Student Wellbeing",
     image: "images/news/giet-international-yoga-day.webp"
+  },
+  {
+    id: "bt-soil-ai",
+    title: "Low-Power Edge Neural Network for Diagnostic Soil Analysis",
+    category: "Research",
+    excerpt: "Engineered by third-year ECE & AIML cohorts in collaboration with agricultural alumni mentors across 12 farming cooperatives.",
+    body: "Designed for offline rural deployment, GIET University's embedded edge inference sensor analyzes soil moisture, NPK ratios, and pH profiles using quantized neural models running on low-wattage microcontrollers. Tested alongside Rayagada agricultural cooperatives, the system reduces fertilizer overuse while delivering instant mobile recommendations without cloud connectivity.",
+    authorName: "GIET Embedded AI Lab",
+    authorUid: "usr-research",
+    authorRole: "Dept. of ECE & AIML",
+    image: "images/news/smart-bin-hackathon.webp"
+  },
+  {
+    id: "bt-smart-mobility",
+    title: "Team GIET Secures 1st Place at National Smart Mobility Hackathon",
+    category: "Awards",
+    excerpt: "Outperforming 240 collegiate teams nationwide with an intelligent telematics algorithm reducing battery degradation in commercial EVs.",
+    body: "Competing against 240 finalists nationwide, GIET University's multidisciplinary mobility cohort unveiled a predictive thermal balancing controller and route-aware regenerative braking model for light commercial electric fleets, cutting battery state-of-health degradation by 18% during continuous hillside operations.",
+    authorName: "GIET Smart Mobility Collective",
+    authorUid: "usr-mobility",
+    authorRole: "School of Engineering & Technology",
+    image: "images/news/giet-learnathon-hackathon.webp"
+  },
+  {
+    id: "bt-eco-concrete",
+    title: "Composite Eco-Concretes: Sustainable Urban Infrastructure Paper",
+    category: "Research",
+    excerpt: "Published in the International Journal of Sustainable Engineering by Civil Engineering research fellows and industrial advisors.",
+    body: "Led by GIET Civil Engineering researchers in partnership with structural alumni advisors, this peer-reviewed study demonstrates industrial slag and fly-ash geopolymer formulations achieving high compressive strength while reducing embodied kiln carbon emissions by over 34%.",
+    authorName: "Civil Materials Research Group",
+    authorUid: "usr-civil",
+    authorRole: "Department of Civil Engineering",
+    image: "images/news/giet-van-mahotsav-plantation.webp"
+  },
+  {
+    id: "spotlight-shakti-pattnaik",
+    title: "Shakti Prasad Pattnaik — Engineering Career Journey to Amazon",
+    category: "Career",
+    excerpt: "From Persistent Systems and Deloitte to Software Engineer at Amazon: B.Tech Computer Science & Engineering alumnus reflects on continuous learning.",
+    body: "After graduating with a B.Tech in Computer Science & Engineering from GIET University, Gunupur, Shakti Prasad Pattnaik built deep foundations in distributed backend systems at Persistent Systems before leading cloud modernization tracks at Deloitte and joining Amazon as a Software Engineer. Speaking with the GIET Gazette, he emphasized problem-solving discipline, peer code reviews, and staying closely connected with campus mentorship circles.",
+    authorName: "Shakti Prasad Pattnaik",
+    authorUid: "",
+    authorRole: "Software Engineer, Amazon • GIET B.Tech CSE",
+    image: "images/news/shakti-prasad-pattnaik-amazon.webp"
   }
 ];
 
@@ -180,6 +225,13 @@ const defaultEditorialStories = [
    DEMO PLACEMENT DATA
 ========================================================= */
 
+function makePlacementAvatar(name, bgHex = "#0B192C") {
+  const parts = String(name || "GIET").trim().split(/\s+/);
+  const initials = ((parts[0]?.[0] || "G") + (parts[parts.length - 1]?.[0] || "")).toUpperCase();
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="220" viewBox="0 0 320 220"><rect width="320" height="220" fill="${bgHex}"/><circle cx="160" cy="110" r="52" fill="#D4AF37" fill-opacity="0.16" stroke="#D4AF37" stroke-width="2"/><text x="160" y="122" text-anchor="middle" fill="#D4AF37" font-family="Georgia, serif" font-size="38" font-weight="bold">${initials}</text></svg>`;
+  return `data:image/svg+xml,${encodeURIComponent(svg)}`;
+}
+
 const placementData = [
   {
     name: "Mr. Pramod Kumar Bag",
@@ -197,7 +249,7 @@ const placementData = [
     year: "2023–2027",
     company: "Deloitte",
     package: "₹12 LPA",
-    image: "https://randomuser.me/api/portraits/women/44.jpg"
+    image: makePlacementAvatar("Ananya Mohanty", "#0B192C")
   },
   {
     name: "Ritwik Sahu",
@@ -206,7 +258,7 @@ const placementData = [
     year: "2022–2026",
     company: "TCS",
     package: "₹10.5 LPA",
-    image: "https://randomuser.me/api/portraits/men/45.jpg"
+    image: makePlacementAvatar("Ritwik Sahu", "#13294B")
   },
   {
     name: "Sneha Patnaik",
@@ -215,7 +267,7 @@ const placementData = [
     year: "2023–2027",
     company: "Accenture",
     package: "₹9 LPA",
-    image: "https://randomuser.me/api/portraits/women/65.jpg"
+    image: makePlacementAvatar("Sneha Patnaik", "#0F223D")
   },
   {
     name: "Aditya Rout",
@@ -224,7 +276,7 @@ const placementData = [
     year: "2022–2026",
     company: "Infosys",
     package: "₹8.5 LPA",
-    image: "https://randomuser.me/api/portraits/men/67.jpg"
+    image: makePlacementAvatar("Aditya Rout", "#152C4E")
   },
   {
     name: "Priya Behera",
@@ -233,7 +285,7 @@ const placementData = [
     year: "2023–2027",
     company: "Wipro",
     package: "₹7.5 LPA",
-    image: "https://randomuser.me/api/portraits/women/47.jpg"
+    image: makePlacementAvatar("Priya Behera", "#0B192C")
   },
   {
     name: "Rahul Pradhan",
@@ -242,7 +294,7 @@ const placementData = [
     year: "2022–2026",
     company: "Capgemini",
     package: "₹7.2 LPA",
-    image: "https://randomuser.me/api/portraits/men/71.jpg"
+    image: makePlacementAvatar("Rahul Pradhan", "#13294B")
   },
   {
     name: "Ishita Nayak",
@@ -251,7 +303,7 @@ const placementData = [
     year: "2023–2027",
     company: "IBM",
     package: "₹6.8 LPA",
-    image: "https://randomuser.me/api/portraits/women/49.jpg"
+    image: makePlacementAvatar("Ishita Nayak", "#0F223D")
   }
 ];
 
@@ -504,6 +556,7 @@ function renderStories() {
     const isSaved = getSavedStories().includes(String(id));
     const image =
       story.image ||
+      story.imageURL ||
       story.imageUrl ||
       "images/news/giet-tejas-startup-odisha.webp";
 
@@ -511,6 +564,9 @@ function renderStories() {
       <article
         class="news-card"
         data-story-id="${escapeHtml(id)}"
+        tabindex="0"
+        role="button"
+        aria-label="Read story: ${escapeHtml(story.title || "Alumni story")}"
       >
         <div class="news-card-image">
           <img
@@ -540,6 +596,7 @@ function renderStories() {
           </p>
 
           <button
+            type="button"
             class="save-story ${isSaved ? "active" : ""}"
             data-save-id="${escapeHtml(id)}"
             aria-label="${isSaved ? "Remove from saved stories" : "Save story to reading list"}"
@@ -553,7 +610,14 @@ function renderStories() {
 
   renderNewsPagination(filtered.length, totalPages);
 
-  // Attach card click handlers for full reader modal
+  grid.querySelectorAll(".news-card-image img").forEach(img => {
+    img.addEventListener("error", () => {
+      const fb = "images/news/giet-tejas-startup-odisha.webp";
+      if (!img.src.endsWith(fb)) img.src = fb;
+    }, { once: true });
+  });
+
+  // Attach card click and keyboard handlers for full reader modal
   grid.querySelectorAll(".news-card").forEach(card => {
     card.addEventListener("click", event => {
       if (event.target.closest(".save-story")) {
@@ -561,7 +625,15 @@ function renderStories() {
       }
       const story = findStoryById(card.dataset.storyId);
       if (story) {
-        openReader(story);
+        openReader(story, card);
+      }
+    });
+    card.addEventListener("keydown", event => {
+      if (event.key === "Enter" || event.key === " ") {
+        if (event.target.closest(".save-story")) return;
+        event.preventDefault();
+        const story = findStoryById(card.dataset.storyId);
+        if (story) openReader(story, card);
       }
     });
   });
@@ -676,7 +748,7 @@ function renderNewsPagination(totalCount, totalPages) {
 
         const section = document.getElementById("latest-giet");
         if (section) {
-          const navOffset = 90;
+          const navOffset = (document.querySelector(".site-header")?.offsetHeight || 72) + 16;
           const elementPosition = section.getBoundingClientRect().top + window.pageYOffset;
           window.scrollTo({
             top: elementPosition - navOffset,
@@ -716,21 +788,55 @@ async function loadStories() {
    ACADEMIC LONG-FORM READER MODAL
 ========================================================= */
 
-function openReader(story) {
+let lastNewsModalTrigger = null;
+
+function openNewsModal(modal, focusEl = null, triggerEl = null) {
+  if (!modal) return;
+  lastNewsModalTrigger = triggerEl || document.activeElement;
+  modal.classList.add("open");
+  modal.setAttribute("aria-hidden", "false");
+  document.body.style.overflow = "hidden";
+  requestAnimationFrame(() => {
+    const target = focusEl || modal.querySelector(".modal-close, button, input, a[href]");
+    target?.focus?.();
+  });
+}
+
+function closeNewsModal(modal) {
+  if (!modal) return;
+  modal.classList.remove("open");
+  modal.setAttribute("aria-hidden", "true");
+  if (modal.id === "video-modal") {
+    const wrap = document.getElementById("news-video-player-container");
+    if (wrap) {
+      wrap.innerHTML = `<h3 id="news-video-modal-title">Alumni Conclave 2026 — Official Highlights</h3>`;
+    }
+  }
+  document.body.style.overflow = "";
+  if (lastNewsModalTrigger && typeof lastNewsModalTrigger.focus === "function") {
+    requestAnimationFrame(() => {
+      lastNewsModalTrigger?.focus?.();
+      lastNewsModalTrigger = null;
+    });
+  }
+}
+
+function openReader(story, triggerEl = null) {
   const modal = document.getElementById("reader-modal");
   const body = document.getElementById("reader-modal-body");
   if (!modal || !body) return;
 
-  const image = story.image || story.imageUrl || "";
+  const image = story.image || story.imageURL || story.imageUrl || "images/news/giet-tejas-startup-odisha.webp";
   const authorName = story.authorName || "GIET Alumni Contributor";
   const authorRole = story.authorRole || "Distinguished Alumni Fellow";
   const authorUid = story.authorUid || "";
   const category = story.category || "ALUMNI DISPATCH";
   const minutes = readingTime(story.body || story.excerpt || "");
 
-  const profileLink = authorUid
+  const hasValidProfile = authorUid && String(authorUid).startsWith("alumni-");
+  const profileLink = hasValidProfile
     ? `<a href="profile.html?id=${encodeURIComponent(authorUid)}">View Fellow Profile →</a>`
-    : `<a href="directory.html">View Alumni Directory →</a>`;
+    : `<a href="directory.html">Explore Alumni Directory →</a>`;
 
   body.innerHTML = `
     <article class="reader-content">
@@ -791,9 +897,14 @@ function openReader(story) {
     </article>
   `;
 
+  body.querySelector(".reader-image")?.addEventListener("error", e => {
+    const fb = "images/news/giet-tejas-startup-odisha.webp";
+    if (!e.currentTarget.src.endsWith(fb)) e.currentTarget.src = fb;
+  }, { once: true });
+
   // Reader share button
   document.getElementById("reader-copy-link-btn")?.addEventListener("click", () => {
-    const url = `${window.location.origin}${window.location.pathname}#${story.id}`;
+    const url = `${window.location.origin}${window.location.pathname}#${encodeURIComponent(story.id || "")}`;
     if (navigator.clipboard?.writeText) {
       navigator.clipboard.writeText(url);
     }
@@ -801,35 +912,31 @@ function openReader(story) {
   });
 
   // Reader bookmark toggle
-  document.getElementById("reader-bookmark-btn")?.addEventListener("click", () => {
+  const bookmarkBtn = document.getElementById("reader-bookmark-btn");
+  bookmarkBtn?.addEventListener("click", () => {
     const id = String(story.id);
     const saved = getSavedStories();
     const index = saved.indexOf(id);
 
     if (index >= 0) {
       saved.splice(index, 1);
+      bookmarkBtn.textContent = "♡ Save to Reading List";
       notify("Story removed from saved stories.");
     } else {
       saved.push(id);
+      bookmarkBtn.textContent = "♥ In Reading List";
       notify("Story added to your saved reading list!");
     }
 
     setSavedStories(saved);
     renderStories();
-    openReader(story);
   });
 
-  modal.classList.add("open");
-  modal.setAttribute("aria-hidden", "false");
-  document.body.style.overflow = "hidden";
+  openNewsModal(modal, document.getElementById("close-reader-modal"), triggerEl);
 }
 
 function closeReader() {
-  const modal = document.getElementById("reader-modal");
-  if (!modal) return;
-  modal.classList.remove("open");
-  modal.setAttribute("aria-hidden", "true");
-  document.body.style.overflow = "";
+  closeNewsModal(document.getElementById("reader-modal"));
 }
 
 /* =========================================================
@@ -888,64 +995,87 @@ function setupHero() {
 
 function setupFeaturedStories() {
   document.querySelectorAll(".featured-main").forEach(card => {
-    card.addEventListener("click", () => {
+    const activate = () => {
       const story = findStoryById("lead-editorial") || allStories[0];
-      if (story) {
-        openReader(story);
+      if (story) openReader(story, card);
+    };
+    card.setAttribute("tabindex", "0");
+    card.setAttribute("role", "button");
+    card.addEventListener("click", activate);
+    card.addEventListener("keydown", e => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        activate();
       }
     });
   });
 
   document.querySelectorAll(".featured-small.story-jump").forEach(card => {
-    card.addEventListener("click", () => {
+    const activate = () => {
       const storyId = card.dataset.storyId;
       if (storyId) {
         const story = findStoryById(storyId);
         if (story) {
-          openReader(story);
+          openReader(story, card);
           return;
         }
       }
       const target = card.dataset.featureTarget;
-      if (target) {
-        scrollToId(target);
+      if (target) scrollToId(target);
+    };
+    card.setAttribute("tabindex", "0");
+    card.setAttribute("role", "button");
+    card.addEventListener("click", activate);
+    card.addEventListener("keydown", e => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        activate();
       }
     });
   });
 }
 
 /* =========================================================
-   STORY ACTION BUTTONS ("READ ESSAY", ETC.)
+   STORY ACTION BUTTONS ("READ ESSAY", "BREAKTHROUGHS", ETC.)
 ========================================================= */
 
 function setupStoryActions() {
   document.querySelectorAll(".story-action").forEach(button => {
     button.addEventListener("click", event => {
       event.stopPropagation();
-      const storyId = button.dataset.storyId;
-      if (storyId) {
-        const story = findStoryById(storyId);
+      const id = button.dataset.storyId || button.dataset.breakthroughId;
+      if (id) {
+        const story = findStoryById(id);
         if (story) {
-          openReader(story);
+          openReader(story, button);
           return;
         }
       }
       const target = button.dataset.scrollTarget;
-      if (target) {
-        scrollToId(target);
-      }
+      if (target) scrollToId(target);
     });
   });
 
   document.querySelectorAll(".image-story-card").forEach(card => {
+    const activate = () => {
+      const btBtn = card.querySelector("[data-breakthrough-id], [data-story-id]");
+      const id = card.dataset.storyId || btBtn?.dataset?.storyId || btBtn?.dataset?.breakthroughId;
+      if (id) {
+        const story = findStoryById(id);
+        if (story) openReader(story, card);
+      }
+    };
+    card.setAttribute("tabindex", "0");
+    card.setAttribute("role", "button");
     card.addEventListener("click", event => {
       if (event.target.closest(".story-action")) return;
-      const storyId = card.dataset.storyId;
-      if (storyId) {
-        const story = findStoryById(storyId);
-        if (story) {
-          openReader(story);
-        }
+      activate();
+    });
+    card.addEventListener("keydown", event => {
+      if (event.key === "Enter" || event.key === " ") {
+        if (event.target.closest(".story-action")) return;
+        event.preventDefault();
+        activate();
       }
     });
   });
@@ -1016,7 +1146,7 @@ function setupGallery() {
   const date = document.getElementById("gallery-modal-date");
 
   document.querySelectorAll(".gallery-item").forEach(item => {
-    item.addEventListener("click", () => {
+    const activate = () => {
       if (!modal || !image) return;
 
       image.src = item.dataset.galleryImage || "";
@@ -1025,9 +1155,16 @@ function setupGallery() {
       if (tag) tag.textContent = item.dataset.galleryTag || "COMMUNITY";
       if (date) date.textContent = item.dataset.galleryDate || "GIET University Archives";
 
-      modal.classList.add("open");
-      modal.setAttribute("aria-hidden", "false");
-      document.body.style.overflow = "hidden";
+      openNewsModal(modal, document.getElementById("close-gallery-modal"), item);
+    };
+    item.setAttribute("tabindex", "0");
+    item.setAttribute("role", "button");
+    item.addEventListener("click", activate);
+    item.addEventListener("keydown", e => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        activate();
+      }
     });
   });
 
@@ -1035,10 +1172,7 @@ function setupGallery() {
 }
 
 function closeGallery() {
-  const modal = document.getElementById("gallery-modal");
-  modal?.classList.remove("open");
-  modal?.setAttribute("aria-hidden", "true");
-  document.body.style.overflow = "";
+  closeNewsModal(document.getElementById("gallery-modal"));
 }
 
 /* =========================================================
@@ -1047,20 +1181,31 @@ function closeGallery() {
 
 function setupVideo() {
   const modal = document.getElementById("video-modal");
+  const container = document.getElementById("news-video-player-container");
 
-  const openVideo = () => {
-    modal?.classList.add("open");
-    modal?.setAttribute("aria-hidden", "false");
-    document.body.style.overflow = "hidden";
+  const openVideo = triggerEl => {
+    if (container) {
+      container.innerHTML = `
+        <h3 id="news-video-modal-title" style="margin-bottom: 12px; font-family: var(--font-display); color: var(--text-heading-dark);">Alumni Conclave 2026 — Official Highlights</h3>
+        <div style="position: relative; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: 10px; overflow: hidden;">
+          <iframe
+            src="https://www.youtube-nocookie.com/embed/kbz_m7rsxtg?autoplay=1&rel=0&modestbranding=1"
+            title="GIET University Alumni Conclave 2026 Highlights"
+            style="position: absolute; inset: 0; width: 100%; height: 100%; border: 0;"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            allowfullscreen>
+          </iframe>
+        </div>
+      `;
+    }
+    openNewsModal(modal, document.getElementById("close-video-modal"), triggerEl);
   };
 
-  document.getElementById("watch-video-btn")?.addEventListener("click", openVideo);
-  document.getElementById("watch-video-text")?.addEventListener("click", openVideo);
+  document.getElementById("watch-video-btn")?.addEventListener("click", e => openVideo(e.currentTarget));
+  document.getElementById("watch-video-text")?.addEventListener("click", e => openVideo(e.currentTarget));
 
   document.getElementById("close-video-modal")?.addEventListener("click", () => {
-    modal?.classList.remove("open");
-    modal?.setAttribute("aria-hidden", "true");
-    document.body.style.overflow = "";
+    closeNewsModal(modal);
   });
 }
 
@@ -1071,16 +1216,12 @@ function setupVideo() {
 function setupGazette() {
   const modal = document.getElementById("gazette-modal");
 
-  document.getElementById("read-gazette-btn")?.addEventListener("click", () => {
-    modal?.classList.add("open");
-    modal?.setAttribute("aria-hidden", "false");
-    document.body.style.overflow = "hidden";
+  document.getElementById("read-gazette-btn")?.addEventListener("click", e => {
+    openNewsModal(modal, document.getElementById("close-gazette-modal"), e.currentTarget);
   });
 
   document.getElementById("close-gazette-modal")?.addEventListener("click", () => {
-    modal?.classList.remove("open");
-    modal?.setAttribute("aria-hidden", "true");
-    document.body.style.overflow = "";
+    closeNewsModal(modal);
   });
 }
 
@@ -1089,11 +1230,13 @@ function setupGazette() {
 ========================================================= */
 
 function setupSpotlight() {
-  document.querySelector(".spotlight-button")?.addEventListener("click", () => {
-    notify("Opening Shakti Prasad Pattnaik's distinguished alumni profile...");
-    setTimeout(() => {
-      window.location.href = "profile.html?id=usr-shakti-prasad-pattnaik";
-    }, 600);
+  document.querySelector(".spotlight-button")?.addEventListener("click", e => {
+    const spotlightStory = findStoryById("spotlight-shakti-pattnaik");
+    if (spotlightStory) {
+      openReader(spotlightStory, e.currentTarget);
+    } else {
+      window.location.href = "directory.html";
+    }
   });
 }
 
@@ -1149,9 +1292,7 @@ function setupSubmission() {
       notify("Contributing as Alumnus Guest. Sign in anytime to link your verified profile.");
     }
 
-    modal?.classList.add("open");
-    modal?.setAttribute("aria-hidden", "false");
-    document.body.style.overflow = "hidden";
+    openNewsModal(modal, document.getElementById("story-title"), openButton);
   });
 
   closeButton?.addEventListener("click", closeSubmission);
@@ -1162,10 +1303,7 @@ function setupSubmission() {
 }
 
 function closeSubmission() {
-  const modal = document.getElementById("submit-story-modal");
-  modal?.classList.remove("open");
-  modal?.setAttribute("aria-hidden", "true");
-  document.body.style.overflow = "";
+  closeNewsModal(document.getElementById("submit-story-modal"));
 }
 
 function setupSubmissionMeta() {
@@ -1229,6 +1367,7 @@ function setupSubmissionForm() {
       category,
       excerpt: excerpt || title,
       image: image || "images/news/giet-tejas-startup-odisha.webp",
+      imageURL: image || "images/news/giet-tejas-startup-odisha.webp",
       body,
       status: "pending",
       createdAt: new Date().toISOString(),
@@ -1288,9 +1427,23 @@ function setupModalEvents() {
   document.querySelectorAll(".modal-overlay").forEach(modal => {
     modal.addEventListener("click", event => {
       if (event.target === modal) {
-        modal.classList.remove("open");
-        modal.setAttribute("aria-hidden", "true");
-        document.body.style.overflow = "";
+        closeNewsModal(modal);
+      }
+    });
+    modal.addEventListener("keydown", event => {
+      if (event.key !== "Tab" || !modal.classList.contains("open")) return;
+      const focusable = [
+        ...modal.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')
+      ];
+      if (!focusable.length) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
       }
     });
   });
@@ -1298,10 +1451,8 @@ function setupModalEvents() {
   document.addEventListener("keydown", event => {
     if (event.key === "Escape") {
       document.querySelectorAll(".modal-overlay.open").forEach(modal => {
-        modal.classList.remove("open");
-        modal.setAttribute("aria-hidden", "true");
+        closeNewsModal(modal);
       });
-      document.body.style.overflow = "";
     }
   });
 }
@@ -1310,11 +1461,20 @@ function setupModalEvents() {
    AUTH STATE LISTENER
 ========================================================= */
 
+let lastAuthSignature = undefined;
 function setupAuthListener() {
   try {
     if (typeof onAuthStateChange === "function") {
-      onAuthStateChange(() => {
-        loadStories();
+      onAuthStateChange(user => {
+        const sig = user?.uid || null;
+        if (lastAuthSignature === undefined) {
+          lastAuthSignature = sig;
+          return;
+        }
+        if (lastAuthSignature !== sig) {
+          lastAuthSignature = sig;
+          loadStories();
+        }
       });
     }
   } catch (error) {
@@ -1344,6 +1504,7 @@ function init() {
   setupModalEvents();
   setupAuthListener();
   renderPlacements();
+  storiesBooted = true;
   loadStories();
   initScrollAnimations();
 

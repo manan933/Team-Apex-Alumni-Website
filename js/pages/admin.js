@@ -7,11 +7,14 @@
 
 import { onAuthStateChange, login } from '../auth.js';
 import { getSubmissions, updateSubmissionStatus } from '../storage-service.js';
-import { showToast } from '../nav.js';
+import { showToast, escapeHTML, safeExternalURL, safeImageURL } from '../nav.js';
 
 let pendingStories = [];
 
 document.addEventListener('DOMContentLoaded', () => {
+  initDemoAdminSwitcher();
+  initAdminTabs();
+
   onAuthStateChange(async (user) => {
     const authGateNotice = document.getElementById('admin-auth-gate');
     const adminDashboard = document.getElementById('admin-dashboard');
@@ -19,25 +22,21 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!user || !user.isAdmin) {
       if (authGateNotice) authGateNotice.style.display = 'block';
       if (adminDashboard) adminDashboard.style.display = 'none';
-      initDemoAdminSwitcher();
       return;
     }
 
     if (authGateNotice) authGateNotice.style.display = 'none';
     if (adminDashboard) adminDashboard.style.display = 'block';
 
-    initAdminTabs();
     await loadPendingStories();
   });
 });
 
-/**
- * Provide a demo bypass button for reviewers testing the admin stub
- */
 function initDemoAdminSwitcher() {
   const switchBtn = document.getElementById('demo-admin-login-btn');
   switchBtn?.addEventListener('click', async () => {
-    await login('marcus.vance@apexcapital.co', 'password');
+    switchBtn.disabled = true;
+    await login('marcus.vance@alumni.giet.edu', 'password');
     window.location.reload();
   });
 }
@@ -83,22 +82,24 @@ async function loadPendingStories() {
     return;
   }
 
-  container.innerHTML = pendingStories.map(story => `
-    <div class="moderation-card" data-id="${story.id}">
+  container.innerHTML = pendingStories.map(story => {
+    const imgHref = story.imageURL ? (safeExternalURL(story.imageURL) || safeImageURL(story.imageURL, '')) : '';
+    return `
+    <div class="moderation-card" data-id="${escapeHTML(story.id)}">
       <div class="moderation-card-header">
         <div>
           <span class="badge badge-warning">Pending Review</span>
           <span class="badge badge-subtle">${escapeHTML(story.category)}</span>
-          <span style="font-size: var(--text-xs); color: var(--color-text-muted); margin-left: 8px;">
+          <span style="font-size: var(--text-xs); color: var(--color-text-secondary); margin-left: 8px;">
             Submitted by <strong>${escapeHTML(story.authorName)}</strong> on ${new Date(story.createdAt).toLocaleDateString()}
           </span>
         </div>
         <div class="moderation-actions">
-          <button class="btn btn-outline btn-sm reject-story-btn" data-id="${story.id}" style="color: var(--color-danger); border-color: var(--color-danger);">
+          <button type="button" class="btn btn-outline btn-sm reject-story-btn" data-id="${escapeHTML(story.id)}" style="color: var(--color-danger-ink); border-color: var(--color-danger-ink);">
             Reject
           </button>
-          <button class="btn btn-primary btn-sm approve-story-btn" data-id="${story.id}">
-            Approve & Publish
+          <button type="button" class="btn btn-primary btn-sm approve-story-btn" data-id="${escapeHTML(story.id)}">
+            Approve &amp; Publish
           </button>
         </div>
       </div>
@@ -107,38 +108,48 @@ async function loadPendingStories() {
         <p style="font-size: var(--text-sm); color: var(--color-text-secondary); margin-bottom: 8px;">
           ${escapeHTML(story.body)}
         </p>
-        ${story.imageURL ? `
-          <div style="font-size: var(--text-xs); color: var(--color-text-muted);">
-            Cover Image: <a href="${story.imageURL}" target="_blank" rel="noopener noreferrer" style="color: var(--color-accent-hover);">${story.imageURL}</a>
+        ${imgHref ? `
+          <div style="font-size: var(--text-xs); color: var(--color-text-secondary); word-break: break-all;">
+            Cover Image: <a href="${escapeHTML(imgHref)}" target="_blank" rel="noopener noreferrer" style="color: var(--color-accent-ink); text-decoration: underline;">${escapeHTML(imgHref)}</a>
           </div>
         ` : ''}
       </div>
     </div>
-  `).join('');
+  `;
+  }).join('');
 
   // Wire actions
   container.querySelectorAll('.approve-story-btn').forEach(btn => {
     btn.addEventListener('click', async () => {
       const id = btn.getAttribute('data-id');
-      await updateSubmissionStatus(id, 'approved');
-      showToast('Story approved and published to the live public feed!', 'success');
-      await loadPendingStories();
+      btn.disabled = true;
+      btn.textContent = 'Approving...';
+      try {
+        await updateSubmissionStatus(id, 'approved');
+        showToast('Story approved and published to the live public feed!', 'success');
+        await loadPendingStories();
+      } catch (err) {
+        showToast('Unable to approve submission.', 'danger');
+        btn.disabled = false;
+        btn.textContent = 'Approve & Publish';
+      }
     });
   });
 
   container.querySelectorAll('.reject-story-btn').forEach(btn => {
     btn.addEventListener('click', async () => {
       const id = btn.getAttribute('data-id');
-      await updateSubmissionStatus(id, 'rejected');
-      showToast('Story submission rejected.', 'info');
-      await loadPendingStories();
+      btn.disabled = true;
+      btn.textContent = 'Rejecting...';
+      try {
+        await updateSubmissionStatus(id, 'rejected');
+        showToast('Story submission rejected.', 'info');
+        await loadPendingStories();
+      } catch (err) {
+        showToast('Unable to reject submission.', 'danger');
+        btn.disabled = false;
+        btn.textContent = 'Reject';
+      }
     });
   });
-}
-
-function escapeHTML(str) {
-  if (!str) return '';
-  const div = document.createElement('div');
-  div.textContent = str;
-  return div.innerHTML;
 }

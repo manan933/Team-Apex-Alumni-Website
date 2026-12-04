@@ -135,19 +135,19 @@
 }
 
 .search-box:focus-within .search-icon {
-  color: var(--color-accent-hover);
+  color: var(--color-accent-ink);
 }
 
 .search-clear-btn {
   position: absolute;
-  right: 8px;
+  right: 4px;
   top: 50%;
   transform: translateY(-50%);
   background: rgba(15, 23, 42, 0.08);
   border: none;
   color: var(--color-text-muted);
-  width: 22px;
-  height: 22px;
+  width: 32px;
+  height: 32px;
   border-radius: 50%;
   display: flex;
   align-items: center;
@@ -178,24 +178,34 @@
 .filter-select {
   width: 100%;
   height: 38px;
-  padding: 0.4rem 2rem 0.4rem 0.75rem;
+  padding: 0.4rem 2.2rem 0.4rem 0.75rem;
   font-size: var(--text-xs);
   font-weight: var(--font-medium);
   font-family: var(--font-sans);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-xs);
   background-color: var(--color-bg-alt);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2364748B' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 0.65rem center;
+  background-size: 13px 13px;
   color: var(--color-text-primary);
   cursor: pointer;
   transition: all var(--transition-fast);
-  appearance: none;
-  -webkit-appearance: none;
+  -webkit-appearance: none !important;
+  -moz-appearance: none !important;
+  appearance: none !important;
   text-overflow: ellipsis;
   white-space: nowrap;
   overflow: hidden;
+}
+
+.filter-select::-ms-expand {
+  display: none;
+}
+
+.filter-select::picker-icon {
+  display: none;
 }
 
 .filter-select:hover {
@@ -388,6 +398,7 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center 20%;
   display: block;
   transition: transform 0.4s ease;
 }
@@ -417,7 +428,7 @@
 }
 
 .alumni-card:hover .alumni-name {
-  color: var(--color-accent-hover);
+  color: var(--color-accent-ink);
 }
 
 .alumni-role {
@@ -473,8 +484,8 @@
   padding-top: var(--space-2);
   font-size: 0.72rem;
   font-weight: var(--font-bold);
-  color: var(--color-accent-hover);
-  opacity: 0.85;
+  color: var(--color-accent-ink);
+  opacity: 0.92;
   transition: all var(--transition-fast);
 }
 
@@ -602,26 +613,33 @@
   width: 100%;
   border-collapse: collapse;
   text-align: left;
-  font-size: var(--text-sm);
+  font-size: var(--text-xs);
 }
 
 .dense-directory-table th {
   background-color: #FAF8F4;
-  padding: var(--space-4) var(--space-5);
+  padding: 0.75rem 0.65rem;
   font-size: 0.6875rem;
   font-weight: var(--font-bold);
   text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--color-text-muted);
+  letter-spacing: 0.06em;
+  color: var(--color-text-secondary);
   border-bottom: 1.5px solid var(--color-border);
   white-space: nowrap;
 }
 
 .dense-directory-table td {
-  padding: var(--space-4) var(--space-5);
+  padding: 0.7rem 0.65rem;
   border-bottom: 1px solid var(--color-border-subtle);
   color: var(--color-text-secondary);
   vertical-align: middle;
+  line-height: 1.35;
+}
+
+.dense-directory-table .dossier-row-link {
+  white-space: nowrap;
+  padding: 0.35rem 0.65rem;
+  font-size: var(--text-xs);
 }
 
 .dense-directory-table tr:hover td {
@@ -631,7 +649,7 @@
 .dense-graduate-cell {
   display: flex;
   align-items: center;
-  gap: var(--space-3);
+  gap: var(--space-2);
 }
 
 .dense-avatar-wrap {
@@ -640,10 +658,11 @@
 }
 
 .dense-avatar {
-  width: 42px;
-  height: 42px;
+  width: 36px;
+  height: 36px;
   border-radius: var(--radius-xs);
   object-fit: cover;
+  object-position: center 20%;
   border: 1px solid var(--color-border);
 }
 
@@ -678,15 +697,15 @@
   top: var(--space-4);
   right: var(--space-4);
   z-index: 10;
-  width: 32px;
-  height: 32px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
-  background: rgba(11, 25, 44, 0.6);
+  background: rgba(11, 25, 44, 0.78);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
-  border: 1px solid rgba(255, 255, 255, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.35);
   color: #FFFFFF;
-  font-size: 1.35rem;
+  font-size: 1.5rem;
   line-height: 1;
   display: flex;
   align-items: center;
@@ -713,6 +732,7 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center 20%;
   display: block;
 }
 
@@ -854,14 +874,6 @@
    9. RESPONSIVE BREAKPOINTS
    -------------------------------------------------------------------------- */
 @media (max-width: 992px) {
-  .filter-controls {
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .directory-stats-strip {
-    gap: var(--space-3);
-  }
-
   .directory-grid {
     grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
   }
@@ -873,9 +885,8 @@
     padding-bottom: var(--space-6);
   }
 
-  .filter-bar {
-    top: 68px !important;
-    padding: var(--space-3) var(--space-4);
+  .directory-sidebar {
+    padding: var(--space-4);
   }
 
   .sidebar-filter-group {
@@ -883,15 +894,17 @@
     gap: var(--space-3) !important;
   }
 
-  .sidebar-search-box input,
-  .sidebar-select {
-    min-height: 44px !important;
-    font-size: 16px !important;
+  .search-input,
+  .filter-select {
+    min-height: 44px;
+    height: 44px;
+    font-size: 16px;
   }
 
-  .filter-row-top {
-    flex-direction: column;
-    align-items: stretch;
+  .clear-filters-btn,
+  .view-mode-btn {
+    min-height: 44px;
+    padding: 8px 14px;
   }
 
   .view-mode-switcher {
@@ -899,18 +912,9 @@
     justify-content: center;
   }
 
-  .filter-controls {
-    grid-template-columns: 1fr;
-  }
-
-  .directory-stats-strip {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: var(--space-2);
-  }
-
-  .directory-stat-divider {
-    display: none;
+  .view-mode-btn {
+    flex: 1;
+    justify-content: center;
   }
 
   .dossier-credentials-grid {
@@ -933,39 +937,100 @@
     grid-template-columns: 1fr;
   }
 
+  /* Responsive stacked cards for dense table view on narrow viewports */
+  .directory-table-container {
+    overflow-x: visible;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+  }
+
+  .dense-directory-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .dense-directory-table,
+  .dense-directory-table tbody,
+  .dense-directory-table tr,
+  .dense-directory-table td {
+    display: block;
+    width: 100%;
+  }
+
+  .dense-directory-table tr {
+    background: #FFFFFF;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    padding: var(--space-4);
+    margin-bottom: var(--space-3);
+    box-shadow: 0 2px 6px rgba(11, 25, 44, 0.04);
+  }
+
+  .dense-directory-table td {
+    padding: var(--space-2) 0;
+    border-bottom: 1px solid var(--color-border-subtle);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-3);
+    text-align: right;
+  }
+
+  .dense-directory-table td:last-child {
+    border-bottom: none;
+    padding-top: var(--space-3);
+    justify-content: flex-end;
+  }
+
+  .dense-directory-table td[data-label]::before {
+    content: attr(data-label);
+    font-size: 0.6875rem;
+    font-weight: var(--font-bold);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--color-text-secondary);
+    text-align: left;
+    flex-shrink: 0;
+  }
+
+  .dense-directory-table td:first-child {
+    text-align: left;
+    justify-content: flex-start;
+  }
+
+  .dense-directory-table td:first-child::before {
+    display: none;
+  }
+
   .directory-pagination {
     flex-wrap: wrap;
     gap: 8px;
     padding-top: var(--space-4);
   }
 
-  .pagination-number-btn {
-    width: 40px;
-    height: 40px;
-    min-width: 40px;
-    min-height: 40px;
-    font-size: var(--text-sm);
-  }
-
+  .pagination-number-btn,
   .pagination-btn {
-    min-height: 40px;
+    min-width: 44px;
+    min-height: 44px;
+    height: 44px;
     padding: 8px 14px;
-    font-size: var(--text-xs);
+    font-size: var(--text-sm);
   }
 
   .alumni-card:active {
     transform: scale(0.98);
   }
 
-  .alumni-modal-content {
+  .directory-modal-content {
     max-height: 90vh;
     max-height: 90dvh;
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
-  }
-
-  .alumni-modal-grid {
-    grid-template-columns: 1fr !important;
   }
 }
 

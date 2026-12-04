@@ -75,19 +75,31 @@ export async function login(email, password) {
     const list = rawList ? JSON.parse(rawList) : [];
     const matched = list.find(a => a.email.toLowerCase() === email.toLowerCase());
 
-    const userObj = matched ? { ...matched } : {
-      uid: 'user-' + Date.now(),
-      email: email,
-      name: email.split('@')[0].replace('.', ' '),
-      gradYear: 2020,
-      jobTitle: 'Alum',
-      company: 'Independent',
-      city: 'San Francisco, CA',
-      country: 'United States',
-      isAdmin: email.includes('admin'),
-      profileComplete: false,
-      verified: false
-    };
+    const rawName = email.split('@')[0].replace(/[._-]+/g, ' ').trim();
+    const formattedName = rawName.replace(/\b\w/g, c => c.toUpperCase()) || 'GIET Alum';
+
+    let userObj;
+    if (matched) {
+      userObj = { ...matched };
+    } else {
+      userObj = {
+        uid: 'alumni-' + Date.now(),
+        email,
+        name: formattedName,
+        gradYear: 2020,
+        degree: 'B.Tech',
+        jobTitle: 'Alumni Member',
+        company: 'GIET Alumni Network',
+        city: 'Gunupur, Odisha',
+        country: 'India',
+        industry: 'Technology & Engineering',
+        photoURL: '',
+        isAdmin: email.toLowerCase() === 'admin@giet.edu',
+        profileComplete: false,
+        verified: false
+      };
+      await saveAlumniProfile(userObj.uid, userObj);
+    }
 
     localStorage.setItem(AUTH_USER_KEY, JSON.stringify(userObj));
     notifyAuthListeners(userObj);
@@ -127,7 +139,8 @@ export async function signup(email, password, { name, gradYear, degree }) {
       country: '',
       linkedin: '',
       bio: '',
-      photoURL: `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(name)}`,
+      photoURL: '',
+      industry: 'Technology & Engineering',
       verified: false,
       profileComplete: false,
       isAdmin: false,
@@ -157,6 +170,7 @@ export async function signup(email, password, { name, gradYear, degree }) {
     linkedin: '',
     bio: '',
     photoURL: null,
+    industry: 'Technology & Engineering',
     verified: false,
     profileComplete: false,
     isAdmin: false

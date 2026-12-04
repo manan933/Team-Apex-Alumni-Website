@@ -1,53 +1,19 @@
 /* ==========================================================================
-   PAGE: ADMIN (admin.html)
-   Owner: Team Leader — Do not touch
-   READ-ONLY for all team members
+   PAGE: ADMIN MODERATION CONSOLE (admin.html)
+   GIET University Alumni Network
    ========================================================================== */
 
-/* --- Shared Handoff Guidance Box --- */
-.handoff-box {
-  background-color: var(--color-surface);
-  border: 2px dashed var(--color-accent);
-  border-radius: var(--radius-lg);
-  padding: var(--space-8);
-  margin-bottom: var(--space-12);
-  box-shadow: var(--shadow-sm);
-}
-
-.handoff-header {
+.admin-lock-badge {
+  width: 56px;
+  height: 56px;
+  margin: 0 auto var(--space-4);
+  border-radius: 50%;
+  background: rgba(11, 25, 44, 0.06);
+  border: 1px solid rgba(212, 175, 55, 0.45);
   display: flex;
   align-items: center;
-  gap: var(--space-3);
-  margin-bottom: var(--space-4);
-}
-
-.handoff-badge {
-  background-color: var(--color-accent);
-  color: var(--color-primary-dark);
-  font-weight: var(--font-bold);
-  font-size: var(--text-xs);
-  padding: 4px 10px;
-  border-radius: var(--radius-full);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-}
-
-.handoff-title {
-  font-size: var(--text-lg);
-  font-weight: var(--font-bold);
-  color: var(--color-primary);
-}
-
-.handoff-code-snippet {
-  background: var(--color-primary-dark);
-  color: #818CF8;
-  padding: var(--space-4);
-  border-radius: var(--radius-sm);
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-  overflow-x: auto;
-  margin: var(--space-4) 0;
-  line-height: 1.6;
+  justify-content: center;
+  font-size: 1.5rem;
 }
 
 /* --- Admin Moderation Dashboard Layout --- */
@@ -57,7 +23,7 @@
   gap: var(--space-8);
   margin-top: var(--space-8);
   margin-bottom: var(--space-16);
-  min-height: 600px;
+  min-height: 540px;
 }
 
 .admin-sidebar {
@@ -74,7 +40,10 @@
   align-items: center;
   justify-content: space-between;
   width: 100%;
+  min-height: 44px;
   padding: var(--space-3) var(--space-4);
+  border: none;
+  background: transparent;
   border-radius: var(--radius-sm);
   font-size: var(--text-sm);
   font-weight: var(--font-medium);
@@ -100,6 +69,7 @@
   border-radius: var(--radius-lg);
   padding: var(--space-8);
   box-shadow: var(--shadow-sm);
+  min-width: 0;
 }
 
 .moderation-card {
@@ -153,7 +123,7 @@
 
   .moderation-actions .btn {
     flex: 1;
-    min-height: 40px;
+    min-height: 44px;
     justify-content: center;
   }
 }

@@ -10,7 +10,14 @@
  * 7. Cross-tab real-time event broadcasting & Developer Webhook API
  */
 
-import { showToast, getCurrentUser } from '../nav.js';
+import {
+  showToast,
+  escapeHTML,
+  getFallbackAvatarDataURI,
+  openAccessibleModal,
+  closeAccessibleModal
+} from '../nav.js';
+import { getCurrentUser } from '../auth.js';
 
 // Comprehensive dataset for GIET University Donors
 const GIET_DONOR_DATASET = [
@@ -114,7 +121,7 @@ const GIET_DONOR_DATASET = [
     currentRole: "Cloud Solutions Architect",
     organization: "Infosys Ltd.",
     location: "Bengaluru, India",
-    photo: "donor-7.jpeg",
+    photo: "",
     donationType: "Alumni Contribution",
     donationItem: "Laboratory Innovation Grant",
     verified: true
@@ -129,7 +136,7 @@ const GIET_DONOR_DATASET = [
     currentRole: "Lead Embedded Engineer",
     organization: "Wipro Technologies",
     location: "Hyderabad, India",
-    photo: "donor-8.jpeg",
+    photo: "",
     donationType: "Alumni Contribution",
     donationItem: "Campus Library Resource Fund",
     verified: true
@@ -144,7 +151,7 @@ const GIET_DONOR_DATASET = [
     currentRole: "Project Manager",
     organization: "Cognizant Technology Solutions",
     location: "Chennai, India",
-    photo: "donor-9.jpg",
+    photo: "",
     donationType: "Alumni Contribution",
     donationItem: "Merit & Innovation Scholarship",
     verified: true
@@ -159,7 +166,7 @@ const GIET_DONOR_DATASET = [
     currentRole: "Principal Consultant",
     organization: "Accenture India",
     location: "Pune, India",
-    photo: "donor-10.jpg",
+    photo: "",
     donationType: "Alumni Contribution",
     donationItem: "Robotics & AI Research Grant",
     verified: true
@@ -174,7 +181,7 @@ const GIET_DONOR_DATASET = [
     currentRole: "Infrastructure Specialist",
     organization: "Tech Mahindra",
     location: "Bhubaneswar, India",
-    photo: "donor-11.jpg",
+    photo: "",
     donationType: "Alumni Contribution",
     donationItem: "Student Welfare & Medical Aid",
     verified: true
@@ -185,7 +192,7 @@ const GIET_DONOR_DATASET = [
 const STORAGE_KEY_DONATIONS = 'alumni_network_donations';
 const STORAGE_KEY_NOTIFIED = 'giet_notified_donation_ids';
 
-const DEFAULT_AVATAR_PATH = 'donateImages/default-avatar.svg';
+const DEFAULT_AVATAR_PATH = getFallbackAvatarDataURI('GIET');
 
 // State management
 let currentDonorsList = [...GIET_DONOR_DATASET];
@@ -195,12 +202,13 @@ let activeSortOption = 'newest';
 let searchQuery = '';
 
 let recentGiftToastTimeout = null;
-let activeModalTriggerEl = null;
+let hasAnimatedInitialAmounts = false;
 
-// Giving configuration state for donation modal
-let selectedAmount = 0;
-let selectedTierName = "";
+// Giving configuration state (defaults to pre-selected Popular tier ₹15,000)
+let selectedAmount = 15000;
+let selectedTierName = "₹15,000 Contribution";
 let selectedFund = "Alumni Endowment Fund";
+let selectedPaymentMethod = "Online UPI / NetBanking";
 
 if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', () => {
@@ -213,8 +221,8 @@ if (document.readyState === 'loading') {
 /**
  * Page Initialization Flow
  */
-async function initGivingPage() {
-  await loadDonorsDataset();
+function initGivingPage() {
+  loadDonorsDataset();
   initIntroAnimation();
   initGivingConfigForm();
   initDonationFormModal();
@@ -227,22 +235,10 @@ async function initGivingPage() {
 }
 
 /**
- * Load dataset from JSON or fallback array + user stored donations
+ * Load donor dataset and stored user donations
  */
-async function loadDonorsDataset() {
-  let baseDonors = [...GIET_DONOR_DATASET];
-  try {
-    const res = await fetch('data/assets/donors/donors.json');
-    if (res.ok) {
-      const fetched = await res.json();
-      if (Array.isArray(fetched) && fetched.length > 0) {
-        baseDonors = fetched;
-      }
-    }
-  } catch (err) {
-    console.info('Using primary GIET donor dataset.');
-  }
-
+function loadDonorsDataset() {
+  const baseDonors = [...GIET_DONOR_DATASET];
   const storedUserDonations = getStoredUserDonations();
   currentDonorsList = [...storedUserDonations, ...baseDonors];
 
@@ -360,16 +356,19 @@ function renderDonorCards() {
   container.innerHTML = filtered.map((d, index) => {
     const isAnon = Boolean(d.isAnonymous);
     const displayName = isAnon ? 'Anonymous Benefactor' : (d.name || 'GIET Alumnus');
-    const photoPath = isAnon ? DEFAULT_AVATAR_PATH : resolveDonorPhotoPath(d.photo);
+    const cardFallback = getFallbackAvatarDataURI(displayName);
+    const photoPath = (isAnon || !d.photo) ? cardFallback : resolveDonorPhotoPath(d.photo);
     const isVerified = Boolean(d.verified);
     const batchYear = d.batch || d.year ? `Batch ${d.batch || d.year}` : '';
     const purpose = d.donationItem || d.fund || 'Alumni Contribution';
     const roleOrg = d.organization || d.currentRole || d.department || '';
     const locationStr = d.location || '';
 
-    const verifiedBadgeMarkup = isVerified 
+    const verifiedBadgeMarkup = isVerified
       ? `<span class="giet-donor-badge" title="Verified Contribution" aria-label="Verified Contribution">✓</span>`
       : '';
+
+    const initialAmountDisplay = hasAnimatedInitialAmounts ? formatINR(d.amount || 0) : '₹0';
 
     return `
       <div class="giet-donor-card" 
@@ -377,21 +376,21 @@ function renderDonorCards() {
            role="button" 
            aria-haspopup="dialog"
            aria-label="View donation details for ${escapeHTML(displayName)}"
-           data-donor-id="${d.id}"
+           data-donor-id="${escapeHTML(String(d.id))}"
            data-index="${index}">
         
         <div class="giet-donor-photo-wrap">
           <img src="${escapeHTML(photoPath)}" 
+               data-fallback="${escapeHTML(cardFallback)}"
                alt="${escapeHTML(displayName)}" 
-               class="giet-donor-photo"
-               onerror="this.src='${DEFAULT_AVATAR_PATH}'" />
+               class="giet-donor-photo" />
           ${verifiedBadgeMarkup}
         </div>
 
         <h3 class="giet-donor-name">${escapeHTML(displayName)}</h3>
 
         <div class="giet-donor-amount-pill" data-target-amount="${d.amount || 0}">
-          ₹0
+          ${initialAmountDisplay}
         </div>
 
         <div class="giet-donor-item-box">
@@ -409,6 +408,13 @@ function renderDonorCards() {
     `;
   }).join('');
 
+  container.querySelectorAll('.giet-donor-photo').forEach(img => {
+    img.addEventListener('error', () => {
+      const fb = img.getAttribute('data-fallback') || DEFAULT_AVATAR_PATH;
+      if (img.src !== fb) img.src = fb;
+    }, { once: true });
+  });
+
   // Wire Click & Keyboard triggers for Donor Cards
   const cards = container.querySelectorAll('.giet-donor-card');
   cards.forEach(card => {
@@ -416,22 +422,22 @@ function renderDonorCards() {
     const donorObj = currentDonorsList.find(x => String(x.id) === String(donorId));
 
     if (donorObj) {
-      card.addEventListener('click', (e) => {
-        activeModalTriggerEl = card;
-        openDonorDetailsModal(donorObj);
+      card.addEventListener('click', () => {
+        openDonorDetailsModal(donorObj, card);
       });
       card.addEventListener('keydown', (e) => {
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
-          activeModalTriggerEl = card;
-          openDonorDetailsModal(donorObj);
+          openDonorDetailsModal(donorObj, card);
         }
       });
     }
   });
 
-  // Setup ₹0 -> Amount Count-up Animations
-  setupAmountCountupAnimations();
+  if (!hasAnimatedInitialAmounts) {
+    setupAmountCountupAnimations();
+    hasAnimatedInitialAmounts = true;
+  }
 }
 
 /**
@@ -550,26 +556,16 @@ function initDonorDetailsModal() {
 
   if (!modal) return;
 
-  const closeModal = () => {
-    modal.classList.remove('open');
-    modal.setAttribute('aria-hidden', 'true');
-    if (activeModalTriggerEl) {
-      activeModalTriggerEl.focus();
-    }
-  };
+  const closeModal = () => closeAccessibleModal(modal);
 
   closeBtn?.addEventListener('click', closeModal);
 
   modal.addEventListener('click', (e) => {
     if (e.target === modal) closeModal();
   });
-
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && modal.classList.contains('open')) closeModal();
-  });
 }
 
-function openDonorDetailsModal(donor) {
+function openDonorDetailsModal(donor, triggerEl = null) {
   const modal = document.getElementById('donor-details-modal');
   if (!modal) return;
 
@@ -591,11 +587,15 @@ function openDonorDetailsModal(donor) {
 
   const isAnon = Boolean(donor.isAnonymous);
   const displayName = isAnon ? 'Anonymous Benefactor' : (donor.name || 'GIET Alumnus');
-  const photoPath = isAnon ? DEFAULT_AVATAR_PATH : resolveDonorPhotoPath(donor.photo);
+  const fallbackPhoto = getFallbackAvatarDataURI(displayName);
+  const photoPath = (isAnon || !donor.photo) ? fallbackPhoto : resolveDonorPhotoPath(donor.photo);
 
   if (photoEl) {
     photoEl.src = photoPath;
     photoEl.alt = displayName;
+    photoEl.onerror = () => {
+      if (photoEl.src !== fallbackPhoto) photoEl.src = fallbackPhoto;
+    };
   }
   if (nameEl) nameEl.textContent = displayName;
 
@@ -645,11 +645,7 @@ function openDonorDetailsModal(donor) {
     locationWrap.style.display = 'none';
   }
 
-  modal.classList.add('open');
-  modal.setAttribute('aria-hidden', 'false');
-
-  const closeBtn = document.getElementById('close-donor-modal');
-  closeBtn?.focus();
+  openAccessibleModal(modal, document.getElementById('close-donor-modal'), triggerEl);
 }
 
 /**
@@ -734,8 +730,12 @@ function triggerRecentGiftNotification(donation) {
 
   if (nameEl) nameEl.textContent = displayName;
   if (avatarEl) {
-    avatarEl.src = isAnon ? DEFAULT_AVATAR_PATH : resolveDonorPhotoPath(donation.photo);
+    const fb = getFallbackAvatarDataURI(displayName);
+    avatarEl.src = (isAnon || !donation.photo) ? fb : resolveDonorPhotoPath(donation.photo);
     avatarEl.alt = displayName;
+    avatarEl.onerror = () => {
+      if (avatarEl.src !== fb) avatarEl.src = fb;
+    };
   }
 
   const fundName = donation.fund || donation.donationItem || 'Student Scholarship Fund';
@@ -844,8 +844,12 @@ function initGivingConfigForm() {
       const card = e.target.closest('.tier-card');
       if (!card) return;
 
-      tiersGrid.querySelectorAll('.tier-card').forEach(c => c.classList.remove('active'));
+      tiersGrid.querySelectorAll('.tier-card').forEach(c => {
+        c.classList.remove('active');
+        c.setAttribute('aria-pressed', 'false');
+      });
       card.classList.add('active');
+      card.setAttribute('aria-pressed', 'true');
 
       selectedAmount = parseInt(card.getAttribute('data-amount') || '15000', 10);
       selectedTierName = card.getAttribute('data-tier') || `${formatINR(selectedAmount)} Contribution`;
@@ -857,8 +861,12 @@ function initGivingConfigForm() {
 
   customInput?.addEventListener('input', (e) => {
     const rawVal = e.target.value.trim();
+    tiersGrid?.querySelectorAll('.tier-card').forEach(c => {
+      c.classList.remove('active');
+      c.setAttribute('aria-pressed', 'false');
+    });
+
     if (rawVal === '') {
-      tiersGrid?.querySelectorAll('.tier-card').forEach(c => c.classList.remove('active'));
       selectedAmount = 0;
       selectedTierName = '';
       updateImpactBanner();
@@ -867,12 +875,10 @@ function initGivingConfigForm() {
 
     const val = parseInt(rawVal, 10);
     if (!isNaN(val) && val > 0) {
-      tiersGrid?.querySelectorAll('.tier-card').forEach(c => c.classList.remove('active'));
       selectedAmount = val;
       selectedTierName = `${formatINR(val)} Contribution`;
       updateImpactBanner();
     } else {
-      tiersGrid?.querySelectorAll('.tier-card').forEach(c => c.classList.remove('active'));
       selectedAmount = 0;
       selectedTierName = '';
       updateImpactBanner();
@@ -929,8 +935,27 @@ function initDonationFormModal() {
   const closeBtn = document.getElementById('close-donation-modal');
   const cancelBtn = document.getElementById('cancel-donation-btn');
   const form = document.getElementById('donation-form');
+  const paymentPillsWrap = form?.querySelector('.payment-pills');
+
+  paymentPillsWrap?.addEventListener('click', (e) => {
+    const pill = e.target.closest('.payment-pill');
+    if (!pill) return;
+    paymentPillsWrap.querySelectorAll('.payment-pill').forEach(p => {
+      p.classList.remove('active');
+      p.setAttribute('aria-pressed', 'false');
+    });
+    pill.classList.add('active');
+    pill.setAttribute('aria-pressed', 'true');
+    selectedPaymentMethod = pill.getAttribute('data-method') || pill.textContent.trim();
+  });
 
   const openModal = () => {
+    if (!selectedAmount || selectedAmount < 100) {
+      showToast('Please select a contribution tier or enter an amount of at least ₹100.', 'warning');
+      document.getElementById('custom-amount-input')?.focus();
+      return;
+    }
+
     const summaryAmount = document.getElementById('modal-summary-amount');
     const summaryFund = document.getElementById('modal-summary-fund');
     const tierBadge = document.getElementById('modal-tier-badge');
@@ -938,7 +963,7 @@ function initDonationFormModal() {
 
     if (summaryAmount) summaryAmount.textContent = formatINR(selectedAmount);
     if (summaryFund) summaryFund.textContent = selectedFund;
-    if (tierBadge) tierBadge.textContent = selectedTierName;
+    if (tierBadge) tierBadge.textContent = selectedTierName || `${formatINR(selectedAmount)} Contribution`;
     if (modalBtnAmount) modalBtnAmount.textContent = formatINR(selectedAmount);
 
     const user = getCurrentUser();
@@ -952,11 +977,13 @@ function initDonationFormModal() {
       if (gradInput && !gradInput.value && user.gradYear) gradInput.value = `${user.gradYear}`;
     }
 
-    modal?.classList.add('open');
+    if (modal) {
+      openAccessibleModal(modal, document.getElementById('donor-full-name') || closeBtn, openBtn);
+    }
   };
 
   const closeModal = () => {
-    modal?.classList.remove('open');
+    if (modal) closeAccessibleModal(modal);
   };
 
   openBtn?.addEventListener('click', openModal);
@@ -973,6 +1000,7 @@ function initDonationFormModal() {
     const fullName = document.getElementById('donor-full-name')?.value.trim();
     const gradYear = document.getElementById('donor-grad-year')?.value.trim();
     const email = document.getElementById('donor-email')?.value.trim();
+    const organization = document.getElementById('donor-dedication')?.value.trim();
     const isAnonymous = document.getElementById('donor-anonymous')?.checked || false;
 
     if (!fullName || !email) {
@@ -980,16 +1008,24 @@ function initDonationFormModal() {
       return;
     }
 
-    // REQUIREMENT 10: Verified new donation record object
+    if (!selectedAmount || selectedAmount < 100) {
+      showToast('Contribution amount must be at least ₹100.', 'warning');
+      return;
+    }
+
+    const serialSuffix = String(Math.floor(1000 + Math.random() * 9000));
     const newDonation = {
       id: 'giet-don-' + Date.now(),
+      serial: `GIET-DON-${new Date().getFullYear()}-${serialSuffix}`,
       name: fullName,
       batch: gradYear || '2023-24',
       year: gradYear || '2023-24',
+      organization: organization || 'GIET Alumni Network',
       amount: selectedAmount,
       fund: selectedFund,
       donationItem: selectedFund,
       donationType: 'Alumni Contribution',
+      paymentMethod: selectedPaymentMethod,
       isAnonymous: isAnonymous,
       verified: true,
       payment_status: 'SUCCESS',
@@ -1000,14 +1036,11 @@ function initDonationFormModal() {
     closeModal();
     showToast('Thank you! Your contribution to GIET University has been verified.', 'success');
 
-    // Open Certificate Modal
     openReceiptModal(newDonation);
 
-    // Reload grid
     currentDonorsList.unshift(newDonation);
     renderDonorCards();
 
-    // REQUIREMENT 9: Trigger Recent Gift notification ONLY NOW for this real new donation
     broadcastNewDonation(newDonation);
     triggerRecentGiftNotification(newDonation);
   });
@@ -1041,11 +1074,11 @@ function initReceiptModal() {
   const closeBtn = document.getElementById('close-receipt-btn');
 
   closeBtn?.addEventListener('click', () => {
-    modal?.classList.remove('open');
+    if (modal) closeAccessibleModal(modal);
   });
 
   modal?.addEventListener('click', (e) => {
-    if (e.target === modal) modal.classList.remove('open');
+    if (e.target === modal) closeAccessibleModal(modal);
   });
 }
 
@@ -1053,28 +1086,23 @@ function openReceiptModal(don) {
   const modal = document.getElementById('receipt-modal');
   if (!modal) return;
 
+  const serialEl = document.getElementById('receipt-serial-num');
   const nameEl = document.getElementById('receipt-donor-name');
   const tierEl = document.getElementById('receipt-tier-name');
   const amountEl = document.getElementById('receipt-amount-display');
   const fundEl = document.getElementById('receipt-fund-display');
   const dateEl = document.getElementById('receipt-date-display');
 
+  if (serialEl) serialEl.textContent = don.serial || `GIET-DON-${new Date().getFullYear()}-${String(Math.floor(1000 + Math.random() * 9000))}`;
   if (nameEl) nameEl.textContent = don.isAnonymous ? 'An Anonymous Benefactor' : don.name;
-  if (tierEl) tierEl.textContent = selectedTierName;
+  if (tierEl) tierEl.textContent = selectedTierName || `${formatINR(don.amount)} Contribution`;
   if (amountEl) amountEl.textContent = formatINR(don.amount);
   if (fundEl) fundEl.textContent = don.fund || don.donationItem;
   if (dateEl) {
     dateEl.textContent = new Date().toLocaleDateString('en-IN', { year: 'numeric', month: 'long', day: 'numeric' });
   }
 
-  modal.classList.add('open');
-}
-
-function escapeHTML(str) {
-  if (!str) return '';
-  const div = document.createElement('div');
-  div.textContent = str;
-  return div.innerHTML;
+  openAccessibleModal(modal, document.getElementById('close-receipt-btn'));
 }
 
 /**

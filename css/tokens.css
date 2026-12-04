@@ -1,5 +1,5 @@
 /* ==========================================================================
-   DESIGN TOKENS - APEX UNIVERSITY ALUMNI NETWORK
+   DESIGN TOKENS - GIET UNIVERSITY ALUMNI NETWORK
    Institutional, Editorial, Human-Centered Design System
    ========================================================================== */
 
@@ -10,8 +10,9 @@
   --color-primary-light: #1E3E62;    /* Slate Navy */
   --color-primary-rgb: 11, 25, 44;
 
-  --color-accent: #D4AF37;           /* Polished Heritage Gold */
+  --color-accent: #D4AF37;           /* Polished Heritage Gold (decorative/dark-bg) */
   --color-accent-hover: #BF9B30;     /* Burnished Gold */
+  --color-accent-ink: #7C5C08;       /* Accessible Gold-Bronze Ink for Light Surfaces (>=5.7:1) */
   --color-accent-light: #FFF8E7;     /* Soft Gold Tint */
   --color-accent-subtle: rgba(212, 175, 55, 0.12);
   --color-accent-rgb: 212, 175, 55;
@@ -39,10 +40,13 @@
 
   /* --- Status Colors --- */
   --color-success: #10B981;
+  --color-success-ink: #047857;
   --color-success-bg: #ECFDF5;
   --color-warning: #F59E0B;
+  --color-warning-ink: #92400E;
   --color-warning-bg: #FFFBEB;
   --color-danger: #EF4444;
+  --color-danger-ink: #B91C1C;
   --color-danger-bg: #FEF2F2;
   --color-info: #0284C7;
   --color-info-bg: #F0F9FF;

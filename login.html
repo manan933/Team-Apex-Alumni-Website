@@ -49,7 +49,7 @@
         <div id="nav-auth-container">
           <a href="signup.html" class="btn btn-outline btn-sm">Join Network</a>
         </div>
-        <button class="mobile-toggle" aria-label="Toggle navigation menu">
+        <button type="button" class="mobile-toggle" aria-label="Open navigation menu" aria-expanded="false" aria-controls="mobile-nav-drawer">
           <span></span><span></span><span></span>
         </button>
       </div>
@@ -57,14 +57,17 @@
   </header>
 
   <!-- Mobile Drawer -->
-  <div class="mobile-drawer-backdrop"></div>
-  <div class="mobile-drawer">
-    <div class="brand" style="color: #fff;">
-      <div class="brand-crest"><img src="giet-logo.webp" alt="GIET University Logo" class="brand-logo-img" /></div>
-      <div class="brand-info">
-        <span class="brand-title" style="color: #fff;">GIET University</span>
-        <span class="brand-subtitle" style="color: var(--color-accent);">Alumni Network</span>
-      </div>
+  <div class="mobile-drawer-backdrop" aria-hidden="true"></div>
+  <div id="mobile-nav-drawer" class="mobile-drawer" role="dialog" aria-modal="true" aria-label="Mobile Navigation">
+    <div class="mobile-drawer-header">
+      <a href="index.html" class="brand" aria-label="GIET University Alumni Network Home">
+        <div class="brand-crest"><img src="giet-logo.webp" alt="GIET University Logo" class="brand-logo-img" /></div>
+        <div class="brand-info">
+          <span class="brand-title">GIET University</span>
+          <span class="brand-subtitle">Alumni Network</span>
+        </div>
+      </a>
+      <button type="button" class="mobile-drawer-close" aria-label="Close navigation menu">&times;</button>
     </div>
     <div class="mobile-nav-links">
       <a href="index.html" class="mobile-nav-link">Home</a>
@@ -100,7 +103,7 @@
               type="email" 
               id="login-email" 
               class="form-control" 
-              placeholder="alumna@alumni.apex.edu" 
+              placeholder="alumni@giet.edu" 
               required 
               autocomplete="email"
             />
@@ -109,7 +112,7 @@
           <div class="form-group">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-2);">
               <label for="login-password" class="form-label" style="margin-bottom: 0;">Password <span class="required">*</span></label>
-              <a href="#" id="forgot-password-trigger" class="auth-link">Forgot password?</a>
+              <button type="button" id="forgot-password-trigger" class="auth-link" style="background: none; border: none; padding: 0; cursor: pointer;">Forgot password?</button>
             </div>
             <input 
               type="password" 
@@ -128,7 +131,7 @@
 
         <!-- Quick-fill demo credentials for testers -->
         <div style="margin-top: var(--space-6); padding: var(--space-3); background-color: var(--color-bg-alt); border-radius: var(--radius-sm); font-size: var(--text-xs); color: var(--color-text-secondary);">
-          <strong>Demo Tip:</strong> In Demo Mode, you can sign in with any existing email e.g. <code>elena.rostova@biotech-innovations.org</code> (or <code>marcus.vance@apexcapital.co</code> for Admin) with any password.
+          <strong>Demo Tip:</strong> Sign in with any existing email e.g. <code>elena.rostova@biotech-innovations.org</code> (or <code>marcus.vance@alumni.giet.edu</code> for Admin) with any password.
         </div>
 
         <div class="auth-footer">
@@ -139,11 +142,11 @@
   </main>
 
   <!-- Forgot Password Modal -->
-  <div id="forgot-password-modal" class="modal-overlay" role="dialog" aria-modal="true">
+  <div id="forgot-password-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="forgot-modal-title">
     <div class="modal-content">
       <div class="modal-header">
-        <h3 class="modal-title">Reset Password</h3>
-        <button id="close-forgot-modal" class="modal-close-btn">&times;</button>
+        <h3 id="forgot-modal-title" class="modal-title">Reset Password</h3>
+        <button type="button" id="close-forgot-modal" class="modal-close-btn" aria-label="Close password reset dialog">&times;</button>
       </div>
       <form id="forgot-password-form">
         <div class="modal-body">
@@ -152,7 +155,7 @@
           </p>
           <div class="form-group">
             <label for="forgot-email" class="form-label">Email Address</label>
-            <input type="email" id="forgot-email" class="form-control" placeholder="yourname@alumni.apex.edu" required />
+            <input type="email" id="forgot-email" class="form-control" placeholder="yourname@alumni.giet.edu" required />
           </div>
         </div>
         <div class="modal-footer">
