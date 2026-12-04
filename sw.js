@@ -6,7 +6,7 @@
  * ==========================================================================
  */
 
-const CACHE_NAME = 'giet-alumni-v1.0.3';
+const CACHE_NAME = 'giet-alumni-v1.0.4';
 
 const PRECACHE_ASSETS = [
   './',
@@ -16,62 +16,39 @@ const PRECACHE_ASSETS = [
   './videos.html',
   './news.html',
   './donate.html',
-  './profile.html',
-  './login.html',
-  './signup.html',
-  './admin.html',
   './offline.html',
-  './404.html',
   './manifest.json',
   './css/tokens.css',
   './css/base.css',
   './css/components.css',
-  './css/pages/home.css',
-  './css/pages/directory.css',
-  './css/pages/events.css',
-  './css/pages/videos.css',
-  './css/pages/news.css',
-  './css/pages/donate.css',
-  './css/pages/profile.css',
-  './css/pages/auth.css',
-  './css/pages/admin.css',
   './js/nav.js',
-  './js/auth.js',
-  './js/storage-service.js',
   './js/pwa.js',
-  './js/pages/home.js',
-  './js/pages/directory.js',
-  './js/pages/events.js',
-  './js/pages/videos.js',
-  './js/pages/news.js',
-  './js/pages/donate.js',
-  './js/pages/profile.js',
-  './js/pages/auth-page.js',
-  './js/pages/admin.js',
   './giet-logo.webp',
-  './hero-bg.webp',
   './icons/icon-192x192.png',
-  './icons/icon-512x512.png',
-  './icons/apple-touch-icon.png',
   './favicon.png'
 ];
 
+const NO_SWR_HTML = ['/admin.html', '/login.html', '/signup.html', '/profile.html'];
+
 /**
- * Service Worker Installation
+ * Service Worker Installation — batched precache to avoid saturating HTTP/1.1 sockets
  */
 self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => {
-      // Precache all assets; tolerate individual asset misses gracefully
-      return Promise.allSettled(
-        PRECACHE_ASSETS.map((url) =>
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    const chunkSize = 4;
+    for (let i = 0; i < PRECACHE_ASSETS.length; i += chunkSize) {
+      const chunk = PRECACHE_ASSETS.slice(i, i + chunkSize);
+      await Promise.allSettled(
+        chunk.map((url) =>
           cache.add(url).catch((err) => {
             console.warn(`[PWA SW] Precache warning for ${url}:`, err);
           })
         )
       );
-    }).then(() => self.skipWaiting())
-  );
+    }
+    await self.skipWaiting();
+  })());
 });
 
 /**
@@ -83,10 +60,7 @@ self.addEventListener('activate', (event) => {
       return Promise.all(
         cacheNames
           .filter((name) => name !== CACHE_NAME)
-          .map((name) => {
-            console.log(`[PWA SW] Removing outdated cache: ${name}`);
-            return caches.delete(name);
-          })
+          .map((name) => caches.delete(name))
       );
     }).then(() => self.clients.claim())
   );
@@ -98,80 +72,103 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const { request } = event;
 
-  // Ignore non-GET and chrome-extension / non-http requests
   if (request.method !== 'GET' || !request.url.startsWith('http')) {
     return;
   }
+  if (request.cache === 'only-if-cached' && request.mode !== 'same-origin') {
+    return;
+  }
 
-  // 1. Navigation Requests (HTML Pages): Network-First with Cache Fallback
+  const url = new URL(request.url);
+  if (url.origin !== self.location.origin) {
+    return;
+  }
+
+  // 1. Navigation Requests (HTML Pages)
   if (request.mode === 'navigate') {
-    event.respondWith(
-      fetch(request)
+    const isPrivateOrReload =
+      request.cache === 'reload' ||
+      NO_SWR_HTML.some((path) => url.pathname.endsWith(path));
+
+    if (isPrivateOrReload) {
+      event.respondWith(
+        fetch(request)
+          .then((networkResponse) => {
+            if (networkResponse && networkResponse.ok) {
+              const clone = networkResponse.clone();
+              caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
+            }
+            return networkResponse;
+          })
+          .catch(async () => {
+            return (await caches.match(request)) || (await caches.match('./offline.html'));
+          })
+      );
+      return;
+    }
+
+    // Stale-While-Revalidate for public HTML navigations (instant page transitions)
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE_NAME);
+      const cached = await cache.match(request, { ignoreSearch: false });
+      const networkPromise = fetch(request)
         .then((networkResponse) => {
-          if (networkResponse && networkResponse.status === 200) {
-            const responseClone = networkResponse.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(request, responseClone));
+          if (networkResponse && networkResponse.ok) {
+            cache.put(request, networkResponse.clone());
           }
           return networkResponse;
         })
         .catch(async () => {
-          const cachedResponse = await caches.match(request);
-          if (cachedResponse) {
-            return cachedResponse;
-          }
-          const offlineFallback = await caches.match('./offline.html');
-          return offlineFallback || new Response('Offline - GIET Alumni Network', {
+          return cached || (await cache.match('./offline.html')) || new Response('Offline - GIET Alumni Network', {
             status: 503,
             statusText: 'Service Unavailable',
             headers: { 'Content-Type': 'text/plain' }
           });
-        })
-    );
+        });
+
+      return cached || networkPromise;
+    })());
     return;
   }
 
-  // 2. Static Assets (CSS, JS, Fonts, Images): Stale-While-Revalidate
-  const url = new URL(request.url);
-  const isStatic =
-    url.pathname.endsWith('.css') ||
-    url.pathname.endsWith('.js') ||
-    url.pathname.endsWith('.woff2') ||
-    url.pathname.endsWith('.woff') ||
-    url.pathname.endsWith('.ttf') ||
-    url.pathname.endsWith('.png') ||
-    url.pathname.endsWith('.webp') ||
-    url.pathname.endsWith('.jpg') ||
-    url.pathname.endsWith('.JPG') ||
-    url.pathname.endsWith('.svg') ||
-    url.pathname.endsWith('.ico') ||
-    url.pathname.endsWith('.json');
+  // 2. Same-Origin Static Assets & Prefetched Partials: Cache-First (zero redundant background fetches)
+  const isStaticAsset =
+    /\.(?:css|js|mjs|woff2?|ttf|png|webp|jpe?g|svg|ico|json)$/i.test(url.pathname) ||
+    url.pathname.includes('/components/');
 
-  if (isStatic) {
-    event.respondWith(
-      caches.match(request).then((cachedResponse) => {
-        const fetchPromise = fetch(request)
-          .then((networkResponse) => {
-            if (networkResponse && networkResponse.status === 200) {
-              const responseClone = networkResponse.clone();
-              caches.open(CACHE_NAME).then((cache) => cache.put(request, responseClone));
-            }
-            return networkResponse;
-          })
-          .catch(() => cachedResponse);
+  if (isStaticAsset) {
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE_NAME);
+      const cached = await cache.match(request);
+      if (cached) return cached;
 
-        return cachedResponse || fetchPromise;
-      })
-    );
+      try {
+        const networkResponse = await fetch(request);
+        if (networkResponse && networkResponse.ok) {
+          cache.put(request, networkResponse.clone());
+        }
+        return networkResponse;
+      } catch {
+        return new Response('', { status: 408, statusText: 'Offline' });
+      }
+    })());
     return;
   }
 
-  // 3. Fallback for other requests
-  event.respondWith(
-    caches.match(request).then((cachedResponse) => {
-      return cachedResponse || fetch(request).catch(() => {
-        // Return null or empty response if network is down
-        return new Response('', { status: 408, statusText: 'Request Timed Out' });
-      });
-    })
-  );
+  // 3. Document prefetches (<link rel="prefetch" as="document">)
+  if (url.pathname.endsWith('.html') || url.pathname.endsWith('/')) {
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE_NAME);
+      try {
+        const networkResponse = await fetch(request);
+        if (networkResponse && networkResponse.ok) {
+          cache.put(request, networkResponse.clone());
+        }
+        return networkResponse;
+      } catch {
+        return (await cache.match(request)) || new Response('', { status: 408, statusText: 'Offline' });
+      }
+    })());
+    return;
+  }
 });

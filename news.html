@@ -3,11 +3,39 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Alumni News & Gazette | GIET University</title>
-  <!-- Google Fonts Preconnect & Stylesheet -->
+  <title>Alumni News &amp; Gazette — GIET University</title>
+  <meta name="description" content="Read GIET University alumni achievements, campus research breakthroughs, placement highlights, convocation dispatches, and submit your story." />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://alumni.giet.edu/news.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="GIET University Alumni Network" />
+  <meta property="og:title" content="Alumni News &amp; Gazette — GIET University" />
+  <meta property="og:description" content="Alumni achievements, campus innovations, placement spotlights, and official GIET University Gazette stories." />
+  <meta property="og:url" content="https://alumni.giet.edu/news.html" />
+  <meta property="og:image" content="https://alumni.giet.edu/images/news/education-excellence-award.webp" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Alumni News &amp; Gazette — GIET University" />
+  <meta name="twitter:description" content="Read GIET University alumni stories, breakthroughs, and placement spotlights." />
+  <meta name="twitter:image" content="https://alumni.giet.edu/images/news/education-excellence-award.webp" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    "name": "GIET University Alumni News & Gazette",
+    "url": "https://alumni.giet.edu/news.html",
+    "description": "Institutional dispatches, alumni career milestones, research highlights, and campus stories.",
+    "isPartOf": { "@type": "WebSite", "name": "GIET University Alumni Network", "url": "https://alumni.giet.edu/" }
+  }
+  </script>
+
+  <!-- Critical Asset Preload & Non-Blocking Google Fonts -->
+  <link rel="preload" as="image" href="images/news/education-excellence-award.webp" fetchpriority="high" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=Inter:ital,opsz,wght@0,14..32,300..800;1,14..32,300..800&family=Playfair+Display:ital,wght@0,400..900;1,400..900&display=swap" rel="stylesheet" />
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,400;1,600&display=swap" />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,400;1,600&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,400;1,600&display=swap" rel="stylesheet" /></noscript>
   <!-- PWA Manifest & Meta Tags -->
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#0B192C" />
@@ -23,10 +51,61 @@
   <link rel="stylesheet" href="css/pages/news.css">
 </head>
 <body>
-  <!-- =====================================================
-       REUSABLE HEADER
-  ====================================================== -->
-  <div id="site-header-container"></div>
+  <!-- Persistent Site Header -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand" aria-label="GIET University Alumni Network Home">
+        <div class="brand-crest">
+          <img src="giet-logo.webp" alt="GIET University Crest" class="brand-logo-img" decoding="async" />
+        </div>
+        <div class="brand-info">
+          <span class="brand-title">GIET University</span>
+          <span class="brand-subtitle">Alumni Network</span>
+        </div>
+      </a>
+      <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="index.html" class="nav-link">Home</a>
+        <a href="directory.html" class="nav-link">Alumni Directory</a>
+        <a href="videos.html" class="nav-link">Videos</a>
+        <a href="news.html" class="nav-link active">News &amp; Stories</a>
+        <a href="events.html" class="nav-link">Events</a>
+        <a href="donate.html" class="nav-link">Donate</a>
+      </nav>
+      <div class="header-actions">
+        <div id="nav-auth-container">
+          <a href="login.html" class="btn btn-outline btn-sm">Alumni Login</a>
+        </div>
+        <button class="mobile-toggle" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="mobile-nav-drawer">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="mobile-drawer-backdrop" aria-hidden="true"></div>
+  <div id="mobile-nav-drawer" class="mobile-drawer" role="dialog" aria-modal="true" aria-label="Mobile Navigation">
+    <div class="mobile-drawer-header">
+      <a href="index.html" class="brand" aria-label="GIET University Alumni Network Home">
+        <div class="brand-crest">
+          <img src="giet-logo.webp" alt="GIET University Logo" class="brand-logo-img" decoding="async" />
+        </div>
+        <div class="brand-info">
+          <span class="brand-title">GIET University</span>
+          <span class="brand-subtitle">Alumni Network &bull; Est. 1997</span>
+        </div>
+      </a>
+      <button type="button" class="mobile-drawer-close" aria-label="Close navigation menu">&times;</button>
+    </div>
+    <div class="mobile-nav-links">
+      <a href="index.html" class="mobile-nav-link">Home</a>
+      <a href="directory.html" class="mobile-nav-link">Alumni Directory</a>
+      <a href="videos.html" class="mobile-nav-link">Videos</a>
+      <a href="news.html" class="mobile-nav-link active">News &amp; Stories</a>
+      <a href="events.html" class="mobile-nav-link">Events</a>
+      <a href="donate.html" class="mobile-nav-link">Donate</a>
+    </div>
+    <div id="mobile-auth-container"></div>
+  </div>
   <main>
     <!-- =====================================================
          HERO SECTION (ANIMATED ENTRANCE)
@@ -141,6 +220,8 @@
             <img
               src="images/news/education-excellence-award.webp"
               alt="GIET University National Education Excellence Award"
+              fetchpriority="high"
+              decoding="async"
             >
             <div class="slide-overlay">
               <div class="slide-overlay-content">
@@ -171,6 +252,7 @@
             <img
               src="images/news/smart-bin-hackathon.webp"
               alt="GIET Smart IoT Hackathon Team"
+              decoding="async"
             >
             <div class="small-overlay">
               <div>
@@ -192,6 +274,7 @@
             <img
               src="images/news/annual-convocation-2026.webp"
               alt="GIET University 3rd Annual Convocation"
+              decoding="async"
             >
             <div class="small-overlay">
               <div>
@@ -253,6 +336,8 @@
           <img
             src="images/news/pramod-kumar-bag-placement.webp"
             alt="Mr. Pramod Kumar Bag - ArcelorMittal Nippon Steel India"
+            loading="lazy"
+            decoding="async"
           >
           <div class="placement-package">
             Manager
@@ -515,8 +600,10 @@
         <article class="image-story-card">
           <div class="image-story-image">
             <img
-              src="https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=1200&q=85"
-              alt="Student technology project"
+              src="images/news/giet-tricolor-drone-flight.webp"
+              alt="GIET Student Edge AI &amp; Robotics Diagnostic Innovation"
+              loading="lazy"
+              decoding="async"
             >
             <span class="card-badge">AI & MACHINE LEARNING</span>
           </div>
@@ -536,8 +623,10 @@
         <article class="image-story-card">
           <div class="image-story-image">
             <img
-              src="https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=1200&q=85"
-              alt="Competition team"
+              src="eventImages/LEARNATHON 5.0.webp"
+              alt="GIET Student Team at National Smart Mobility Hackathon"
+              loading="lazy"
+              decoding="async"
             >
             <span class="card-badge">NATIONAL HONORS</span>
           </div>
@@ -557,8 +646,10 @@
         <article class="image-story-card">
           <div class="image-story-image">
             <img
-              src="https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=1200&q=85"
-              alt="Research and innovation"
+              src="images/news/giet-civil-engineering-site.webp"
+              alt="GIET Civil Engineering Sustainable Infrastructure Research"
+              loading="lazy"
+              decoding="async"
             >
             <span class="card-badge">SUSTAINABLE MATERIALS</span>
           </div>
@@ -591,8 +682,10 @@
         <article class="milestone-card">
           <div class="milestone-image">
             <img
-              src="https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=1200&q=85"
-              alt="Academic campus"
+              src="videos images/campus1.webp"
+              alt="GIET High-Performance Computing Lab Infrastructure"
+              loading="lazy"
+              decoding="async"
             >
             <span class="milestone-badge">INFRASTRUCTURE</span>
           </div>
@@ -609,8 +702,10 @@
         <article class="milestone-card">
           <div class="milestone-image">
             <img
-              src="https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=1200&q=85"
-              alt="Campus event"
+              src="videos images/reunioun1.webp"
+              alt="GIET Annual Global Alumni Homecoming Conclave"
+              loading="lazy"
+              decoding="async"
             >
             <span class="milestone-badge">GLOBAL CONCLAVE</span>
           </div>
@@ -627,8 +722,10 @@
         <article class="milestone-card">
           <div class="milestone-image">
             <img
-              src="https://images.unsplash.com/photo-1523580846011-d3a5bc25702b?auto=format&fit=crop&w=1200&q=85"
-              alt="Graduation celebration"
+              src="eventImages/convocation.webp"
+              alt="GIET Alumni Merit Endowment Scholarships Celebration"
+              loading="lazy"
+              decoding="async"
             >
             <span class="milestone-badge">SCHOLARSHIPS</span>
           </div>
@@ -721,8 +818,10 @@
       <article class="video-news-card">
         <div class="video-thumbnail">
           <img
-            src="https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=1600&q=85"
-            alt="Alumni event"
+            src="videos images/event2.webp"
+            alt="GIET Alumni Conclave Highlight Film"
+            loading="lazy"
+            decoding="async"
           >
           <button type="button" id="watch-video-btn" class="play-button" aria-label="Play video highlights">
             ▶
@@ -1262,12 +1361,72 @@
     </div>
   </div>
 
-  <!-- Reusable Site Footer Container -->
-  <div id="site-footer-container"></div>
+  <!-- Persistent Site Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <div class="brand" style="color: #fff;">
+            <div class="brand-crest">
+              <img src="giet-logo.webp" alt="GIET University Logo" class="brand-logo-img" loading="lazy" decoding="async" />
+            </div>
+            <div class="brand-info">
+              <span class="brand-title" style="color: #fff;">GIET University</span>
+              <span class="brand-subtitle" style="color: var(--color-accent);">Alumni Network</span>
+            </div>
+          </div>
+          <p class="footer-desc">
+            Empowering lifelong connections between GIET University alumni and current student cohorts through mentorship, regional chapters, and community initiatives.
+          </p>
+        </div>
+        <div>
+          <h4 class="footer-heading">Explore</h4>
+          <ul class="footer-links">
+            <li><a href="directory.html" class="footer-link">Alumni Directory</a></li>
+            <li><a href="news.html" class="footer-link">News &amp; Stories</a></li>
+            <li><a href="videos.html" class="footer-link">Video Highlights</a></li>
+            <li><a href="events.html" class="footer-link">Upcoming Events</a></li>
+            <li><a href="donate.html" class="footer-link">Ways to Give</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="footer-heading">Member Portal</h4>
+          <ul class="footer-links">
+            <li><a href="login.html" class="footer-link">Alumni Sign In</a></li>
+            <li><a href="signup.html" class="footer-link">Join Network</a></li>
+            <li><a href="profile.html" class="footer-link">Update My Profile</a></li>
+            <li><a href="news.html#submit" class="footer-link">Submit a Story</a></li>
+            <li><a href="admin.html" class="footer-link">Staff Administration</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="footer-heading">Stay Connected</h4>
+          <p style="font-size: var(--text-sm); color: var(--color-text-inverse-muted); margin-bottom: var(--space-3);">
+            Receive our quarterly GIETian bulletin and regional chapter invitations.
+          </p>
+          <form class="newsletter-form">
+            <div class="newsletter-input-group">
+              <input type="email" class="newsletter-input" placeholder="Your email address" required aria-label="Email for alumni newsletter" />
+              <button type="submit" class="btn btn-accent btn-sm">Join</button>
+            </div>
+          </form>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <div class="footer-copyright">&copy; 2026 GIET University Alumni Association &bull; Gunupur, Odisha &bull; All rights reserved.</div>
+        <div class="social-links">
+          <a href="https://www.giet.edu/" target="_blank" rel="noopener noreferrer" class="social-link" aria-label="GIET University Official Website">GIET University</a>
+          <a href="directory.html" class="social-link">Directory</a>
+          <a href="events.html" class="social-link">Events</a>
+          <a href="donate.html" class="social-link">Giving</a>
+        </div>
+      </div>
+    </div>
+  </footer>
 
   <!-- Reusable Shared Scripts -->
   <script type="module" src="js/pwa.js"></script>
-  <script type="module" src="js/components.js"></script>
+  <script type="module" src="js/nav.js"></script>
 
   <!-- News Page Logic -->
   <script src="js/pages/news.js"></script>

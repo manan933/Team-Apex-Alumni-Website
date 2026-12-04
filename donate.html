@@ -4,12 +4,44 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Giving &amp; Endowment — GIET University Alumni Network</title>
-  <meta name="description" content="Support GIET University endowments, student scholarships, and campus innovation labs through verified alumni philanthropy." />
+  <meta name="description" content="Support GIET University endowments, student scholarships, and campus innovation labs through verified 80G-eligible alumni philanthropy." />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://alumni.giet.edu/donate.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="GIET University Alumni Network" />
+  <meta property="og:title" content="Giving &amp; Endowment — GIET University Alumni Network" />
+  <meta property="og:description" content="Support student scholarships, research grants, and campus development at GIET University." />
+  <meta property="og:url" content="https://alumni.giet.edu/donate.html" />
+  <meta property="og:image" content="https://alumni.giet.edu/donateImages/alumni-rep-1.webp" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Giving &amp; Endowment — GIET University Alumni Network" />
+  <meta name="twitter:description" content="Support GIET University scholarships and campus initiatives through alumni philanthropy." />
+  <meta name="twitter:image" content="https://alumni.giet.edu/donateImages/alumni-rep-1.webp" />
 
-  <!-- Google Fonts Preconnect & Stylesheet -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": "GIET University Alumni Giving & Endowment",
+    "url": "https://alumni.giet.edu/donate.html",
+    "description": "Endowment funds, student scholarships, and campus infrastructure giving for GIET University.",
+    "mainEntity": {
+      "@type": "DonateAction",
+      "recipient": {
+        "@type": "EducationalOrganization",
+        "name": "GIET University",
+        "url": "https://www.giet.edu/"
+      }
+    }
+  }
+  </script>
+
+  <!-- Non-Blocking Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=Inter:ital,opsz,wght@0,14..32,300..800;1,14..32,300..800&family=Playfair+Display:ital,wght@0,400..900;1,400..900&display=swap" rel="stylesheet" />
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,400;1,600&display=swap" />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,400;1,600&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,400;1,600&display=swap" rel="stylesheet" /></noscript>
 
   <!-- PWA Manifest & Meta Tags -->
   <link rel="manifest" href="manifest.json" />
@@ -27,7 +59,61 @@
 </head>
 <body>
 
-  <div id="site-header-container"></div>
+  <!-- Persistent Site Header -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand" aria-label="GIET University Alumni Network Home">
+        <div class="brand-crest">
+          <img src="giet-logo.webp" alt="GIET University Crest" class="brand-logo-img" decoding="async" />
+        </div>
+        <div class="brand-info">
+          <span class="brand-title">GIET University</span>
+          <span class="brand-subtitle">Alumni Network</span>
+        </div>
+      </a>
+      <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="index.html" class="nav-link">Home</a>
+        <a href="directory.html" class="nav-link">Alumni Directory</a>
+        <a href="videos.html" class="nav-link">Videos</a>
+        <a href="news.html" class="nav-link">News &amp; Stories</a>
+        <a href="events.html" class="nav-link">Events</a>
+        <a href="donate.html" class="nav-link active">Donate</a>
+      </nav>
+      <div class="header-actions">
+        <div id="nav-auth-container">
+          <a href="login.html" class="btn btn-outline btn-sm">Alumni Login</a>
+        </div>
+        <button class="mobile-toggle" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="mobile-nav-drawer">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="mobile-drawer-backdrop" aria-hidden="true"></div>
+  <div id="mobile-nav-drawer" class="mobile-drawer" role="dialog" aria-modal="true" aria-label="Mobile Navigation">
+    <div class="mobile-drawer-header">
+      <a href="index.html" class="brand" aria-label="GIET University Alumni Network Home">
+        <div class="brand-crest">
+          <img src="giet-logo.webp" alt="GIET University Logo" class="brand-logo-img" decoding="async" />
+        </div>
+        <div class="brand-info">
+          <span class="brand-title">GIET University</span>
+          <span class="brand-subtitle">Alumni Network &bull; Est. 1997</span>
+        </div>
+      </a>
+      <button type="button" class="mobile-drawer-close" aria-label="Close navigation menu">&times;</button>
+    </div>
+    <div class="mobile-nav-links">
+      <a href="index.html" class="mobile-nav-link">Home</a>
+      <a href="directory.html" class="mobile-nav-link">Alumni Directory</a>
+      <a href="videos.html" class="mobile-nav-link">Videos</a>
+      <a href="news.html" class="mobile-nav-link">News &amp; Stories</a>
+      <a href="events.html" class="mobile-nav-link">Events</a>
+      <a href="donate.html" class="mobile-nav-link active">Donate</a>
+    </div>
+    <div id="mobile-auth-container"></div>
+  </div>
 
   <main class="main-content">
     <!-- Masthead Editorial Header -->
@@ -119,7 +205,7 @@
             <!-- Card 3: GIET Alumni Association -->
             <div class="giet-donor-card" tabindex="0" role="button" aria-haspopup="dialog" aria-label="View donation details for GIET Alumni Association" data-donor-id="3" data-index="2">
               <div class="giet-donor-photo-wrap">
-                <img src="donateImages/alumni-rep-2.webp" alt="GIET Alumni Association" class="giet-donor-photo" />
+                <img src="donateImages/alumni-rep-2.webp" alt="GIET Alumni Association" class="giet-donor-photo" loading="lazy" decoding="async" />
                 <span class="giet-donor-badge" title="Verified Contribution" aria-label="Verified Contribution">✓</span>
               </div>
               <h3 class="giet-donor-name">GIET Alumni Association</h3>
@@ -136,7 +222,7 @@
             <!-- Card 4: GIET Alumni Association -->
             <div class="giet-donor-card" tabindex="0" role="button" aria-haspopup="dialog" aria-label="View donation details for GIET Alumni Association" data-donor-id="4" data-index="3">
               <div class="giet-donor-photo-wrap">
-                <img src="donateImages/alumni-rep-3.webp" alt="GIET Alumni Association" class="giet-donor-photo" />
+                <img src="donateImages/alumni-rep-3.webp" alt="GIET Alumni Association" class="giet-donor-photo" loading="lazy" decoding="async" />
                 <span class="giet-donor-badge" title="Verified Contribution" aria-label="Verified Contribution">✓</span>
               </div>
               <h3 class="giet-donor-name">GIET Alumni Association</h3>
@@ -153,7 +239,7 @@
             <!-- Card 5: GIET Alumni Association -->
             <div class="giet-donor-card" tabindex="0" role="button" aria-haspopup="dialog" aria-label="View donation details for GIET Alumni Association" data-donor-id="5" data-index="4">
               <div class="giet-donor-photo-wrap">
-                <img src="donateImages/alumni-rep-4.webp" alt="GIET Alumni Association" class="giet-donor-photo" />
+                <img src="donateImages/alumni-rep-4.webp" alt="GIET Alumni Association" class="giet-donor-photo" loading="lazy" decoding="async" />
                 <span class="giet-donor-badge" title="Verified Contribution" aria-label="Verified Contribution">✓</span>
               </div>
               <h3 class="giet-donor-name">GIET Alumni Association</h3>
@@ -170,7 +256,7 @@
             <!-- Card 6: Rajesh Pattnaik -->
             <div class="giet-donor-card" tabindex="0" role="button" aria-haspopup="dialog" aria-label="View donation details for Rajesh Pattnaik" data-donor-id="6" data-index="5">
               <div class="giet-donor-photo-wrap">
-                <img src="donateImages/donor-6.webp" alt="Rajesh Pattnaik" class="giet-donor-photo" />
+                <img src="donateImages/donor-6.webp" alt="Rajesh Pattnaik" class="giet-donor-photo" loading="lazy" decoding="async" />
                 <span class="giet-donor-badge" title="Verified Contribution" aria-label="Verified Contribution">✓</span>
               </div>
               <h3 class="giet-donor-name">Rajesh Pattnaik</h3>
@@ -523,9 +609,70 @@
     </div>
   </div>
 
-  <div id="site-footer-container"></div>
+  <!-- Persistent Site Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <div class="brand" style="color: #fff;">
+            <div class="brand-crest">
+              <img src="giet-logo.webp" alt="GIET University Logo" class="brand-logo-img" loading="lazy" decoding="async" />
+            </div>
+            <div class="brand-info">
+              <span class="brand-title" style="color: #fff;">GIET University</span>
+              <span class="brand-subtitle" style="color: var(--color-accent);">Alumni Network</span>
+            </div>
+          </div>
+          <p class="footer-desc">
+            Empowering lifelong connections between GIET University alumni and current student cohorts through mentorship, regional chapters, and community initiatives.
+          </p>
+        </div>
+        <div>
+          <h4 class="footer-heading">Explore</h4>
+          <ul class="footer-links">
+            <li><a href="directory.html" class="footer-link">Alumni Directory</a></li>
+            <li><a href="news.html" class="footer-link">News &amp; Stories</a></li>
+            <li><a href="videos.html" class="footer-link">Video Highlights</a></li>
+            <li><a href="events.html" class="footer-link">Upcoming Events</a></li>
+            <li><a href="donate.html" class="footer-link">Ways to Give</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="footer-heading">Member Portal</h4>
+          <ul class="footer-links">
+            <li><a href="login.html" class="footer-link">Alumni Sign In</a></li>
+            <li><a href="signup.html" class="footer-link">Join Network</a></li>
+            <li><a href="profile.html" class="footer-link">Update My Profile</a></li>
+            <li><a href="news.html#submit" class="footer-link">Submit a Story</a></li>
+            <li><a href="admin.html" class="footer-link">Staff Administration</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="footer-heading">Stay Connected</h4>
+          <p style="font-size: var(--text-sm); color: var(--color-text-inverse-muted); margin-bottom: var(--space-3);">
+            Receive our quarterly GIETian bulletin and regional chapter invitations.
+          </p>
+          <form class="newsletter-form">
+            <div class="newsletter-input-group">
+              <input type="email" class="newsletter-input" placeholder="Your email address" required aria-label="Email for alumni newsletter" />
+              <button type="submit" class="btn btn-accent btn-sm">Join</button>
+            </div>
+          </form>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <div class="footer-copyright">&copy; 2026 GIET University Alumni Association &bull; Gunupur, Odisha &bull; All rights reserved.</div>
+        <div class="social-links">
+          <a href="https://www.giet.edu/" target="_blank" rel="noopener noreferrer" class="social-link" aria-label="GIET University Official Website">GIET University</a>
+          <a href="directory.html" class="social-link">Directory</a>
+          <a href="events.html" class="social-link">Events</a>
+          <a href="donate.html" class="social-link">Giving</a>
+        </div>
+      </div>
+    </div>
+  </footer>
   <script type="module" src="js/pwa.js"></script>
-  <script type="module" src="js/components.js"></script>
+  <script type="module" src="js/nav.js"></script>
   <script type="module" src="js/pages/donate.js"></script>
 </body>
 </html>

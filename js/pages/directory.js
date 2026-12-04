@@ -74,11 +74,12 @@ document.addEventListener('DOMContentLoaded', async () => {
  */
 function checkURLParams() {
   const urlParams = new URLSearchParams(window.location.search);
-  if (urlParams.has('search')) {
-    filterState.search = urlParams.get('search').toLowerCase().trim();
+  const rawSearch = urlParams.get('search') || urlParams.get('q') || '';
+  if (rawSearch.trim()) {
+    filterState.search = rawSearch.toLowerCase().trim();
     const searchInput = document.getElementById('search-name');
-    if (searchInput) searchInput.value = urlParams.get('search');
-    toggleClearSearchBtn(Boolean(filterState.search));
+    if (searchInput) searchInput.value = rawSearch.trim();
+    toggleClearSearchBtn(true);
   }
   if (urlParams.has('company')) {
     filterState.company = urlParams.get('company');

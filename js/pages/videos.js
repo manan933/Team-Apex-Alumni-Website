@@ -298,15 +298,16 @@ function scrollToVideoGrid() {
 
 // ─── Video Card ───────────────────────────────────────────────────────────────
 
-function buildCardHTML(v) {
+function buildCardHTML(v, idx = 0) {
   const thumbUrl = v.imageOverride ||
     `https://img.youtube.com/vi/${encodeURIComponent(v.youtubeId)}/hqdefault.jpg`;
 
   const dateLabel = formatDate(v.addedAt);
+  const isAboveFold = idx < 3;
 
   return `
     <article
-      class="video-card reveal"
+      class="video-card${isAboveFold ? '' : ' reveal'}"
       data-vid-id="${escapeAttr(v.id)}"
       tabindex="0"
       role="button"
@@ -317,7 +318,8 @@ function buildCardHTML(v) {
           src="${escapeAttr(thumbUrl)}"
           alt="Thumbnail for ${escapeAttr(v.title)}"
           class="video-thumb-img"
-          loading="lazy"
+          loading="${isAboveFold ? 'eager' : 'lazy'}"
+          ${idx === 0 ? 'fetchpriority="high"' : ''}
           decoding="async"
         />
 
@@ -535,6 +537,19 @@ function initScrollReveal() {
 
   if (!els.length) return;
 
+  const thresholdY = (window.innerHeight || 900) * 1.15;
+  const deferred = [];
+
+  els.forEach(el => {
+    if (el.getBoundingClientRect().top <= thresholdY) {
+      el.classList.add('is-visible');
+    } else {
+      deferred.push(el);
+    }
+  });
+
+  if (!deferred.length) return;
+
   const io = new IntersectionObserver(
     entries => {
       entries.forEach(en => {
@@ -545,11 +560,12 @@ function initScrollReveal() {
       });
     },
     {
-      threshold: 0.12
+      threshold: 0.05,
+      rootMargin: '40px 0px -10px 0px'
     }
   );
 
-  els.forEach(el => io.observe(el));
+  deferred.forEach(el => io.observe(el));
 }
 
 // ─── Utilities ────────────────────────────────────────────────────────────────

@@ -1,0 +1,14 @@
+# robots.txt for GIET University Alumni Network
+User-agent: *
+Allow: /
+
+# Exclude internal portals and utility fallback pages from search indexing
+Disallow: /admin.html
+Disallow: /login.html
+Disallow: /signup.html
+Disallow: /profile.html
+Disallow: /offline.html
+Disallow: /404.html
+Disallow: /components/
+
+Sitemap: https://alumni.giet.edu/sitemap.xml

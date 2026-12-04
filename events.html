@@ -4,11 +4,59 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Alumni Events &amp; Reunions — GIET University</title>
-  <meta name="description" content="Explore past highlights, live recordings, and upcoming campus reunions and festivals for GIET University alumni." />
-  <!-- Google Fonts Preconnect & Stylesheet -->
+  <meta name="description" content="Explore past highlights, live convocation &amp; cultural recordings, and upcoming reunions including Shurjan 5.0 and Avyakta 6.0 at GIET University." />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://alumni.giet.edu/events.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="GIET University Alumni Network" />
+  <meta property="og:title" content="Alumni Events &amp; Reunions — GIET University" />
+  <meta property="og:description" content="Explore campus celebrations, recorded alumni panels, Shurjan 5.0, and Avyakta 6.0 at GIET University." />
+  <meta property="og:url" content="https://alumni.giet.edu/events.html" />
+  <meta property="og:image" content="https://alumni.giet.edu/eventImages/convocation.webp" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Alumni Events &amp; Reunions — GIET University" />
+  <meta name="twitter:description" content="Campus reunions, festivals, and recorded alumni events at GIET University." />
+  <meta name="twitter:image" content="https://alumni.giet.edu/eventImages/convocation.webp" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    "name": "GIET University Upcoming Alumni Events",
+    "itemListElement": [
+      {
+        "@type": "Event",
+        "position": 1,
+        "name": "Shurjan 5.0",
+        "startDate": "2026-11-20T09:00:00+05:30",
+        "endDate": "2026-11-22T21:00:00+05:30",
+        "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
+        "eventStatus": "https://schema.org/EventScheduled",
+        "location": { "@type": "Place", "name": "GIET University Main Campus & Stadium", "address": "Gunupur, Odisha, India" },
+        "organizer": { "@type": "Organization", "name": "GIET University Alumni Association", "url": "https://alumni.giet.edu/" }
+      },
+      {
+        "@type": "Event",
+        "position": 2,
+        "name": "Avyakta 6.0",
+        "startDate": "2027-01-15T10:00:00+05:30",
+        "endDate": "2027-01-17T18:00:00+05:30",
+        "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
+        "eventStatus": "https://schema.org/EventScheduled",
+        "location": { "@type": "Place", "name": "Grand Innovation Hall & GIET Convention Center", "address": "Gunupur, Odisha, India" },
+        "organizer": { "@type": "Organization", "name": "GIET Alumni Board & Innovation Cell", "url": "https://alumni.giet.edu/" }
+      }
+    ]
+  }
+  </script>
+
+  <!-- Critical Asset Preload & Non-Blocking Google Fonts -->
+  <link rel="preload" as="image" href="eventImages/convocation.webp" fetchpriority="high" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=Inter:ital,opsz,wght@0,14..32,300..800;1,14..32,300..800&family=Playfair+Display:ital,wght@0,400..900;1,400..900&display=swap" rel="stylesheet" />
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,400;1,600&display=swap" />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,400;1,600&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,400;1,600&display=swap" rel="stylesheet" /></noscript>
 
   <!-- PWA Manifest & Meta Tags -->
   <link rel="manifest" href="manifest.json" />
@@ -26,7 +74,61 @@
 </head>
 <body>
 
-  <div id="site-header-container"></div>
+  <!-- Persistent Site Header -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand" aria-label="GIET University Alumni Network Home">
+        <div class="brand-crest">
+          <img src="giet-logo.webp" alt="GIET University Crest" class="brand-logo-img" decoding="async" />
+        </div>
+        <div class="brand-info">
+          <span class="brand-title">GIET University</span>
+          <span class="brand-subtitle">Alumni Network</span>
+        </div>
+      </a>
+      <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="index.html" class="nav-link">Home</a>
+        <a href="directory.html" class="nav-link">Alumni Directory</a>
+        <a href="videos.html" class="nav-link">Videos</a>
+        <a href="news.html" class="nav-link">News &amp; Stories</a>
+        <a href="events.html" class="nav-link active">Events</a>
+        <a href="donate.html" class="nav-link">Donate</a>
+      </nav>
+      <div class="header-actions">
+        <div id="nav-auth-container">
+          <a href="login.html" class="btn btn-outline btn-sm">Alumni Login</a>
+        </div>
+        <button class="mobile-toggle" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="mobile-nav-drawer">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="mobile-drawer-backdrop" aria-hidden="true"></div>
+  <div id="mobile-nav-drawer" class="mobile-drawer" role="dialog" aria-modal="true" aria-label="Mobile Navigation">
+    <div class="mobile-drawer-header">
+      <a href="index.html" class="brand" aria-label="GIET University Alumni Network Home">
+        <div class="brand-crest">
+          <img src="giet-logo.webp" alt="GIET University Logo" class="brand-logo-img" decoding="async" />
+        </div>
+        <div class="brand-info">
+          <span class="brand-title">GIET University</span>
+          <span class="brand-subtitle">Alumni Network &bull; Est. 1997</span>
+        </div>
+      </a>
+      <button type="button" class="mobile-drawer-close" aria-label="Close navigation menu">&times;</button>
+    </div>
+    <div class="mobile-nav-links">
+      <a href="index.html" class="mobile-nav-link">Home</a>
+      <a href="directory.html" class="mobile-nav-link">Alumni Directory</a>
+      <a href="videos.html" class="mobile-nav-link">Videos</a>
+      <a href="news.html" class="mobile-nav-link">News &amp; Stories</a>
+      <a href="events.html" class="mobile-nav-link active">Events</a>
+      <a href="donate.html" class="mobile-nav-link">Donate</a>
+    </div>
+    <div id="mobile-auth-container"></div>
+  </div>
 
   <main class="main-content">
     <!-- Hero / Events Introduction -->
@@ -47,12 +149,12 @@
           </div>
         </div>
 
-        <!-- Past Events Container (Populated / Managed dynamically with Page 1 pre-rendered) -->
+        <!-- Past Events Container (Managed dynamically with Page 1 pre-rendered) -->
         <div id="past-events-list" class="events-grid" aria-live="polite">
-          <!-- Card 1: Alumni Cultural Gathering -->
+          <!-- Card 1: Convocation -->
           <article class="event-card" data-event-id="past-event-1">
             <div class="event-card-img-wrap">
-              <img src="https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&amp;fit=crop&amp;w=800&amp;q=80" alt="Alumni Cultural Gathering" class="event-card-img" loading="lazy" />
+              <img src="eventImages/convocation.webp" alt="Convocation" class="event-card-img" decoding="async" />
               <span class="event-card-badge-floating badge badge-accent">Recorded Media</span>
               <div class="event-card-date-floating event-date-badge" aria-label="Date: MAR 15, 2026">
                 <span class="event-date-month">MAR</span>
@@ -60,7 +162,7 @@
               </div>
             </div>
             <div class="event-card-body">
-              <h3 class="event-card-title">Alumni Cultural Gathering</h3>
+              <h3 class="event-card-title">Convocation</h3>
               <p class="event-card-desc">An evening celebrating artistic performances, music, and dramatic arts by current students and returning alumni cohorts.</p>
               <div class="event-meta-list">
                 <div class="event-meta-item">
@@ -69,7 +171,7 @@
                 </div>
                 <div class="event-meta-item">
                   <svg class="event-meta-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
-                  <span>University Auditorium &amp; Amphitheatre</span>
+                  <span>University Mega Auditorium</span>
                 </div>
                 <div class="event-meta-item">
                   <svg class="event-meta-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
@@ -84,10 +186,10 @@
             </div>
           </article>
 
-          <!-- Card 2: Annual Alumni Meet -->
+          <!-- Card 2: Avyakta Cultural Fest -->
           <article class="event-card" data-event-id="past-event-2">
             <div class="event-card-img-wrap">
-              <img src="https://images.unsplash.com/photo-1541339907198-e08756dedf3f?auto=format&amp;fit=crop&amp;w=800&amp;q=80" alt="Annual Alumni Meet" class="event-card-img" loading="lazy" />
+              <img src="eventImages/avyakt.webp" alt="Avyakta Cultural Fest" class="event-card-img" decoding="async" />
               <span class="event-card-badge-floating badge badge-accent">Recorded Media</span>
               <div class="event-card-date-floating event-date-badge" aria-label="Date: FEB 20, 2026">
                 <span class="event-date-month">FEB</span>
@@ -95,7 +197,7 @@
               </div>
             </div>
             <div class="event-card-body">
-              <h3 class="event-card-title">Annual Alumni Meet</h3>
+              <h3 class="event-card-title">Avyakta Cultural Fest</h3>
               <p class="event-card-desc">Our flagship gathering celebrating university milestones, alumni achievements, and collaborative community mentorship initiatives.</p>
               <div class="event-meta-list">
                 <div class="event-meta-item">
@@ -104,7 +206,7 @@
                 </div>
                 <div class="event-meta-item">
                   <svg class="event-meta-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
-                  <span>Apex Grand Conference Center</span>
+                  <span>Mechanical Auditorium</span>
                 </div>
                 <div class="event-meta-item">
                   <svg class="event-meta-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
@@ -119,10 +221,10 @@
             </div>
           </article>
 
-          <!-- Card 3: Campus Reunion Highlights -->
+          <!-- Card 3: Ramp Walk -->
           <article class="event-card" data-event-id="past-event-3">
             <div class="event-card-img-wrap">
-              <img src="https://images.unsplash.com/photo-1523580494863-6f3031224c94?auto=format&amp;fit=crop&amp;w=800&amp;q=80" alt="Campus Reunion Highlights" class="event-card-img" loading="lazy" />
+              <img src="eventImages/shurjan.webp" alt="Ramp Walk" class="event-card-img" loading="lazy" decoding="async" />
               <span class="event-card-badge-floating badge badge-accent">Recorded Media</span>
               <div class="event-card-date-floating event-date-badge" aria-label="Date: JAN 18, 2026">
                 <span class="event-date-month">JAN</span>
@@ -130,7 +232,7 @@
               </div>
             </div>
             <div class="event-card-body">
-              <h3 class="event-card-title">Campus Reunion Highlights</h3>
+              <h3 class="event-card-title">Ramp Walk</h3>
               <p class="event-card-desc">Milestone reunion welcoming alumni back to campus for department walkthroughs, laboratory tours, and celebratory campus moments.</p>
               <div class="event-meta-list">
                 <div class="event-meta-item">
@@ -139,7 +241,7 @@
                 </div>
                 <div class="event-meta-item">
                   <svg class="event-meta-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
-                  <span>Central Campus Quadrangle</span>
+                  <span>University Ground</span>
                 </div>
                 <div class="event-meta-item">
                   <svg class="event-meta-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
@@ -154,10 +256,10 @@
             </div>
           </article>
 
-          <!-- Card 4: Alumni Talk & Leadership Panel -->
+          <!-- Card 4: Annual Fest 2022 -->
           <article class="event-card" data-event-id="past-event-4">
             <div class="event-card-img-wrap">
-              <img src="https://images.unsplash.com/photo-1475721027785-f74eccf877e2?auto=format&amp;fit=crop&amp;w=800&amp;q=80" alt="Alumni Talk &amp; Leadership Panel" class="event-card-img" loading="lazy" />
+              <img src="videos images/event1.webp" alt="Annual Fest 2022" class="event-card-img" loading="lazy" decoding="async" />
               <span class="event-card-badge-floating badge badge-accent">Recorded Media</span>
               <div class="event-card-date-floating event-date-badge" aria-label="Date: DEC 10, 2025">
                 <span class="event-date-month">DEC</span>
@@ -165,7 +267,7 @@
               </div>
             </div>
             <div class="event-card-body">
-              <h3 class="event-card-title">Alumni Talk &amp; Leadership Panel</h3>
+              <h3 class="event-card-title">Annual Fest 2022</h3>
               <p class="event-card-desc">An insightful panel discussion highlighting career trajectories, technological disruptions, and emerging leadership opportunities.</p>
               <div class="event-meta-list">
                 <div class="event-meta-item">
@@ -189,10 +291,10 @@
             </div>
           </article>
 
-          <!-- Card 5: Grand Alumni Reunion Gala -->
+          <!-- Card 5: Day 1 Shurjan 4.0 -->
           <article class="event-card" data-event-id="past-event-5">
             <div class="event-card-img-wrap">
-              <img src="https://images.unsplash.com/photo-1517457373958-b7bdd4587205?auto=format&amp;fit=crop&amp;w=800&amp;q=80" alt="Grand Alumni Reunion Gala" class="event-card-img" loading="lazy" />
+              <img src="eventImages/shurjan1.webp" alt="Day 1 Shurjan 4.0" class="event-card-img" loading="lazy" decoding="async" />
               <span class="event-card-badge-floating badge badge-accent">Recorded Media</span>
               <div class="event-card-date-floating event-date-badge" aria-label="Date: NOV 15, 2025">
                 <span class="event-date-month">NOV</span>
@@ -200,8 +302,8 @@
               </div>
             </div>
             <div class="event-card-body">
-              <h3 class="event-card-title">Grand Alumni Reunion Gala</h3>
-              <p class="event-card-desc">An elegant evening of dining, live music fellowship, and commemorative reflections marking university milestones and achievements.</p>
+              <h3 class="event-card-title">Day 1 Shurjan 4.0</h3>
+              <p class="event-card-desc">An elegant evening of fellowship, live cultural performances, and commemorative reflections marking GIET University milestones and achievements.</p>
               <div class="event-meta-list">
                 <div class="event-meta-item">
                   <svg class="event-meta-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
@@ -209,7 +311,7 @@
                 </div>
                 <div class="event-meta-item">
                   <svg class="event-meta-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
-                  <span>Heritage Ballroom, University Club</span>
+                  <span>Heritage Ballroom, GIET University Campus</span>
                 </div>
                 <div class="event-meta-item">
                   <svg class="event-meta-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
@@ -224,10 +326,10 @@
             </div>
           </article>
 
-          <!-- Card 6: Student-Alumni Spotlight -->
+          <!-- Card 6: Open Stage Show -->
           <article class="event-card" data-event-id="past-event-6">
             <div class="event-card-img-wrap">
-              <img src="https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&amp;fit=crop&amp;w=800&amp;q=80" alt="Student-Alumni Spotlight" class="event-card-img" loading="lazy" />
+              <img src="videos images/campus1.webp" alt="Open Stage Show" class="event-card-img" loading="lazy" decoding="async" />
               <span class="event-card-badge-floating badge badge-accent">Recorded Media</span>
               <div class="event-card-date-floating event-date-badge" aria-label="Date: OCT 28, 2025">
                 <span class="event-date-month">OCT</span>
@@ -235,7 +337,7 @@
               </div>
             </div>
             <div class="event-card-body">
-              <h3 class="event-card-title">Student-Alumni Spotlight</h3>
+              <h3 class="event-card-title">Open Stage Show</h3>
               <p class="event-card-desc">Candid moments and reflections connecting senior alumni mentors with student project teams and young researchers.</p>
               <div class="event-meta-list">
                 <div class="event-meta-item">
@@ -244,7 +346,7 @@
                 </div>
                 <div class="event-meta-item">
                   <svg class="event-meta-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
-                  <span>Innovation &amp; Design Atrium</span>
+                  <span>In Front of CSE Building</span>
                 </div>
                 <div class="event-meta-item">
                   <svg class="event-meta-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
@@ -387,9 +489,69 @@
   </div>
 
   <!-- Persistent Site Footer -->
-  <div id="site-footer-container"></div>
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <div class="brand" style="color: #fff;">
+            <div class="brand-crest">
+              <img src="giet-logo.webp" alt="GIET University Logo" class="brand-logo-img" loading="lazy" decoding="async" />
+            </div>
+            <div class="brand-info">
+              <span class="brand-title" style="color: #fff;">GIET University</span>
+              <span class="brand-subtitle" style="color: var(--color-accent);">Alumni Network</span>
+            </div>
+          </div>
+          <p class="footer-desc">
+            Empowering lifelong connections between GIET University alumni and current student cohorts through mentorship, regional chapters, and community initiatives.
+          </p>
+        </div>
+        <div>
+          <h4 class="footer-heading">Explore</h4>
+          <ul class="footer-links">
+            <li><a href="directory.html" class="footer-link">Alumni Directory</a></li>
+            <li><a href="news.html" class="footer-link">News &amp; Stories</a></li>
+            <li><a href="videos.html" class="footer-link">Video Highlights</a></li>
+            <li><a href="events.html" class="footer-link">Upcoming Events</a></li>
+            <li><a href="donate.html" class="footer-link">Ways to Give</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="footer-heading">Member Portal</h4>
+          <ul class="footer-links">
+            <li><a href="login.html" class="footer-link">Alumni Sign In</a></li>
+            <li><a href="signup.html" class="footer-link">Join Network</a></li>
+            <li><a href="profile.html" class="footer-link">Update My Profile</a></li>
+            <li><a href="news.html#submit" class="footer-link">Submit a Story</a></li>
+            <li><a href="admin.html" class="footer-link">Staff Administration</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="footer-heading">Stay Connected</h4>
+          <p style="font-size: var(--text-sm); color: var(--color-text-inverse-muted); margin-bottom: var(--space-3);">
+            Receive our quarterly GIETian bulletin and regional chapter invitations.
+          </p>
+          <form class="newsletter-form">
+            <div class="newsletter-input-group">
+              <input type="email" class="newsletter-input" placeholder="Your email address" required aria-label="Email for alumni newsletter" />
+              <button type="submit" class="btn btn-accent btn-sm">Join</button>
+            </div>
+          </form>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <div class="footer-copyright">&copy; 2026 GIET University Alumni Association &bull; Gunupur, Odisha &bull; All rights reserved.</div>
+        <div class="social-links">
+          <a href="https://www.giet.edu/" target="_blank" rel="noopener noreferrer" class="social-link" aria-label="GIET University Official Website">GIET University</a>
+          <a href="directory.html" class="social-link">Directory</a>
+          <a href="events.html" class="social-link">Events</a>
+          <a href="donate.html" class="social-link">Giving</a>
+        </div>
+      </div>
+    </div>
+  </footer>
   <script type="module" src="js/pwa.js"></script>
-<script type="module" src="js/components.js"></script>
+  <script type="module" src="js/nav.js"></script>
   <script type="module" src="js/pages/events.js"></script>
 </body>
 </html>

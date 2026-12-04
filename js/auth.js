@@ -19,7 +19,7 @@ export function onAuthStateChange(callback) {
 
   if (isMockMode) {
     const user = getCurrentUser();
-    setTimeout(() => callback(user), 50);
+    queueMicrotask(() => callback(user));
     return () => {
       const idx = authListeners.indexOf(callback);
       if (idx >= 0) authListeners.splice(idx, 1);

@@ -193,6 +193,7 @@ export function initGlobalNavUI() {
   initAuthUI();
   initNewsletter();
   initScrollReveals();
+  initLinkPrefetch();
 }
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -459,6 +460,20 @@ function initScrollReveals() {
     return;
   }
 
+  const thresholdY = (window.innerHeight || 900) * 1.15;
+  const deferred = [];
+
+  elements.forEach(el => {
+    const rect = el.getBoundingClientRect();
+    if (rect.top <= thresholdY) {
+      el.classList.add('is-visible');
+    } else {
+      deferred.push(el);
+    }
+  });
+
+  if (!deferred.length) return;
+
   const observer = new IntersectionObserver((entries) => {
     entries.forEach(entry => {
       if (entry.isIntersecting) {
@@ -467,11 +482,54 @@ function initScrollReveals() {
       }
     });
   }, {
-    threshold: 0.08,
-    rootMargin: '0px 0px -30px 0px'
+    threshold: 0.05,
+    rootMargin: '40px 0px -10px 0px'
   });
 
-  elements.forEach(el => observer.observe(el));
+  deferred.forEach(el => observer.observe(el));
+}
+
+/**
+ * Lightweight hover/touch link prefetching for instant page transitions
+ */
+function initLinkPrefetch() {
+  if (navigator.connection?.saveData) return;
+  const prefetched = new Set();
+
+  const warmHref = (link) => {
+    if (!link || prefetched.size >= 8) return;
+    const rawHref = link.getAttribute('href');
+    if (!rawHref || rawHref.startsWith('#') || rawHref.startsWith('mailto:') || rawHref.startsWith('http')) return;
+    let targetUrl;
+    try {
+      targetUrl = new URL(rawHref, window.location.href);
+    } catch {
+      return;
+    }
+    if (targetUrl.origin !== window.location.origin) return;
+    if (targetUrl.pathname === window.location.pathname) return;
+    const key = targetUrl.pathname;
+    if (prefetched.has(key)) return;
+    prefetched.add(key);
+
+    const hint = document.createElement('link');
+    hint.rel = 'prefetch';
+    hint.as = 'document';
+    hint.href = targetUrl.href;
+    document.head.appendChild(hint);
+  };
+
+  document.addEventListener('pointerenter', (e) => {
+    if (!(e.target instanceof Element)) return;
+    const anchor = e.target.closest('a[href$=".html"]');
+    if (anchor) warmHref(anchor);
+  }, { capture: true, passive: true });
+
+  document.addEventListener('touchstart', (e) => {
+    if (!(e.target instanceof Element)) return;
+    const anchor = e.target.closest('a[href$=".html"]');
+    if (anchor) warmHref(anchor);
+  }, { capture: true, passive: true });
 }
 
 // Global Toast Notifications

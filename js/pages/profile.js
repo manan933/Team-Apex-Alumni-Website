@@ -92,6 +92,18 @@ async function loadPublicProfile(uid, isExplicitLookup = false) {
     const fallbackAvatar = getFallbackAvatarDataURI(activeAlumnus.name || 'GIET');
     const safePhoto = safeImageURL(activeAlumnus.photoURL, fallbackAvatar);
 
+    if (activeAlumnus.name) {
+      const roleCo = [activeAlumnus.jobTitle, activeAlumnus.company].filter(Boolean).join(' at ');
+      document.title = `${activeAlumnus.name}${roleCo ? ` — ${roleCo}` : ''} | GIET University Alumni`;
+      const metaDesc = document.querySelector('meta[name="description"]');
+      if (metaDesc) {
+        metaDesc.setAttribute(
+          'content',
+          `${activeAlumnus.name}${activeAlumnus.gradYear ? ` (Class of ${activeAlumnus.gradYear})` : ''} — ${roleCo || 'GIET University Graduate'}. ${activeAlumnus.bio || ''}`.trim().slice(0, 160)
+        );
+      }
+    }
+
     if (avatar) {
       avatar.src = safePhoto;
       avatar.alt = `${activeAlumnus.name || 'Alumni'} Portrait`;

@@ -40,11 +40,18 @@ let storage = null;
 
 if (!isMockMode) {
   try {
-    // Dynamic import of Firebase Modular SDK via official CDN
-    const { initializeApp } = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js');
-    const { getAuth } = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js');
-    const { getFirestore } = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js');
-    const { getStorage } = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js');
+    // Parallel import of Firebase Modular SDK via official CDN
+    const [
+      { initializeApp },
+      { getAuth },
+      { getFirestore },
+      { getStorage }
+    ] = await Promise.all([
+      import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js'),
+      import('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js'),
+      import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js'),
+      import('https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js')
+    ]);
 
     app = initializeApp(firebaseConfig);
     auth = getAuth(app);

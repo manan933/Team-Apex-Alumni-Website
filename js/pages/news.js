@@ -427,7 +427,7 @@ function initScrollAnimations() {
       el.classList.add("js-scroll-reveal");
       el.classList.add("scroll-reveal");
       if (isElementInViewport(el)) {
-        requestAnimationFrame(() => el.classList.add("revealed"));
+        el.classList.add("revealed");
       } else {
         scrollObserver.observe(el);
       }

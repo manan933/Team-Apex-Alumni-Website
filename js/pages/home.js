@@ -317,14 +317,28 @@ async function initFeaturedVideos() {
     if (!videos || videos.length === 0) return;
 
     const displayVideos = videos.slice(0, 3);
+    const localVideoThumbs = {
+      'video-001': 'videos images/reunioun2.webp',
+      'video-002': 'videos images/interview 2.webp',
+      'video-003': 'videos images/campus1.webp',
+      'video-004': 'videos images/event2.webp'
+    };
+    const resolveVideoThumb = (vid, idx) => {
+      const localList = ['videos images/reunioun2.webp', 'videos images/interview 2.webp', 'videos images/campus1.webp', 'videos images/event2.webp'];
+      return safeImageURL(
+        vid.thumb || vid.imageOverride || localVideoThumbs[vid.id] || localList[idx % localList.length],
+        'videos images/campus1.webp'
+      );
+    };
+
     const lead = displayVideos[0];
     const sidebars = displayVideos.slice(1);
-    const leadThumb = `https://img.youtube.com/vi/${encodeURIComponent(lead.youtubeId)}/hqdefault.jpg`;
+    const leadThumb = resolveVideoThumb(lead, 0);
 
     let html = `
       <a href="videos.html" class="video-lead" style="text-decoration:none; color:inherit; display:block;">
         <div style="position: relative; overflow: hidden; border-radius: var(--radius-sm); aspect-ratio: 16/9; background: #0B192C;">
-          <img src="${escapeHTML(leadThumb)}" alt="${escapeHTML(lead.title)}" style="width: 100%; height: 100%; object-fit: cover;" loading="lazy" class="home-video-img" />
+          <img src="${escapeHTML(leadThumb)}" alt="${escapeHTML(lead.title)}" style="width: 100%; height: 100%; object-fit: cover;" loading="lazy" decoding="async" class="home-video-img" />
           <div style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(11,25,44,0.35);">
             <div style="width: 52px; height: 52px; border-radius: 50%; background: var(--color-accent); display: flex; align-items: center; justify-content: center; color: var(--color-primary);">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
@@ -338,12 +352,12 @@ async function initFeaturedVideos() {
 
     if (sidebars.length > 0) {
       html += `<div class="video-sidebar">`;
-      sidebars.forEach(video => {
-        const thumb = `https://img.youtube.com/vi/${encodeURIComponent(video.youtubeId)}/hqdefault.jpg`;
+      sidebars.forEach((video, i) => {
+        const thumb = resolveVideoThumb(video, i + 1);
         html += `
           <a href="videos.html" class="video-sidebar-item" style="text-decoration:none; color:inherit;">
             <div style="position: relative; border-radius: var(--radius-xs); overflow: hidden; width: 120px; aspect-ratio: 16/9; flex-shrink: 0; background: #0B192C;">
-              <img src="${escapeHTML(thumb)}" alt="${escapeHTML(video.title)}" style="width: 100%; height: 100%; object-fit: cover;" loading="lazy" class="home-video-img" />
+              <img src="${escapeHTML(thumb)}" alt="${escapeHTML(video.title)}" style="width: 100%; height: 100%; object-fit: cover;" loading="lazy" decoding="async" class="home-video-img" />
             </div>
             <div>
               <span class="badge badge-subtle" style="font-size: 0.65rem;">${escapeHTML(video.category || 'Feature')}</span>
