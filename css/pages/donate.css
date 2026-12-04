@@ -19,8 +19,8 @@
   font-size: clamp(2.2rem, 4.5vw, 3.5rem);
   font-weight: 700;
   color: var(--color-primary);
-  line-height: var(--leading-tight);
-  letter-spacing: -0.035em;
+  line-height: 1.14;
+  letter-spacing: -0.02em;
   margin-bottom: var(--space-3);
   text-wrap: balance;
 }
@@ -52,9 +52,11 @@
 }
 
 .metric-val {
-  font-family: var(--font-heading);
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
   font-size: var(--text-2xl);
-  font-weight: 700;
+  font-weight: 800;
+  letter-spacing: -0.02em;
   color: var(--color-primary);
   line-height: 1.1;
 }
@@ -534,9 +536,11 @@
 }
 
 .receipt-card-amount {
-  font-family: var(--font-heading);
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
   font-size: var(--text-3xl);
-  font-weight: 700;
+  font-weight: 800;
+  letter-spacing: -0.025em;
   color: var(--color-primary);
   margin-bottom: 4px;
 }
@@ -837,7 +841,7 @@
 }
 
 .toast-name {
-  font-family: var(--font-heading);
+  font-family: var(--font-sans);
   font-size: var(--text-sm);
   font-weight: 700;
   color: var(--color-primary);
@@ -854,9 +858,10 @@
 }
 
 .toast-amount {
-  font-family: var(--font-heading);
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
   font-size: var(--text-sm);
-  font-weight: 700;
+  font-weight: 800;
   color: var(--color-accent-ink);
   margin-top: 2px;
 }
@@ -1003,9 +1008,10 @@
 }
 
 .giet-donor-name {
-  font-family: var(--font-heading);
-  font-size: 17px;
+  font-family: var(--font-sans);
+  font-size: 16px;
   font-weight: 700;
+  letter-spacing: -0.01em;
   color: var(--color-primary);
   margin-bottom: 8px;
   line-height: 1.25;
@@ -1015,9 +1021,10 @@
   background: #FDFBF7;
   border: 1px solid rgba(124, 92, 8, 0.35);
   color: var(--color-accent-ink);
-  font-family: var(--font-heading);
-  font-size: 16px;
-  font-weight: 700;
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  font-size: 15px;
+  font-weight: 800;
   padding: 5px 16px;
   border-radius: 20px;
   display: inline-block;

@@ -21,10 +21,10 @@
   font-family: var(--font-heading);
   font-size: clamp(2.25rem, 5vw, var(--text-5xl));
   color: var(--color-primary);
-  line-height: var(--leading-tight);
+  line-height: 1.15;
   margin-top: 0;
   margin-bottom: var(--space-3);
-  letter-spacing: -0.025em;
+  letter-spacing: -0.02em;
 }
 
 .events-hero-desc {
@@ -153,8 +153,9 @@
 }
 
 .event-date-day {
-  font-family: var(--font-heading);
-  font-size: 1.25rem;
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  font-size: 1.2rem;
   font-weight: var(--font-bold);
   line-height: 1;
 }
