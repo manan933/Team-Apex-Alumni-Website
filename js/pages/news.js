@@ -55,7 +55,7 @@ const featuredEditorialArchive = [
     authorName: "GIET Editorial Board",
     authorUid: "usr-editorial",
     authorRole: "University Media Directorate",
-    image: "images/news/education-excellence-award.png"
+    image: "images/news/education-excellence-award.webp"
   },
   {
     id: "story-101",
@@ -66,7 +66,7 @@ const featuredEditorialArchive = [
     authorName: "Student Innovation Team",
     authorUid: "usr-101",
     authorRole: "IoT & Smart Systems Cohort (Class of '25)",
-    image: "images/news/smart-bin-hackathon.jpg"
+    image: "images/news/smart-bin-hackathon.webp"
   },
   {
     id: "story-103",
@@ -77,7 +77,7 @@ const featuredEditorialArchive = [
     authorName: "Office of Academic Affairs",
     authorUid: "admin",
     authorRole: "Convocation Secretariat",
-    image: "images/news/annual-convocation-2026.jpg"
+    image: "images/news/annual-convocation-2026.webp"
   },
   {
     id: "essay-isro-space",
@@ -88,7 +88,7 @@ const featuredEditorialArchive = [
     authorName: "Aerospace & Applied Physics Research Circle",
     authorUid: "usr-space-research",
     authorRole: "School of Engineering & Space Sciences",
-    image: "images/news/giet-isro-space-exhibition.png"
+    image: "images/news/giet-isro-space-exhibition.webp"
   },
   {
     id: "essay-van-mahotsav",
@@ -99,7 +99,7 @@ const featuredEditorialArchive = [
     authorName: "Green Campus Initiative & NSS Directorate",
     authorUid: "usr-green-campus",
     authorRole: "Environmental Sustainability Committee",
-    image: "images/news/giet-van-mahotsav-plantation.png"
+    image: "images/news/giet-van-mahotsav-plantation.webp"
   },
   {
     id: "essay-yoga-day",
@@ -110,7 +110,7 @@ const featuredEditorialArchive = [
     authorName: "GIET Wellness & Athletics Council",
     authorUid: "usr-wellness",
     authorRole: "Directorate of Student Wellbeing",
-    image: "images/news/giet-international-yoga-day.png"
+    image: "images/news/giet-international-yoga-day.webp"
   }
 ];
 
@@ -128,7 +128,7 @@ const defaultEditorialStories = [
     authorName: "AIC-GIETU Incubation Center",
     authorUid: "usr-tejas",
     authorRole: "Directorate of Innovation & Entrepreneurship",
-    image: "images/news/giet-tejas-startup-odisha.png"
+    image: "images/news/giet-tejas-startup-odisha.webp"
   },
   {
     id: "story-giet-learnathon",
@@ -139,7 +139,7 @@ const defaultEditorialStories = [
     authorName: "Student Innovation Council",
     authorUid: "usr-learnathon",
     authorRole: "GIET Learnathon Core Committee",
-    image: "images/news/giet-learnathon-hackathon.png"
+    image: "images/news/giet-learnathon-hackathon.webp"
   },
   {
     id: "story-giet-pharmacist",
@@ -150,7 +150,7 @@ const defaultEditorialStories = [
     authorName: "School of Pharmacy Faculty Board",
     authorUid: "usr-pharmacist",
     authorRole: "Department of Pharmaceutical Sciences",
-    image: "images/news/giet-world-pharmacist-day.png"
+    image: "images/news/giet-world-pharmacist-day.webp"
   },
   {
     id: "story-giet-nss",
@@ -161,7 +161,7 @@ const defaultEditorialStories = [
     authorName: "Office of Student Affairs & NSS",
     authorUid: "usr-nss",
     authorRole: "GIET NSS Volunteer Brigade",
-    image: "images/news/giet-nss-blood-donation-camp.png"
+    image: "images/news/giet-nss-blood-donation-camp.webp"
   },
   {
     id: "story-giet-sports",
@@ -172,7 +172,7 @@ const defaultEditorialStories = [
     authorName: "GIET Sports Council",
     authorUid: "usr-sports",
     authorRole: "Directorate of Physical Education & Athletics",
-    image: "images/news/giet-national-sports-day.png"
+    image: "images/news/giet-national-sports-day.webp"
   }
 ];
 
@@ -188,7 +188,7 @@ const placementData = [
     year: "Batch: 2015–2019",
     company: "ArcelorMittal Nippon Steel India",
     package: "Executive Role",
-    image: "images/news/pramod-kumar-bag-placement.png"
+    image: "images/news/pramod-kumar-bag-placement.webp"
   },
   {
     name: "Ananya Mohanty",
@@ -505,7 +505,7 @@ function renderStories() {
     const image =
       story.image ||
       story.imageUrl ||
-      "images/news/giet-tejas-startup-odisha.png";
+      "images/news/giet-tejas-startup-odisha.webp";
 
     return `
       <article
@@ -1228,7 +1228,7 @@ function setupSubmissionForm() {
       title,
       category,
       excerpt: excerpt || title,
-      image: image || "images/news/giet-tejas-startup-odisha.png",
+      image: image || "images/news/giet-tejas-startup-odisha.webp",
       body,
       status: "pending",
       createdAt: new Date().toISOString(),

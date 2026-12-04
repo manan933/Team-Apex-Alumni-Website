@@ -15,7 +15,7 @@ const videos = [
     youtubeId: 'Ks-_Mh1QhMc',
     title: 'Words of Experience — Presence & Leadership',
     category: 'Interviews',
-    imageOverride: 'videos images/interview 1.jpeg',
+    imageOverride: 'videos images/interview 1.webp',
     description: 'Distinguished alumna Dr. Priya Mehta explores how confident executive presence and body language reshape career trajectories in today\'s hybrid work landscape.',
     addedAt: '2026-08-15'
   },
@@ -24,7 +24,7 @@ const videos = [
     youtubeId: 'iG9CE55wbtY',
     title: 'Annual Celebration — The Creativity Forum',
     category: 'Events',
-    imageOverride: 'videos images/event1.jpg',
+    imageOverride: 'videos images/event1.webp',
     description: 'A panel of Apex alumni leaders revisit the landmark debate on transformative education and lifelong learning in the age of AI.',
     addedAt: '2026-07-22'
   },
@@ -33,7 +33,7 @@ const videos = [
     youtubeId: 'aircAruvnKk',
     title: 'From GIET to Industry — Understanding Neural Networks',
     category: 'Interviews',
-    imageOverride: 'videos images/interview 2.jpeg',
+    imageOverride: 'videos images/interview 2.webp',
     description: 'Apex alumnus and DeepMind researcher Rohan Verma breaks down foundational AI concepts for a broad alumni audience — no PhD required.',
     addedAt: '2026-06-30'
   },
@@ -42,7 +42,7 @@ const videos = [
     youtubeId: '8jPQjjsBbIc',
     title: 'Avyat — Distinguished Speaker Series',
     category: 'Events',
-    imageOverride: 'videos images/event2.jpeg',
+    imageOverride: 'videos images/event2.webp',
     description: 'MIT\'s celebrated communication masterclass, hosted at Apex University\'s annual Distinguished Speakers Weekend. A must-watch for every alumnus.',
     addedAt: '2026-05-18'
   },
@@ -51,7 +51,7 @@ const videos = [
     youtubeId: 'UF8uR6Z6KLc',
     title: 'Batch Reunion — Connecting the Dots',
     category: 'Reunions',
-    imageOverride: 'videos images/reunioun1.jpg',
+    imageOverride: 'videos images/reunioun1.webp',
     description: 'The iconic commencement address that inspired a generation of Apex graduates — replayed at our 45th Foundation Anniversary gala celebration.',
     addedAt: '2026-04-10'
   },
@@ -60,7 +60,7 @@ const videos = [
     youtubeId: 'vpW2sGlCtaE',
     title: 'GIET Reunita — Highlights of a Landmark Evening',
     category: 'Reunions',
-    imageOverride: 'videos images/reunioun2.jpg',
+    imageOverride: 'videos images/reunioun2.webp',
     description: 'Relive the most memorable moments from our sold-out annual alumni gala, including the Outstanding Alumni Award ceremony and live performances.',
     addedAt: '2026-03-05'
   },
@@ -69,7 +69,7 @@ const videos = [
     youtubeId: 'ItJLjh2TT6A',
     title: 'A Day at GIET — Exploring New Innovation Labs',
     category: 'Campus Life',
-    imageOverride: 'videos images/campus1.jpg',
+    imageOverride: 'videos images/campus1.webp',
     description: 'Take a guided video tour of Apex University\'s newly unveiled STEM Innovation Complex, collaborative maker studios, and expanded campus green spaces.',
     addedAt: '2026-02-20'
   },
@@ -78,7 +78,7 @@ const videos = [
     youtubeId: 'tX-XiPhS3Dg',
     title: 'Learnathon 4.0 - AI and ML Hackathon',
     category: 'Events',
-    imageOverride: 'videos images/event3.jpg',
+    imageOverride: 'videos images/event3.webp',
     description: 'Learnathon 4.0 was an intensive four-day artificial intelligence and machine learning hackathon and workshop.',
     addedAt: '2026-01-14'
   },
@@ -87,7 +87,7 @@ const videos = [
     youtubeId: 'PLACEHOLDER_YOUTUBE_ID',
     title: 'Learnathon 5.0',
     category: 'Events',
-    imageOverride: 'eventImages/LEARNATHON 5.0.jpg',
+    imageOverride: 'eventImages/LEARNATHON 5.0.webp',
     description: 'PLACEHOLDER: Add a short description of Learnathon 5.0 here.',
     addedAt: '2026-09-28'
   }

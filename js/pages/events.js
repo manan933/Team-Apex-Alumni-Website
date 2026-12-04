@@ -32,7 +32,7 @@ const PAST_EVENTS_DATA = [
     location: 'University Mega Auditorium ',
     speaker: 'Guest: Alumni Cultural Committee & Faculty',
     description: 'An evening celebrating artistic performances, music, and dramatic arts by current students and returning alumni cohorts.',
-    coverImage: 'eventImages/convocation.png',
+    coverImage: 'eventImages/convocation.webp',
     mediaType: 'YouTube',
     
     mediaUrl: 'https://www.youtube.com/live/kbz_m7rsxtg?si=nW83l1oNnK6KRcpw',
@@ -49,7 +49,7 @@ const PAST_EVENTS_DATA = [
     location: 'Mechanical Audi',
     speaker: 'Guest: Chancellor & Distinguished Alumni Panel',
     description: 'Our flagship gathering celebrating university milestones, alumni achievements, and collaborative community mentorship initiatives.',
-    coverImage: 'eventImages/avyakt.jpeg',
+    coverImage: 'eventImages/avyakt.webp',
     mediaType: 'YouTube',
   
     mediaUrl: 'https://youtube.com/shorts/DLVOemFDeX4?si=o2GzIdJ5ImCDWT2a',
@@ -66,7 +66,7 @@ const PAST_EVENTS_DATA = [
     location: 'University Ground',
     speaker: 'Guest: Class Coordinators & Association Board',
     description: 'Milestone reunion welcoming alumni back to campus for department walkthroughs, laboratory tours, and celebratory campus moments.',
-    coverImage: 'eventImages/shurjan.png',
+    coverImage: 'eventImages/shurjan.webp',
     mediaType: 'YouTube',
     
     mediaUrl: 'https://youtu.be/GHpgeeI9b2A?si=Kxt3-Tc586XRedLa',
@@ -83,7 +83,7 @@ const PAST_EVENTS_DATA = [
     location: 'Science & Technology Lecture Hall',
     speaker: 'Guest: Industry Leaders & Research Fellows',
     description: 'An insightful panel discussion highlighting career trajectories, technological disruptions, and emerging leadership opportunities.',
-    coverImage: 'videos images/event1.jpg',
+    coverImage: 'videos images/event1.webp',
     mediaType: 'YouTube',
     
     mediaUrl: 'https://youtu.be/kxIuh21ZP6o?si=1ah2fa5D9MZqHylJ',
@@ -100,7 +100,7 @@ const PAST_EVENTS_DATA = [
     location: 'Heritage Ballroom, University Club',
     speaker: 'Guest: Alumni Association Executive Board',
     description: 'An elegant evening of dining, live music fellowship, and commemorative reflections marking university milestones and achievements.',
-    coverImage: 'eventImages/shurjan1.png',
+    coverImage: 'eventImages/shurjan1.webp',
     mediaType: 'YouTube',
    
     mediaUrl: 'https://www.youtube.com/live/qBfPCK69Q3A?si=AF8K98herAXEtjRi',
@@ -117,7 +117,7 @@ const PAST_EVENTS_DATA = [
     location: 'Infront of CSE Buildiong',
     speaker: 'Guest: Student Mentorship Circle',
     description: 'Candid moments and reflections connecting senior alumni mentors with student project teams and young researchers.',
-    coverImage: 'videos images/campus1.jpg',
+    coverImage: 'videos images/campus1.webp',
     mediaType: 'Instagram',
    
     mediaUrl: 'https://youtube.com/shorts/HPYQtSiylQk?si=adheOadD2iKB0vj6',

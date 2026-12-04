@@ -24,7 +24,7 @@ const GIET_DONOR_DATASET = [
     currentRole: "Lead Specialist",
     organization: "ZTE Telecom India Pvt. Ltd.",
     location: "Hyderabad, India",
-    photo: "nagendra-subudhi.jpeg",
+    photo: "nagendra-subudhi.webp",
     donationType: "Alumni Contribution",
     donationItem: "Alumni Endowment Fund",
     verified: true
@@ -39,7 +39,7 @@ const GIET_DONOR_DATASET = [
     currentRole: "Alumni Benefactor",
     organization: "GIET University, Gunupur",
     location: "Gunupur, Odisha, India",
-    photo: "alumni-rep-1.jpeg",
+    photo: "alumni-rep-1.webp",
     donationType: "Alumni Contribution",
     donationItem: "Alumni Student Contributions",
     verified: true
@@ -54,7 +54,7 @@ const GIET_DONOR_DATASET = [
     currentRole: "Alumni Benefactor",
     organization: "GIET University, Gunupur",
     location: "Gunupur, Odisha, India",
-    photo: "alumni-rep-2.jpeg",
+    photo: "alumni-rep-2.webp",
     donationType: "Equipment",
     donationItem: "CCTV Cameras & Surveillance",
     verified: true
@@ -69,7 +69,7 @@ const GIET_DONOR_DATASET = [
     currentRole: "Alumni Benefactor",
     organization: "GIET University, Gunupur",
     location: "Gunupur, Odisha, India",
-    photo: "alumni-rep-3.jpeg",
+    photo: "alumni-rep-3.webp",
     donationType: "Equipment",
     donationItem: "Water Purifier & Cooler",
     verified: true
@@ -84,7 +84,7 @@ const GIET_DONOR_DATASET = [
     currentRole: "Alumni Benefactor",
     organization: "GIET University, Gunupur",
     location: "Gunupur, Odisha, India",
-    photo: "alumni-rep-4.jpeg",
+    photo: "alumni-rep-4.webp",
     donationType: "Equipment",
     donationItem: "Digital Classroom Projector",
     verified: true
@@ -99,7 +99,7 @@ const GIET_DONOR_DATASET = [
     currentRole: "Senior Systems Engineer",
     organization: "Tata Consultancy Services",
     location: "Bhubaneswar, India",
-    photo: "donor-6.jpeg",
+    photo: "donor-6.webp",
     donationType: "Alumni Contribution",
     donationItem: "Student Scholarship Fund",
     verified: true

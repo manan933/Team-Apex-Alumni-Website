@@ -6,7 +6,7 @@
  * ==========================================================================
  */
 
-const CACHE_NAME = 'giet-alumni-v1.0.0';
+const CACHE_NAME = 'giet-alumni-v1.0.1';
 
 const PRECACHE_ASSETS = [
   './',
@@ -46,7 +46,7 @@ const PRECACHE_ASSETS = [
   './js/pages/auth-page.js',
   './js/pages/admin.js',
   './giet-logo.webp',
-  './hero-bg.JPG',
+  './hero-bg.webp',
   './icons/icon-192x192.png',
   './icons/icon-512x512.png',
   './icons/apple-touch-icon.png',

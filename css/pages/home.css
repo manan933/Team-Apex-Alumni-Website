@@ -1499,7 +1499,7 @@
     rgba(6, 13, 23, 0.60) 45%,
     rgba(6, 13, 23, 0.90) 70%,  /* Deep contrast behind text & buttons */
     rgba(6, 13, 23, 0.98) 100%
-  ), url('../../hero-bg.JPG') center 32%/cover no-repeat !important; /* Crops the top blue banner and shifts alumni UP */
+  ), url('../../hero-bg.webp') center 32%/cover no-repeat !important; /* Crops the top blue banner and shifts alumni UP */
   padding: 300px 0 0 !important; /* Perfectly balances text right beneath the alumni */
   color: #FFFFFF !important;
 }
