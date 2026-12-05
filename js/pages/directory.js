@@ -418,46 +418,46 @@ function renderAlumniGrid(alumniList = null) {
 
   listToRender.forEach(alumnus => {
     const card = document.createElement('article');
-    card.className = 'alumni-card';
+    card.className = 'alumni-card id-badge-card';
     card.setAttribute('data-uid', alumnus.uid || '');
-    card.setAttribute('tabindex', '0');
-    card.setAttribute('role', 'button');
-    card.setAttribute('aria-label', `View dossier for ${alumnus.name || 'Alumni Member'}`);
 
     const roleText = alumnus.jobTitle && alumnus.company
-      ? `${alumnus.jobTitle} at ${alumnus.company}`
-      : (alumnus.jobTitle || alumnus.company || 'Alumni Member');
+      ? `${alumnus.jobTitle} \u00B7 ${alumnus.company}`
+      : (alumnus.jobTitle || alumnus.company || 'GIET Alumni Fellow');
 
-    const disciplineTag = alumnus.industry
-      ? escapeHTML(alumnus.industry.split('&')[0].trim())
-      : 'Graduate';
+    const degreeRaw = (alumnus.degree || alumnus.industry || 'GIET Graduate').split('&')[0].trim();
+    const shortDegree = degreeRaw.length > 22 ? `${degreeRaw.slice(0, 21).trim()}` : degreeRaw;
+    const shortYear = alumnus.gradYear ? `'${String(alumnus.gradYear).slice(-2)}` : '';
+    const credentialLine = shortYear ? `${shortDegree} \u00B7 ${shortYear}` : shortDegree;
 
-    const locationText = [alumnus.city, alumnus.country].filter(Boolean).join(', ') || 'Global';
+    const locationText = [alumnus.city, alumnus.country].filter(Boolean)[0] || 'Global';
     const fallbackSrc = getFallbackAvatarDataURI(alumnus.name || 'GIET');
     const photoSrc = safeImageURL(alumnus.photoURL, fallbackSrc);
+    const linkedinUrl = safeExternalURL(alumnus.linkedin, '');
 
     card.innerHTML = `
-      <div class="alumni-card-photo-wrapper">
-        <img src="${escapeHTML(photoSrc)}" alt="${escapeHTML(alumnus.name || 'Alumnus')}" class="alumni-card-photo" loading="lazy" />
+      <div class="id-lanyard-clip" aria-hidden="true">
+        <div class="id-lanyard-strap"></div>
+        <div class="id-lanyard-ring"></div>
       </div>
-      <div class="alumni-card-body">
-        <h3 class="alumni-name">${escapeHTML(alumnus.name)}</h3>
-        <div class="alumni-role">${escapeHTML(roleText)}</div>
-        <div class="alumni-card-meta-row">
-          <span class="alumni-meta-item">${disciplineTag}</span>
-          ${alumnus.gradYear ? `<span class="alumni-meta-divider">&bull;</span><span class="alumni-meta-item">Class of ${escapeHTML(String(alumnus.gradYear))}</span>` : ''}
-          <span class="alumni-meta-divider">&bull;</span>
-          <span class="alumni-location-tag">
-            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
-              <circle cx="12" cy="10" r="3"></circle>
-            </svg>
-            ${escapeHTML(locationText)}
-          </span>
+
+      <div class="id-badge-inner">
+        <div class="id-badge-main" tabindex="0" role="button" aria-label="Open quick dossier for ${escapeHTML(alumnus.name || 'Alumni Member')}">
+          <div class="alumni-card-photo-wrapper">
+            <img src="${escapeHTML(photoSrc)}" alt="${escapeHTML(alumnus.name || 'Alumnus')}" class="alumni-card-photo" loading="lazy" decoding="async" />
+          </div>
+          <div class="alumni-card-body">
+            <div class="id-badge-credential">${escapeHTML(credentialLine)}</div>
+            <h3 class="alumni-name">${escapeHTML(alumnus.name)}</h3>
+            <div class="alumni-role">${escapeHTML(roleText)}</div>
+          </div>
         </div>
-        <div class="alumni-card-footer-cue">
-          <span>View Dossier</span>
-          <span aria-hidden="true">&rarr;</span>
+
+        <div class="id-badge-footer">
+          ${linkedinUrl && linkedinUrl !== '#'
+            ? `<a href="${escapeHTML(linkedinUrl)}" target="_blank" rel="noopener noreferrer" class="id-linkedin-link">LinkedIn</a>`
+            : `<span class="id-location-fallback">${escapeHTML(locationText)}</span>`}
+          <a href="profile.html?id=${encodeURIComponent(alumnus.uid || '')}" class="id-view-profile-btn">View Profile</a>
         </div>
       </div>
     `;
@@ -469,13 +469,20 @@ function renderAlumniGrid(alumniList = null) {
       }, { once: true });
     }
 
-    card.addEventListener('click', () => openAlumniModal(alumnus.uid, card));
-    card.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        openAlumniModal(alumnus.uid, card);
-      }
+    card.querySelectorAll('a').forEach(anchor => {
+      anchor.addEventListener('click', (e) => e.stopPropagation());
     });
+
+    const triggerEl = card.querySelector('.id-badge-main');
+    card.addEventListener('click', () => openAlumniModal(alumnus.uid, triggerEl || card));
+    if (triggerEl) {
+      triggerEl.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          openAlumniModal(alumnus.uid, triggerEl);
+        }
+      });
+    }
     grid.appendChild(card);
   });
 }

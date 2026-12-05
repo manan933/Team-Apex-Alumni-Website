@@ -944,35 +944,80 @@
    8B. ALUMNI VOICES TESTIMONIAL CAROUSEL
    ========================================================================== */
 .voices-section {
-  background-color: #F6F7FB;
-  border-bottom: 1px solid var(--color-border);
-  padding: var(--space-14) 0;
+  background: radial-gradient(circle at 80% 10%, rgba(212, 175, 55, 0.08) 0%, transparent 45%),
+              linear-gradient(180deg, #F5F7FC 0%, #FAF8F4 100%);
+  border-bottom: 1px solid var(--color-border-warm);
+  padding: clamp(3.5rem, 6vw, 5.25rem) 0;
 }
 
 .voice-card-carousel {
-  max-width: 920px;
+  position: relative;
+  overflow: hidden;
+  max-width: 900px;
   margin: 0 auto;
   background: #FFFFFF;
-  border: 1px solid #E2E8F0;
-  border-radius: 20px;
-  padding: clamp(24px, 4vw, 42px);
-  box-shadow: 0 20px 48px -16px rgba(11, 25, 44, 0.1);
-  transition: opacity 0.2s ease;
+  border: 1px solid rgba(11, 25, 44, 0.08);
+  border-radius: 22px;
+  padding: clamp(26px, 4vw, 42px);
+  box-shadow: 0 22px 54px -16px rgba(11, 25, 44, 0.11);
 }
 
-.voice-quote-glyph {
-  color: rgba(11, 25, 44, 0.14);
-  margin-bottom: var(--space-3);
+.voice-card-carousel::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3.5px;
+  background: linear-gradient(90deg, #0B192C 0%, #D4AF37 50%, #0B192C 100%);
+}
+
+.voice-card-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: var(--space-5);
+}
+
+.voice-quote-badge {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: #FFF8E7;
+  border: 1px solid rgba(212, 175, 55, 0.35);
+  color: var(--color-accent-ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.voice-chapter-pill {
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #1E3E62;
+  background: #F1F5F9;
+  border: 1px solid #E2E8F0;
+  border-radius: 9999px;
+  padding: 5px 14px;
 }
 
 .voice-quote-text {
   font-family: var(--font-heading);
-  font-size: clamp(1.125rem, 2vw, 1.4375rem);
-  line-height: 1.5;
+  font-size: clamp(1.125rem, 2vw, 1.375rem);
+  line-height: 1.55;
   font-weight: 600;
   color: #0B192C;
   margin: 0 0 var(--space-6);
   min-height: 68px;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.voice-quote-text.is-switching {
+  opacity: 0.25;
+  transform: translateY(3px);
 }
 
 .voice-card-footer {
@@ -988,16 +1033,26 @@
   display: flex;
   align-items: center;
   gap: 14px;
+  text-decoration: none;
+  color: inherit;
+  border-radius: 12px;
+  padding: 4px 8px 4px 0;
+  transition: opacity 0.2s ease;
+}
+
+.voice-author-info:hover .voice-author-name {
+  color: var(--color-accent-ink);
 }
 
 .voice-author-avatar {
-  width: 48px;
-  height: 48px;
+  width: 50px;
+  height: 50px;
   border-radius: 50%;
   object-fit: cover;
   object-position: center 20%;
   background: #0B192C;
-  border: 2px solid rgba(212, 175, 55, 0.45);
+  border: 2px solid rgba(212, 175, 55, 0.55);
+  flex-shrink: 0;
 }
 
 .voice-author-name {
@@ -1005,6 +1060,7 @@
   font-size: 1rem;
   font-weight: 700;
   color: #0B192C;
+  transition: color 0.18s ease;
 }
 
 .voice-author-role {
@@ -1017,7 +1073,30 @@
 .voice-carousel-controls {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
+}
+
+.voice-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-right: 6px;
+}
+
+.voice-dot-btn {
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background: #CBD5E1;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  transition: width 0.22s ease, background-color 0.2s ease;
+}
+
+.voice-dot-btn.active {
+  width: 22px;
+  background: #0B192C;
 }
 
 .voice-counter {
@@ -1041,13 +1120,14 @@
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.18s ease;
 }
 
 .voice-nav-btn:hover {
   background: #0B192C;
   color: #FFFFFF;
   border-color: #0B192C;
+  transform: translateY(-1px);
 }
 
 /* ==========================================================================

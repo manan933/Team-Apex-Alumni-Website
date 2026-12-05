@@ -205,50 +205,96 @@ function initSpotlightAlumni(alumniList) {
  */
 function initVoicesCarousel(alumniList) {
   const quoteEl = document.getElementById('voice-quote-text');
+  const pillEl = document.getElementById('voice-chapter-pill');
+  const linkEl = document.getElementById('voice-author-link');
   const avatarEl = document.getElementById('voice-author-avatar');
   const nameEl = document.getElementById('voice-author-name');
   const roleEl = document.getElementById('voice-author-role');
   const counterEl = document.getElementById('voice-counter');
+  const dotsEl = document.getElementById('voice-dots');
   const prevBtn = document.getElementById('voice-prev-btn');
   const nextBtn = document.getElementById('voice-next-btn');
 
   if (!quoteEl || !prevBtn || !nextBtn) return;
 
-  const voices = alumniList.filter(a => a.bio && a.bio.length > 35).slice(0, 5);
+  const FIRST_PERSON_REFLECTIONS = {
+    'alumni-001': 'The research rigor and mentorship I received during my graduate studies gave me the confidence to build targeted mRNA therapies and mentor emerging scientists.',
+    'alumni-002': 'The analytical foundation and lifelong bonds built on campus continue to anchor my global ventures—connecting me with inspiring founders across chapters.',
+    'alumni-003': 'Leading the student AI & Robotics Society sparked my passion for multimodal intelligence and connected me with peers pushing frontiers around the world.',
+    'alumni-004': 'Turning an undergraduate power-systems thesis into rural solar microgrids that now serve over 200,000 households started with mentors who believed early.',
+    'alumni-007': 'Late nights in the campus fabrication bay with our rocketry team shaped how I solve propulsion integration challenges on orbital vehicles today.'
+  };
+
+  const voices = alumniList
+    .filter(a => FIRST_PERSON_REFLECTIONS[a.uid] || (a.bio && a.bio.length > 35))
+    .slice(0, 5);
   if (!voices.length) return;
 
   let index = 0;
 
-  const renderVoice = (idx) => {
+  if (dotsEl) {
+    dotsEl.innerHTML = voices.map((v, i) => `
+      <button type="button" class="voice-dot-btn${i === 0 ? ' active' : ''}" data-voice-idx="${i}" role="tab" aria-selected="${i === 0}" aria-label="View reflection from ${escapeHTML(v.name)}"></button>
+    `).join('');
+  }
+
+  const renderVoice = (idx, animate = false) => {
     const item = voices[idx];
     const fb = getFallbackAvatarDataURI(item.name);
     const photo = safeImageURL(item.photoURL, fb);
     const yr = item.gradYear ? `Class of '${String(item.gradYear).slice(-2)} \u2022 ` : '';
+    const quoteText = FIRST_PERSON_REFLECTIONS[item.uid] || item.bio;
+    const chapterText = [item.city, item.country].filter(Boolean)[0] || 'Global';
 
-    quoteEl.textContent = `\u201C${item.bio}\u201D`;
-    if (nameEl) nameEl.textContent = item.name;
-    if (roleEl) roleEl.textContent = `${yr}${item.jobTitle || 'Alumnus'}, ${item.company || 'GIET University'}`;
-    if (counterEl) counterEl.textContent = `${idx + 1} / ${voices.length}`;
-    if (avatarEl) {
-      avatarEl.src = photo;
-      avatarEl.alt = item.name;
-      avatarEl.onerror = () => {
-        if (avatarEl.src !== fb) avatarEl.src = fb;
-      };
+    const applyUpdate = () => {
+      quoteEl.textContent = `\u201C${quoteText}\u201D`;
+      if (pillEl) pillEl.textContent = `${item.verified ? 'Verified Alumnus' : 'Alumni Fellow'} \u2022 ${chapterText} Chapter`;
+      if (linkEl) linkEl.href = `profile.html?id=${encodeURIComponent(item.uid)}`;
+      if (nameEl) nameEl.textContent = item.name;
+      if (roleEl) roleEl.textContent = `${yr}${item.jobTitle || 'Alumnus'}, ${item.company || 'GIET University'}`;
+      if (counterEl) counterEl.textContent = `${idx + 1} / ${voices.length}`;
+      if (avatarEl) {
+        avatarEl.src = photo;
+        avatarEl.alt = item.name;
+        avatarEl.onerror = () => {
+          if (avatarEl.src !== fb) avatarEl.src = fb;
+        };
+      }
+      if (dotsEl) {
+        dotsEl.querySelectorAll('.voice-dot-btn').forEach((d, i) => {
+          const active = i === idx;
+          d.classList.toggle('active', active);
+          d.setAttribute('aria-selected', String(active));
+        });
+      }
+      quoteEl.classList.remove('is-switching');
+    };
+
+    if (animate && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      quoteEl.classList.add('is-switching');
+      setTimeout(applyUpdate, 130);
+    } else {
+      applyUpdate();
     }
   };
 
-  renderVoice(0);
+  renderVoice(0, false);
 
   if (prevBtn.dataset.bound !== 'true') {
     prevBtn.dataset.bound = 'true';
     prevBtn.addEventListener('click', () => {
       index = (index - 1 + voices.length) % voices.length;
-      renderVoice(index);
+      renderVoice(index, true);
     });
     nextBtn.addEventListener('click', () => {
       index = (index + 1) % voices.length;
-      renderVoice(index);
+      renderVoice(index, true);
+    });
+    dotsEl?.addEventListener('click', (e) => {
+      const btn = e.target instanceof Element ? e.target.closest('.voice-dot-btn') : null;
+      if (!btn) return;
+      index = Number(btn.getAttribute('data-voice-idx') || 0);
+      renderVoice(index, true);
     });
   }
 }

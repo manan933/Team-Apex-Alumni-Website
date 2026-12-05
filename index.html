@@ -442,34 +442,41 @@
     </section>
 
     <!-- ======================================================================
-         8. ALUMNI VOICES TESTIMONIAL CAROUSEL (Stitch Section 4)
+         8. ALUMNI VOICES TESTIMONIAL CAROUSEL
          ====================================================================== -->
     <section class="section voices-section" id="alumni-voices">
       <div class="container">
-        <div class="section-header text-center reveal">
-          <h2 class="section-title">Forever Connected. Forever Proud.</h2>
+        <div class="section-header text-center reveal" style="margin-bottom: var(--space-8);">
+          <h2 class="section-title" style="margin-bottom: 0;">Forever Connected. Forever Proud.</h2>
         </div>
 
         <div class="voice-card-carousel reveal reveal-delay-1" id="voices-carousel">
-          <div class="voice-quote-glyph" aria-hidden="true">
-            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M10 11H6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v7c0 2.2-1.8 4-4 4H5"/>
-              <path d="M20 11h-4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v7c0 2.2-1.8 4-4 4h-1"/>
-            </svg>
+          <div class="voice-card-topbar">
+            <div class="voice-quote-badge" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M10 11H6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v7c0 2.2-1.8 4-4 4H5"/>
+                <path d="M20 11h-4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v7c0 2.2-1.8 4-4 4h-1"/>
+              </svg>
+            </div>
+            <span class="voice-chapter-pill" id="voice-chapter-pill">Verified GIET Alumnus</span>
           </div>
+
           <blockquote class="voice-quote-text" id="voice-quote-text">
             "Loading alumni reflection..."
           </blockquote>
+
           <div class="voice-card-footer">
-            <div class="voice-author-info" id="voice-author-info">
+            <a href="profile.html?id=alumni-001" class="voice-author-info" id="voice-author-link">
               <img src="giet-logo.webp" alt="Alumni portrait" class="voice-author-avatar" id="voice-author-avatar" />
               <div>
                 <div class="voice-author-name" id="voice-author-name">GIET Alumni Fellow</div>
                 <div class="voice-author-role" id="voice-author-role">GIET University Graduate</div>
               </div>
-            </div>
+            </a>
+
             <div class="voice-carousel-controls">
-              <span class="voice-counter" id="voice-counter" aria-live="polite">1 / 4</span>
+              <div class="voice-dots" id="voice-dots" role="tablist" aria-label="Choose testimonial"></div>
+              <span class="voice-counter" id="voice-counter" aria-live="polite">1 / 5</span>
               <button type="button" class="voice-nav-btn" id="voice-prev-btn" aria-label="Previous alumni quote">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
               </button>
