@@ -59,13 +59,15 @@
   --color-node-law: #7C3AED;         /* Law & Policy */
   --color-node-media: #DB2777;       /* Media & Arts */
 
-  /* --- Typography Scale & Hierarchy --- */
-  --font-heading: 'Source Serif 4', Georgia, 'Times New Roman', serif;
-  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  /* --- Typography Scale & Hierarchy (Outfit Display + Manrope Headings/Stats + Inter UI/Body) --- */
+  --font-display: 'Outfit', 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-heading: 'Manrope', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace;
   --font-crest: var(--font-heading);
 
   /* Font & Weight Aliases */
+  --font-family-display: var(--font-display);
   --font-family-heading: var(--font-heading);
   --font-family-sans: var(--font-sans);
   --font-family-mono: var(--font-mono);

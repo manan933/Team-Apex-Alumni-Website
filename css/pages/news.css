@@ -9,11 +9,11 @@
 main,
 .modal-overlay,
 .news-toast {
-  /* Typography Scale with Safe Fallbacks */
-  --font-display: var(--font-heading, 'Source Serif 4', Georgia, serif);
-  --font-ui: var(--font-sans, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif);
-  --font-label: var(--font-sans, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif);
-  --font-crest: var(--font-heading, 'Source Serif 4', Georgia, serif);
+  /* Typography Scale with Safe Fallbacks (Outfit Display + Manrope Headings/Stats + Inter UI) */
+  --font-display: var(--font-display, 'Outfit', 'Manrope', sans-serif);
+  --font-ui: var(--font-sans, 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif);
+  --font-label: var(--font-sans, 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif);
+  --font-crest: var(--font-heading, 'Manrope', 'Inter', sans-serif);
 
   /* Surface & Background Colors */
   --bg-page: #FAF8F4;              /* Institutional Warm Ivory Cream */
@@ -71,7 +71,6 @@ main,
 .section-heading > div::before,
 .slide-number,
 .small-overlay > span.auto-index,
-.milestone-image > span:not(.milestone-badge),
 .trending-panel li > span.trending-index {
   display: none !important;
   visibility: hidden !important;
@@ -103,7 +102,7 @@ html {
 body {
   background-color: var(--bg-page);
   color: var(--text-body-dark);
-  font-family: var(--font-ui);
+  font-family: var(--font-sans);
   line-height: 1.65;
   margin: 0;
   padding: 0;
@@ -232,10 +231,10 @@ textarea:focus-visible {
 .section-heading h2 {
   font-family: var(--font-display);
   color: var(--text-heading-dark);
-  font-size: clamp(2.1rem, 3.5vw, 2.7rem);
-  font-weight: 500;
+  font-size: clamp(2.05rem, 3.5vw, 2.65rem);
+  font-weight: 700;
   margin: 0;
-  letter-spacing: -0.035em;
+  letter-spacing: -0.025em;
 }
 
 .heading-badge {
@@ -340,19 +339,19 @@ textarea:focus-visible {
 .hero-copy h1 {
   font-family: var(--font-display);
   color: #FFFFFF;
-  font-size: clamp(2.4rem, 5.5vw, 4.4rem);
-  font-weight: 400;
-  line-height: 1.15;
-  letter-spacing: -0.04em;
+  font-size: clamp(2.45rem, 5.5vw, 4.35rem);
+  font-weight: 800;
+  line-height: 1.13;
+  letter-spacing: -0.025em;
   margin: 0 0 24px;
   text-shadow: 0 2px 14px rgba(0, 0, 0, 0.6); /* Adds pop over photo */
 }
 
 .hero-copy h1 em {
-  font-family: var(--font-display);
+  font-family: var(--font-crest);
   color: var(--gold-bright);
   font-style: italic;
-  font-weight: 500;
+  font-weight: 700;
 }
 
 .hero-intro {
@@ -366,7 +365,7 @@ textarea:focus-visible {
 }
 
 .hero-scroll-btn {
-  font-family: var(--font-label);
+  font-family: var(--font-ui);
   background: var(--gold-bright);
   color: var(--bg-navy);
   font-weight: 800;
@@ -409,10 +408,10 @@ textarea:focus-visible {
 }
 
 .stat-pill strong {
-  font-family: var(--font-display);
+  font-family: var(--font-crest);
   color: var(--gold-bright);
   font-size: 1.2rem;
-  font-weight: 700;
+  font-weight: 800;
 }
 
 .stat-pill span {
@@ -1121,31 +1120,6 @@ textarea:focus-visible {
   overflow: hidden;
 }
 
-.save-story {
-  font-family: var(--font-label);
-  align-self: flex-start;
-  font-size: 0.82rem;
-  font-weight: 700;
-  color: var(--text-muted-dark);
-  padding: 5px 12px;
-  border-radius: var(--radius-sm);
-  background: var(--bg-surface-tint);
-  border: 1px solid var(--border-card);
-  transition: all 0.2s ease;
-}
-
-.save-story:hover {
-  color: var(--burgundy-rich);
-  border-color: var(--burgundy-badge-border);
-  transform: scale(1.05);
-}
-
-.save-story.active {
-  background: #FDF2F8;
-  color: var(--burgundy-rich);
-  border-color: var(--burgundy-badge-border);
-}
-
 /* ---------------------------------------------------------
    TRENDING INSIGHTS PANEL
 --------------------------------------------------------- */
@@ -1490,20 +1464,6 @@ textarea:focus-visible {
   transform: scale(1.05);
 }
 
-.milestone-badge {
-  position: absolute;
-  top: 14px;
-  right: 14px;
-  font-family: var(--font-label);
-  background: rgba(11, 25, 44, 0.88);
-  color: var(--gold-bright);
-  font-size: 0.72rem;
-  font-weight: 800;
-  padding: 5px 12px;
-  border-radius: 4px;
-  letter-spacing: 0.12em;
-}
-
 .milestone-content {
   padding: 26px;
 }
@@ -1764,60 +1724,6 @@ textarea:focus-visible {
 }
 
 /* ---------------------------------------------------------
-   NEWS GALLERY WITH INTERACTIVE HOVER
---------------------------------------------------------- */
-.gallery-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-  gap: 22px;
-}
-
-.gallery-item {
-  border-radius: var(--radius-md);
-  overflow: hidden;
-  height: 240px;
-  box-shadow: var(--shadow-sm);
-  padding: 0;
-  position: relative;
-  cursor: pointer;
-  border: 1px solid var(--border-card);
-}
-
-.gallery-item img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.gallery-item-overlay {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, transparent 40%, rgba(11, 25, 44, 0.85) 100%);
-  display: flex;
-  align-items: flex-end;
-  padding: 16px;
-  opacity: 0;
-  transition: opacity 0.3s ease;
-}
-
-.gallery-item-overlay span {
-  font-family: var(--font-label);
-  color: var(--gold-bright);
-  font-weight: 800;
-  font-size: 0.85rem;
-  letter-spacing: 0.1em;
-}
-
-.gallery-item:hover .gallery-item-overlay {
-  opacity: 1;
-}
-
-.gallery-item:hover img {
-  transform: scale(1.08);
-}
-
-/* ---------------------------------------------------------
    ALUMNI TIMELINE
 --------------------------------------------------------- */
 .timeline-section {
@@ -1891,63 +1797,6 @@ textarea:focus-visible {
   font-size: 0.94rem;
   margin: 0;
   line-height: 1.55;
-}
-
-/* ---------------------------------------------------------
-   ALUMNI MILESTONE BUTTONS
---------------------------------------------------------- */
-.milestone-icons-section {
-  max-width: 1280px;
-  margin: 0 auto;
-  padding: 40px 24px 70px;
-}
-
-.milestone-icons {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-  gap: 18px;
-}
-
-.milestone-icons button {
-  background: var(--bg-surface);
-  border: 1px solid var(--border-card);
-  border-radius: var(--radius-md);
-  padding: 22px 14px;
-  text-align: center;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  box-shadow: var(--shadow-sm);
-  transition: all 0.25s ease;
-}
-
-.milestone-icons button:hover {
-  transform: translateY(-4px);
-  border-color: var(--gold-rich);
-  box-shadow: var(--shadow-md);
-}
-
-.milestone-icons button span {
-  font-size: 2rem;
-}
-
-.milestone-icons button strong {
-  font-family: var(--font-label);
-  color: var(--text-heading-dark);
-  font-size: 0.92rem;
-  font-weight: 700;
-  transition: color 0.2s ease;
-}
-
-.milestone-icons button small {
-  font-family: var(--font-ui);
-  color: var(--text-muted-dark);
-  font-size: 0.76rem;
-}
-
-.milestone-icons button:hover strong {
-  color: var(--gold-rich);
 }
 
 /* ---------------------------------------------------------
@@ -2042,60 +1891,6 @@ textarea:focus-visible {
 }
 
 /* ---------------------------------------------------------
-   SUPPORT & DONATION SECTION
---------------------------------------------------------- */
-.support-section {
-  background: linear-gradient(135deg, var(--bg-navy) 0%, #172B44 100%);
-  color: #FFFFFF;
-  padding: 90px 24px;
-  text-align: center;
-  border-top: 4px solid var(--gold-rich);
-}
-
-.support-section > div {
-  max-width: 800px;
-  margin: 0 auto;
-}
-
-.support-section h2 {
-  font-family: var(--font-display);
-  color: #FFFFFF;
-  font-size: clamp(2.4rem, 4.4vw, 3.4rem);
-  font-weight: 400;
-  margin: 12px 0 18px;
-}
-
-.support-section h2 em {
-  font-family: var(--font-display);
-  color: var(--gold-bright);
-  font-style: italic;
-}
-
-.support-section p {
-  font-family: var(--font-ui);
-  color: var(--text-body-light);
-  font-size: 1.15rem;
-  line-height: 1.65;
-  margin: 0 0 36px;
-}
-
-.support-section button {
-  font-family: var(--font-label);
-  background: var(--gold-bright);
-  color: var(--bg-navy);
-  font-weight: 800;
-  font-size: 1.02rem;
-  padding: 15px 36px;
-  border-radius: var(--radius-full);
-  box-shadow: 0 8px 26px rgba(251, 191, 36, 0.4);
-}
-
-.support-section button:hover {
-  background: #FCD34D;
-  transform: translateY(-2px) scale(1.02);
-}
-
-/* ---------------------------------------------------------
    MODAL OVERLAYS & DIALOGS
 --------------------------------------------------------- */
 .modal-overlay {
@@ -2144,88 +1939,6 @@ textarea:focus-visible {
 .modal-close:hover {
   background: var(--bg-navy);
   color: #FFFFFF;
-}
-
-/* ---------------------------------------------------------
-   GALLERY MODAL WITH CONTEXT BELOW IMAGE
---------------------------------------------------------- */
-.gallery-modal-card {
-  background: var(--bg-surface);
-  width: 100%;
-  max-width: 840px;
-  max-height: 92vh;
-  border-radius: var(--radius-lg);
-  overflow-y: auto;
-  position: relative;
-  box-shadow: var(--shadow-lg);
-  border: 1px solid var(--border-card);
-  display: flex;
-  flex-direction: column;
-}
-
-.gallery-modal-image-wrap {
-  width: 100%;
-  background: #000000;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  max-height: 500px;
-  overflow: hidden;
-}
-
-.gallery-modal-image-wrap img {
-  width: 100%;
-  max-height: 500px;
-  object-fit: contain;
-  background: #000000;
-}
-
-.gallery-modal-caption-wrap {
-  padding: 32px 36px 36px;
-  background: var(--bg-surface);
-}
-
-.gallery-caption-header {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  margin-bottom: 12px;
-}
-
-.gallery-tag-pill {
-  font-family: var(--font-label);
-  background: #FEF3C7;
-  color: var(--gold-rich);
-  font-size: 0.74rem;
-  font-weight: 800;
-  letter-spacing: 0.14em;
-  padding: 4px 10px;
-  border-radius: var(--radius-sm);
-  border: 1px solid #FDE68A;
-}
-
-.gallery-date-pill {
-  font-family: var(--font-label);
-  color: var(--text-muted-dark);
-  font-size: 0.8rem;
-  font-weight: 600;
-}
-
-.gallery-modal-caption-wrap h3 {
-  font-family: var(--font-display);
-  color: var(--text-heading-dark);
-  font-size: 1.85rem;
-  font-weight: 600;
-  margin: 0 0 12px;
-  letter-spacing: -0.02em;
-}
-
-.gallery-modal-caption-wrap p {
-  font-family: var(--font-ui);
-  color: var(--text-body-dark);
-  font-size: 1.05rem;
-  line-height: 1.7;
-  margin: 0;
 }
 
 /* ---------------------------------------------------------
@@ -2665,8 +2378,7 @@ textarea:focus-visible {
   .reader-modal,
   .submit-modal,
   .video-modal,
-  .gazette-modal,
-  .gallery-modal-caption-wrap {
+  .gazette-modal {
     padding: 56px 18px 24px;
     max-height: 90vh;
     max-height: 90dvh;
@@ -2740,7 +2452,6 @@ textarea:focus-visible {
   .hero-scroll-btn,
   .modal-overlay,
   .news-toast,
-  .save-story,
   .story-action,
   .play-button {
     display: none !important;

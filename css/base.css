@@ -1,7 +1,27 @@
 /* ==========================================================================
    BASE & RESET STYLES
-   Editorial Typography Foundation, Modern Reset, Layout Containers
+   Editorial Typography Foundation, Modern Reset, View Transitions & Motion
    ========================================================================== */
+
+/* Cross-Document Smooth View Transitions (MPA Native Chrome/Edge/Safari) */
+@view-transition {
+  navigation: auto;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 210ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.site-header {
+  view-transition-name: giet-site-header;
+}
+
+::view-transition-old(giet-site-header),
+::view-transition-new(giet-site-header) {
+  animation: none;
+}
 
 /* --- Modern CSS Reset --- */
 *, *::before, *::after {
@@ -40,17 +60,26 @@ body {
 }
 
 /* --- Typography Defaults --- */
-h1, h2, h3 {
+h1, h2 {
+  font-family: var(--font-display);
+  color: var(--color-text-primary);
+  line-height: var(--leading-snug);
+  font-weight: var(--font-bold);
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+h3 {
   font-family: var(--font-heading);
   color: var(--color-text-primary);
   line-height: var(--leading-snug);
-  font-weight: var(--font-semibold);
+  font-weight: var(--font-bold);
   letter-spacing: -0.015em;
   text-wrap: balance;
 }
 
 h4, h5, h6 {
-  font-family: var(--font-sans);
+  font-family: var(--font-heading);
   color: var(--color-text-primary);
   line-height: var(--leading-snug);
   font-weight: var(--font-semibold);
@@ -59,16 +88,16 @@ h4, h5, h6 {
 
 h1 {
   font-size: clamp(2.4rem, 5vw, var(--text-6xl));
-  font-weight: var(--font-bold);
-  line-height: 1.12;
-  letter-spacing: -0.02em;
+  font-weight: var(--font-extrabold);
+  line-height: 1.1;
+  letter-spacing: -0.025em;
 }
 
 h2 {
   font-size: clamp(1.8rem, 3.6vw, var(--text-4xl));
   font-weight: var(--font-bold);
-  line-height: 1.2;
-  letter-spacing: -0.015em;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 
 h3 {
@@ -245,6 +274,7 @@ ul, ol {
 }
 
 .section-title {
+  font-family: var(--font-display);
   margin-bottom: var(--space-3);
 }
 
@@ -313,7 +343,10 @@ ul, ol {
 .text-right { text-align: right; }
 .text-balance { text-wrap: balance; }
 
+.font-display { font-family: var(--font-display); }
 .font-serif { font-family: var(--font-heading); }
+.font-heading { font-family: var(--font-heading); }
+.font-stat { font-family: var(--font-heading); font-variant-numeric: tabular-nums; }
 .font-sans { font-family: var(--font-sans); }
 
 .sr-only {
@@ -328,12 +361,83 @@ ul, ol {
   border: 0;
 }
 
+/* Accessible Modal Entry, Pointer Spotlight & Tactile Micro-Interactions */
+@keyframes gietModalEnter {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes gietHeroRise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.modal-overlay.open .modal-content,
+.cmd-palette-dialog {
+  animation: gietModalEnter 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.hero-rise {
+  animation: gietHeroRise 0.52s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+button:not(:disabled):active,
+.btn:not(:disabled):active {
+  transform: scale(0.985);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .alumni-card,
+  .event-card,
+  .video-card,
+  .news-card,
+  .giet-donor-card,
+  .spotlight-card {
+    transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+                box-shadow 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+                border-color 0.22s ease;
+  }
+
+  .alumni-card:hover,
+  .event-card:hover,
+  .video-card:hover,
+  .news-card:hover,
+  .giet-donor-card:hover {
+    background-image: radial-gradient(
+      340px circle at var(--mx, 50%) var(--my, 15%),
+      rgba(212, 175, 55, 0.085),
+      transparent 65%
+    );
+  }
+}
+
 /* Reduced Motion Override */
 @media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
+  html {
+    scroll-behavior: auto;
+  }
   .reveal {
     opacity: 1;
     transform: none;
     transition: none;
+  }
+  .hero-rise {
+    animation: none;
   }
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

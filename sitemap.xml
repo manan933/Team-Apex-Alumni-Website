@@ -1,38 +1,38 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://alumni.giet.edu/</loc>
-    <lastmod>2026-12-04</lastmod>
+    <loc>https://apexalumni.vercel.app/</loc>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://alumni.giet.edu/directory.html</loc>
-    <lastmod>2026-12-04</lastmod>
+    <loc>https://apexalumni.vercel.app/directory.html</loc>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://alumni.giet.edu/news.html</loc>
-    <lastmod>2026-12-04</lastmod>
+    <loc>https://apexalumni.vercel.app/news.html</loc>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://alumni.giet.edu/events.html</loc>
-    <lastmod>2026-12-04</lastmod>
+    <loc>https://apexalumni.vercel.app/events.html</loc>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://alumni.giet.edu/videos.html</loc>
-    <lastmod>2026-12-04</lastmod>
+    <loc>https://apexalumni.vercel.app/videos.html</loc>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://alumni.giet.edu/donate.html</loc>
-    <lastmod>2026-12-04</lastmod>
+    <loc>https://apexalumni.vercel.app/donate.html</loc>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>

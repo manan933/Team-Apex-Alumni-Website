@@ -308,24 +308,6 @@ const placementData = [
 ];
 
 /* =========================================================
-   SAVED STORIES (LOCAL STORAGE)
-========================================================= */
-
-const SAVED_KEY = "alumni_saved_stories";
-
-function getSavedStories() {
-  try {
-    return JSON.parse(localStorage.getItem(SAVED_KEY) || "[]");
-  } catch {
-    return [];
-  }
-}
-
-function setSavedStories(ids) {
-  localStorage.setItem(SAVED_KEY, JSON.stringify(ids));
-}
-
-/* =========================================================
    HELPERS & TOAST NOTIFICATION
 ========================================================= */
 
@@ -401,8 +383,8 @@ function initScrollAnimations() {
   const targets = document.querySelectorAll(
     ".featured-main, .featured-small, .placement-spotlight-copy, .placement-highlight-card, " +
     ".news-card, .trending-panel, .image-story-card, .spotlight-image, .spotlight-content, " +
-    ".milestone-card, .weekly-item, .gazette-cover, .video-news-card, .gallery-item, " +
-    ".timeline-item, .milestone-icons button, .placement-card, .support-section > div"
+    ".milestone-card, .weekly-item, .gazette-cover, .video-news-card, " +
+    ".timeline-item, .placement-card"
   );
 
   if ("IntersectionObserver" in window) {
@@ -470,11 +452,6 @@ function normalizeCategory(category) {
 
 function categoryMatches(story, category) {
   if (category === "all") return true;
-
-  if (category === "Saved") {
-    const saved = getSavedStories();
-    return saved.includes(String(story.id));
-  }
 
   const normalized = normalizeCategory(story.category);
 
@@ -553,7 +530,6 @@ function renderStories() {
 
   grid.innerHTML = paginatedStories.map(story => {
     const id = story.id || story.createdAt || Math.random().toString();
-    const isSaved = getSavedStories().includes(String(id));
     const image =
       story.image ||
       story.imageURL ||
@@ -594,15 +570,6 @@ function renderStories() {
               "Read this alumni community story."
             )}
           </p>
-
-          <button
-            type="button"
-            class="save-story ${isSaved ? "active" : ""}"
-            data-save-id="${escapeHtml(id)}"
-            aria-label="${isSaved ? "Remove from saved stories" : "Save story to reading list"}"
-          >
-            ${isSaved ? "♥ Saved" : "♡ Save Story"}
-          </button>
         </div>
       </article>
     `;
@@ -619,10 +586,7 @@ function renderStories() {
 
   // Attach card click and keyboard handlers for full reader modal
   grid.querySelectorAll(".news-card").forEach(card => {
-    card.addEventListener("click", event => {
-      if (event.target.closest(".save-story")) {
-        return;
-      }
+    card.addEventListener("click", () => {
       const story = findStoryById(card.dataset.storyId);
       if (story) {
         openReader(story, card);
@@ -630,32 +594,10 @@ function renderStories() {
     });
     card.addEventListener("keydown", event => {
       if (event.key === "Enter" || event.key === " ") {
-        if (event.target.closest(".save-story")) return;
         event.preventDefault();
         const story = findStoryById(card.dataset.storyId);
         if (story) openReader(story, card);
       }
-    });
-  });
-
-  // Attach bookmark handlers
-  grid.querySelectorAll(".save-story").forEach(button => {
-    button.addEventListener("click", event => {
-      event.stopPropagation();
-      const id = String(button.dataset.saveId);
-      const saved = getSavedStories();
-      const index = saved.indexOf(id);
-
-      if (index >= 0) {
-        saved.splice(index, 1);
-        notify("Story removed from your saved reading list.");
-      } else {
-        saved.push(id);
-        notify("Story saved to your personal reading list!");
-      }
-
-      setSavedStories(saved);
-      renderStories();
     });
   });
 
@@ -852,9 +794,6 @@ function openReader(story, triggerEl = null) {
         <button class="reader-share-btn" id="reader-copy-link-btn" type="button">
           🔗 Copy Article Link
         </button>
-        <button class="reader-share-btn" id="reader-bookmark-btn" type="button">
-          ${getSavedStories().includes(String(story.id)) ? "♥ In Reading List" : "♡ Save to Reading List"}
-        </button>
       </div>
 
       ${
@@ -902,34 +841,21 @@ function openReader(story, triggerEl = null) {
     if (!e.currentTarget.src.endsWith(fb)) e.currentTarget.src = fb;
   }, { once: true });
 
-  // Reader share button
-  document.getElementById("reader-copy-link-btn")?.addEventListener("click", () => {
+  // Reader share button (supports Web Share API with clipboard fallback)
+  document.getElementById("reader-copy-link-btn")?.addEventListener("click", async () => {
     const url = `${window.location.origin}${window.location.pathname}#${encodeURIComponent(story.id || "")}`;
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: story.title || "GIET University Gazette", url });
+        return;
+      } catch (err) {
+        if (err?.name === "AbortError") return;
+      }
+    }
     if (navigator.clipboard?.writeText) {
       navigator.clipboard.writeText(url);
     }
     notify("Article link copied to clipboard!");
-  });
-
-  // Reader bookmark toggle
-  const bookmarkBtn = document.getElementById("reader-bookmark-btn");
-  bookmarkBtn?.addEventListener("click", () => {
-    const id = String(story.id);
-    const saved = getSavedStories();
-    const index = saved.indexOf(id);
-
-    if (index >= 0) {
-      saved.splice(index, 1);
-      bookmarkBtn.textContent = "♡ Save to Reading List";
-      notify("Story removed from saved stories.");
-    } else {
-      saved.push(id);
-      bookmarkBtn.textContent = "♥ In Reading List";
-      notify("Story added to your saved reading list!");
-    }
-
-    setSavedStories(saved);
-    renderStories();
   });
 
   openNewsModal(modal, document.getElementById("close-reader-modal"), triggerEl);
@@ -1134,48 +1060,6 @@ function renderPlacements() {
 }
 
 /* =========================================================
-   GALLERY MODAL WITH CONTEXT BELOW IMAGE
-========================================================= */
-
-function setupGallery() {
-  const modal = document.getElementById("gallery-modal");
-  const image = document.getElementById("gallery-modal-image");
-  const title = document.getElementById("gallery-modal-title");
-  const desc = document.getElementById("gallery-modal-desc");
-  const tag = document.getElementById("gallery-modal-tag");
-  const date = document.getElementById("gallery-modal-date");
-
-  document.querySelectorAll(".gallery-item").forEach(item => {
-    const activate = () => {
-      if (!modal || !image) return;
-
-      image.src = item.dataset.galleryImage || "";
-      if (title) title.textContent = item.dataset.galleryTitle || "Alumni Event Moment";
-      if (desc) desc.textContent = item.dataset.galleryCaption || "A memorable chapter from the GIET University community archives.";
-      if (tag) tag.textContent = item.dataset.galleryTag || "COMMUNITY";
-      if (date) date.textContent = item.dataset.galleryDate || "GIET University Archives";
-
-      openNewsModal(modal, document.getElementById("close-gallery-modal"), item);
-    };
-    item.setAttribute("tabindex", "0");
-    item.setAttribute("role", "button");
-    item.addEventListener("click", activate);
-    item.addEventListener("keydown", e => {
-      if (e.key === "Enter" || e.key === " ") {
-        e.preventDefault();
-        activate();
-      }
-    });
-  });
-
-  document.getElementById("close-gallery-modal")?.addEventListener("click", closeGallery);
-}
-
-function closeGallery() {
-  closeNewsModal(document.getElementById("gallery-modal"));
-}
-
-/* =========================================================
    VIDEO MODAL
 ========================================================= */
 
@@ -1237,42 +1121,6 @@ function setupSpotlight() {
     } else {
       window.location.href = "directory.html";
     }
-  });
-}
-
-/* =========================================================
-   MILESTONE CATEGORY EXPLORER BUTTONS
-========================================================= */
-
-function setupMilestones() {
-  document.querySelectorAll(".milestone-icons button").forEach(button => {
-    button.addEventListener("click", () => {
-      const milestoneTarget = button.dataset.milestone || button.querySelector("strong")?.textContent?.trim();
-
-      const filterBtn = Array.from(document.querySelectorAll(".filter-btn")).find(
-        btn => (btn.dataset.category || "").toLowerCase() === (milestoneTarget || "").toLowerCase()
-      );
-
-      if (filterBtn) {
-        filterBtn.click();
-      } else {
-        notify(`Exploring ${milestoneTarget} alumni milestones...`);
-        scrollToId("latest-giet");
-      }
-    });
-  });
-}
-
-/* =========================================================
-   DONATION & ENDOWMENT FUND
-========================================================= */
-
-function setupDonation() {
-  document.getElementById("donate-btn")?.addEventListener("click", () => {
-    notify("Connecting to the GIET Alumni Endowment Fund portal...");
-    setTimeout(() => {
-      window.location.href = "donate.html";
-    }, 700);
   });
 }
 
@@ -1410,7 +1258,7 @@ function setupSubmissionForm() {
 function purgeStrayNumbers() {
   document
     .querySelectorAll(
-      ".section-heading > div > span:not(.heading-badge), .slide-number, .milestone-image > span:not(.milestone-badge)"
+      ".section-heading > div > span:not(.heading-badge), .slide-number"
     )
     .forEach(el => {
       if (/^\s*\d+\s*$/.test(el.textContent)) {
@@ -1494,12 +1342,9 @@ function init() {
   setupFeaturedStories();
   setupStoryActions();
   setupTrendingPanel();
-  setupGallery();
   setupVideo();
   setupGazette();
   setupSpotlight();
-  setupMilestones();
-  setupDonation();
   setupSubmission();
   setupModalEvents();
   setupAuthListener();

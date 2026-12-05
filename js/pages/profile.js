@@ -133,6 +133,51 @@ async function loadPublicProfile(uid, isExplicitLookup = false) {
       }
     }
 
+    // Bind Web Share API / Clipboard Share Profile Button
+    const actionsBar = document.querySelector('.profile-actions-bar');
+    if (actionsBar) {
+      let shareBtn = document.getElementById('pub-share-profile-btn');
+      if (!shareBtn) {
+        shareBtn = document.createElement('button');
+        shareBtn.type = 'button';
+        shareBtn.id = 'pub-share-profile-btn';
+        shareBtn.className = 'btn btn-outline btn-sm';
+        shareBtn.innerHTML = `
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle>
+            <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+          </svg>
+          Share Profile
+        `;
+        actionsBar.appendChild(shareBtn);
+
+        shareBtn.addEventListener('click', async () => {
+          const nameText = activeAlumnus?.name || 'GIET University Alumnus';
+          const roleText = [activeAlumnus?.jobTitle, activeAlumnus?.company].filter(Boolean).join(' at ');
+          const shareUrl = `${window.location.origin}${window.location.pathname}?id=${encodeURIComponent(activeAlumnus?.uid || '')}`;
+          const shareData = {
+            title: `${nameText} — GIET University Alumni Network`,
+            text: roleText ? `${nameText} (${roleText}) on GIET University Alumni Network` : `${nameText} on GIET University Alumni Network`,
+            url: shareUrl
+          };
+          if (navigator.share) {
+            try {
+              await navigator.share(shareData);
+              return;
+            } catch (err) {
+              if (err?.name === 'AbortError') return;
+            }
+          }
+          try {
+            await navigator.clipboard?.writeText(shareUrl);
+            showToast('Alumni profile link copied to clipboard!', 'success');
+          } catch {
+            showToast('Copy URL from your browser address bar to share.', 'info');
+          }
+        });
+      }
+    }
+
     // Populate Institutional Registry Box
     const recBatch = document.getElementById('rec-batch');
     const recDegree = document.getElementById('rec-degree');

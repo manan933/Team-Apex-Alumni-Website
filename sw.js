@@ -6,7 +6,7 @@
  * ==========================================================================
  */
 
-const CACHE_NAME = 'giet-alumni-v1.0.5';
+const CACHE_NAME = 'giet-alumni-v1.0.8';
 
 const PRECACHE_ASSETS = [
   './',

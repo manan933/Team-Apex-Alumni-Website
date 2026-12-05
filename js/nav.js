@@ -187,12 +187,16 @@ export function initGlobalNavUI() {
   if (globalNavBooted) return;
   globalNavBooted = true;
 
+  initHeaderSearchButton();
   initStickyHeader();
+  initScrollProgressAndTopBtn();
+  initCommandPalette();
   initMobileDrawer();
   initActiveNavLink();
   initAuthUI();
   initNewsletter();
   initScrollReveals();
+  initSpotlightSheen();
   initLinkPrefetch();
 }
 
@@ -557,6 +561,337 @@ export function showToast(message, type = 'info') {
     toast.classList.remove('show');
     setTimeout(() => toast.remove(), 300);
   }, 3500);
+}
+
+/**
+ * Inject compact Quick Search trigger into .header-actions across all pages
+ */
+function initHeaderSearchButton() {
+  const headerActions = document.querySelector('.site-header .header-actions');
+  if (!headerActions || headerActions.querySelector('#header-search-trigger')) return;
+
+  const isMac = /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent || '');
+  const shortcutLabel = isMac ? '⌘K' : 'Ctrl K';
+
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.id = 'header-search-trigger';
+  btn.className = 'header-search-btn';
+  btn.setAttribute('aria-label', 'Quick search directory and portal (Ctrl+K)');
+  btn.innerHTML = `
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="11" cy="11" r="8"></circle>
+      <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+    </svg>
+    <span class="header-search-label">Quick Search</span>
+    <kbd class="header-search-kbd">${shortcutLabel}</kbd>
+  `;
+
+  const authEl = headerActions.querySelector('#nav-auth-container');
+  headerActions.insertBefore(btn, authEl || headerActions.firstChild);
+
+  const mobileLinks = document.querySelector('#mobile-nav-drawer .mobile-nav-links');
+  if (mobileLinks && !mobileLinks.querySelector('.mobile-drawer-search-btn')) {
+    const mobileSearchBtn = document.createElement('button');
+    mobileSearchBtn.type = 'button';
+    mobileSearchBtn.className = 'mobile-drawer-search-btn';
+    mobileSearchBtn.setAttribute('data-cmd-open', 'true');
+    mobileSearchBtn.innerHTML = `
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="11" cy="11" r="8"></circle>
+        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+      </svg>
+      <span>Quick Search &amp; Jump...</span>
+    `;
+    mobileLinks.insertBefore(mobileSearchBtn, mobileLinks.firstChild);
+  }
+}
+
+/**
+ * Scroll Reading Progress Bar & Circular Progress Back-to-Top Control
+ */
+function initScrollProgressAndTopBtn() {
+  const header = document.querySelector('.site-header');
+  if (header && !header.querySelector('.site-scroll-progress')) {
+    const bar = document.createElement('div');
+    bar.className = 'site-scroll-progress';
+    bar.setAttribute('aria-hidden', 'true');
+    header.appendChild(bar);
+  }
+
+  let topBtn = document.getElementById('giet-back-to-top');
+  if (!topBtn) {
+    topBtn = document.createElement('button');
+    topBtn.type = 'button';
+    topBtn.id = 'giet-back-to-top';
+    topBtn.className = 'back-to-top-btn';
+    topBtn.setAttribute('aria-label', 'Back to top of page');
+    topBtn.innerHTML = `
+      <svg class="back-to-top-ring" viewBox="0 0 48 48" aria-hidden="true">
+        <circle cx="24" cy="24" r="20" fill="none" stroke="rgba(212, 175, 55, 0.2)" stroke-width="2.5"></circle>
+        <circle class="back-to-top-ring-progress" cx="24" cy="24" r="20" fill="none" stroke="#D4AF37" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="125.66" stroke-dashoffset="125.66"></circle>
+      </svg>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polyline points="18 15 12 9 6 15"></polyline>
+      </svg>
+    `;
+    document.body.appendChild(topBtn);
+
+    topBtn.addEventListener('click', () => {
+      const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
+    });
+  }
+
+  const ringCircle = topBtn.querySelector('.back-to-top-ring-progress');
+  const circumference = 125.66;
+  let rafId = 0;
+
+  const updateScrollMetrics = () => {
+    rafId = 0;
+    const docHeight = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    const ratio = document.documentElement.scrollHeight > window.innerHeight + 60
+      ? Math.min(1, Math.max(0, window.scrollY / docHeight))
+      : 0;
+
+    document.documentElement.style.setProperty('--scroll-progress', ratio.toFixed(4));
+    if (ringCircle) {
+      ringCircle.style.strokeDashoffset = (circumference * (1 - ratio)).toFixed(2);
+    }
+    topBtn.classList.toggle('is-visible', window.scrollY > 360);
+  };
+
+  const scheduleUpdate = () => {
+    if (!rafId) rafId = requestAnimationFrame(updateScrollMetrics);
+  };
+
+  window.addEventListener('scroll', scheduleUpdate, { passive: true });
+  window.addEventListener('resize', scheduleUpdate, { passive: true });
+  updateScrollMetrics();
+}
+
+/**
+ * Global Command Palette (Ctrl+K / Cmd+K / '/' or Header Search Pill)
+ */
+function initCommandPalette() {
+  if (document.getElementById('giet-command-palette')) return;
+
+  const COMMANDS = [
+    { title: 'Alumni Directory', desc: 'Browse verified graduates by batch, domain & location', url: 'directory.html', tag: 'Directory', keys: 'directory search people alumni graduates batch' },
+    { title: 'Alumni Events & Reunions', desc: 'Convocations, chapter meetups, seminars & RSVP calendar', url: 'events.html', tag: 'Events', keys: 'events reunion convocation rsvp meetups' },
+    { title: 'News & Gazette Stories', desc: 'Campus breakthroughs, achievements & alumni dispatches', url: 'news.html', tag: 'Gazette', keys: 'news gazette stories articles achievements' },
+    { title: 'Keynote Video Archive', desc: 'Lectures, alumni spotlights & campus documentaries', url: 'videos.html', tag: 'Videos', keys: 'videos watch talks keynote media' },
+    { title: 'Endowment & Ways to Give', desc: 'Support scholarships, innovation labs & 80G funds', url: 'donate.html', tag: 'Giving', keys: 'donate endowment scholarship fund 80g' },
+    { title: 'My Alumni Profile', desc: 'View or update your official academic & career record', url: 'profile.html', tag: 'Portal', keys: 'profile edit account record bio' },
+    { title: 'Submit an Alumni Story', desc: 'Share career milestones or batch news with the Gazette', url: 'news.html#submit', tag: 'Contribute', keys: 'submit story write publish news' },
+    { title: 'Alumni Sign In / Registration', desc: 'Access your member portal or register as a graduate', url: 'login.html', tag: 'Account', keys: 'login signin signup register' },
+    { title: 'Home — GIET Alumni Network', desc: 'Main institutional alumni landing page', url: 'index.html', tag: 'Home', keys: 'home index main landing' },
+    { title: 'GIET University Official Website', desc: 'Visit main university portal (giet.edu)', url: 'https://www.giet.edu/', tag: 'External', keys: 'giet university gunupur official website admissions', external: true }
+  ];
+
+  const backdrop = document.createElement('div');
+  backdrop.id = 'giet-command-palette';
+  backdrop.className = 'cmd-palette-backdrop';
+  backdrop.setAttribute('role', 'dialog');
+  backdrop.setAttribute('aria-modal', 'true');
+  backdrop.setAttribute('aria-hidden', 'true');
+  backdrop.setAttribute('aria-label', 'Quick Portal Search');
+  backdrop.innerHTML = `
+    <div class="cmd-palette-dialog">
+      <div class="cmd-palette-search-row">
+        <svg class="cmd-palette-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input type="search" id="cmd-palette-input" class="cmd-palette-input" placeholder="Search directory, events, stories, or portal actions..." autocomplete="off" aria-label="Search portal commands and alumni" />
+        <button type="button" id="cmd-palette-close" class="cmd-palette-esc" aria-label="Close search">ESC</button>
+      </div>
+      <div id="cmd-palette-results" class="cmd-palette-results" role="listbox"></div>
+      <div class="cmd-palette-footer">
+        <span>Use ↑ ↓ to navigate &bull; Enter to open</span>
+        <span>GIET University Portal</span>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(backdrop);
+
+  const inputEl = backdrop.querySelector('#cmd-palette-input');
+  const resultsEl = backdrop.querySelector('#cmd-palette-results');
+  const closeBtn = backdrop.querySelector('#cmd-palette-close');
+  let selectedIndex = 0;
+  let activeItems = [];
+  let prevFocus = null;
+
+  const renderList = (queryText = '') => {
+    const q = queryText.trim().toLowerCase();
+    const filtered = q
+      ? COMMANDS.filter(item => (`${item.title} ${item.desc} ${item.tag} ${item.keys}`).toLowerCase().includes(q))
+      : COMMANDS;
+
+    activeItems = [];
+    if (queryText.trim().length >= 2) {
+      activeItems.push({
+        title: `Search Alumni Directory for "${queryText.trim()}"`,
+        desc: 'Open directory pre-filtered by name, batch, company, or role',
+        url: `directory.html?q=${encodeURIComponent(queryText.trim())}`,
+        tag: 'Search People'
+      });
+    }
+    activeItems.push(...filtered);
+
+    if (!activeItems.length) {
+      resultsEl.innerHTML = `<div class="cmd-palette-group-title">No instant shortcut — press Enter or refine query</div>`;
+      return;
+    }
+
+    selectedIndex = Math.min(selectedIndex, activeItems.length - 1);
+    if (selectedIndex < 0) selectedIndex = 0;
+
+    resultsEl.innerHTML = `
+      <div class="cmd-palette-group-title">${q ? 'Matching Results' : 'Quick Destinations'}</div>
+      ${activeItems.map((item, idx) => `
+        <button type="button" class="cmd-palette-item${idx === selectedIndex ? ' is-selected' : ''}" data-cmd-idx="${idx}" role="option" aria-selected="${idx === selectedIndex}">
+          <span class="cmd-palette-item-main">
+            <span class="cmd-palette-item-title">${escapeHTML(item.title)}</span>
+            <span class="cmd-palette-item-desc">${escapeHTML(item.desc)}</span>
+          </span>
+          <span class="cmd-palette-item-tag">${escapeHTML(item.tag)}</span>
+        </button>
+      `).join('')}
+    `;
+  };
+
+  const navigateItem = (item) => {
+    if (!item) return;
+    closePalette();
+    if (item.external) {
+      window.open(item.url, '_blank', 'noopener,noreferrer');
+    } else {
+      window.location.href = item.url;
+    }
+  };
+
+  const openPalette = () => {
+    const mobileDrawer = document.querySelector('.mobile-drawer.open');
+    if (mobileDrawer) {
+      document.querySelector('.mobile-drawer-close')?.click();
+    }
+    prevFocus = document.activeElement;
+    selectedIndex = 0;
+    inputEl.value = '';
+    renderList('');
+    backdrop.classList.add('open');
+    backdrop.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+    requestAnimationFrame(() => inputEl.focus());
+  };
+
+  const closePalette = () => {
+    backdrop.classList.remove('open');
+    backdrop.setAttribute('aria-hidden', 'true');
+    if (!document.querySelector('.modal-overlay.open, .mobile-drawer.open')) {
+      document.body.style.overflow = '';
+    }
+    if (prevFocus && typeof prevFocus.focus === 'function' && document.contains(prevFocus)) {
+      prevFocus.focus();
+    }
+    prevFocus = null;
+  };
+
+  document.addEventListener('click', (e) => {
+    const trigger = e.target instanceof Element ? e.target.closest('#header-search-trigger, [data-cmd-open]') : null;
+    if (trigger) {
+      e.preventDefault();
+      openPalette();
+    }
+  });
+
+  backdrop.addEventListener('click', (e) => {
+    if (e.target === backdrop) closePalette();
+  });
+  closeBtn.addEventListener('click', closePalette);
+
+  inputEl.addEventListener('input', () => {
+    selectedIndex = 0;
+    renderList(inputEl.value);
+  });
+
+  resultsEl.addEventListener('click', (e) => {
+    const btn = e.target instanceof Element ? e.target.closest('.cmd-palette-item') : null;
+    if (!btn) return;
+    const idx = Number(btn.getAttribute('data-cmd-idx'));
+    navigateItem(activeItems[idx]);
+  });
+
+  inputEl.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      if (!activeItems.length) return;
+      selectedIndex = (selectedIndex + 1) % activeItems.length;
+      renderList(inputEl.value);
+      resultsEl.querySelector('.cmd-palette-item.is-selected')?.scrollIntoView({ block: 'nearest' });
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (!activeItems.length) return;
+      selectedIndex = (selectedIndex - 1 + activeItems.length) % activeItems.length;
+      renderList(inputEl.value);
+      resultsEl.querySelector('.cmd-palette-item.is-selected')?.scrollIntoView({ block: 'nearest' });
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      navigateItem(activeItems[selectedIndex]);
+    }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      backdrop.classList.contains('open') ? closePalette() : openPalette();
+      return;
+    }
+    if (e.key === 'Escape' && backdrop.classList.contains('open')) {
+      e.preventDefault();
+      closePalette();
+      return;
+    }
+    if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      const tag = document.activeElement?.tagName;
+      const isEditable = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || document.activeElement?.isContentEditable;
+      if (!isEditable && !document.querySelector('.modal-overlay.open, .cmd-palette-backdrop.open')) {
+        e.preventDefault();
+        openPalette();
+      }
+    }
+  });
+}
+
+/**
+ * Subtle Pointer-Tracking Optical Sheen on Interactive Card Surfaces
+ */
+function initSpotlightSheen() {
+  if (!window.matchMedia?.('(hover: hover) and (pointer: fine)').matches) return;
+  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+
+  const CARD_SELECTOR = '.alumni-card, .event-card, .video-card, .news-card, .giet-donor-card';
+  let pendingEvent = null;
+  let rafId = 0;
+
+  const updateCard = () => {
+    rafId = 0;
+    if (!pendingEvent) return;
+    const { target, clientX, clientY } = pendingEvent;
+    pendingEvent = null;
+    if (!(target instanceof Element)) return;
+    const card = target.closest(CARD_SELECTOR);
+    if (!card) return;
+    const rect = card.getBoundingClientRect();
+    card.style.setProperty('--mx', `${(clientX - rect.left).toFixed(1)}px`);
+    card.style.setProperty('--my', `${(clientY - rect.top).toFixed(1)}px`);
+  };
+
+  document.addEventListener('pointermove', (e) => {
+    pendingEvent = { target: e.target, clientX: e.clientX, clientY: e.clientY };
+    if (!rafId) rafId = requestAnimationFrame(updateCard);
+  }, { passive: true });
 }
 
 if (typeof window !== 'undefined') {

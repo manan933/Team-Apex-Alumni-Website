@@ -18,7 +18,6 @@ function formatDate(isoString) {
 document.addEventListener('DOMContentLoaded', () => {
   Promise.all([
     initStatsCounter(),
-    initGenerationsTimeline(),
     initSpotlightAlumni(),
     initLatestStories(),
     initFeaturedVideos()
@@ -82,106 +81,7 @@ async function initStatsCounter() {
 }
 
 /**
- * 2. Generations of Excellence Timeline
- */
-function initGenerationsTimeline() {
-  const panel = document.getElementById('timeline-content-panel');
-  const tabs = document.querySelectorAll('.timeline-tab');
-  if (!panel) return;
-
-  const eraData = {
-    frontier: [
-      {
-        year: "2021 – 2024",
-        title: "Frontier AI & Orbital Exploration",
-        desc: "Priya Sundaram ('21) engineers raptor propulsion systems at SpaceX, while recent computer science cohorts publish breakthroughs in multimodal generative foundation models.",
-        alumni: "Featured: Priya Sundaram ('21) & Liam O'Connor ('23)"
-      },
-      {
-        year: "2018 – 2020",
-        title: "Robotics & Machine Learning Research",
-        desc: "Aria Chen ('19) joins Google DeepMind as a Senior Research Scientist, developing adaptive robotic manipulation frameworks recognized across global IEEE conferences.",
-        alumni: "Featured: Aria Chen ('19) & Zainab Al-Mansoor ('18)"
-      },
-      {
-        year: "2016 – 2017",
-        title: "Clean Energy Microgrids & Grid Resilience",
-        desc: "Graduates establish sustainable mini-grids delivering carbon-negative electricity across 40 rural municipalities in East Africa and Southeast Asia.",
-        alumni: "Featured: David Adebayo ('15) & Kenji Sato ('16)"
-      }
-    ],
-    expansion: [
-      {
-        year: "2011 – 2015",
-        title: "Biotech Revolution & Gene Synthesis",
-        desc: "Dr. Elena Rostova ('12) pioneers targeted mRNA delivery mechanisms, named MIT Technology Review 35 Under 35 and founding clinical trials for neurodegenerative conditions.",
-        alumni: "Featured: Dr. Elena Rostova ('12)"
-      },
-      {
-        year: "2008 – 2010",
-        title: "Global Capital & Climate Venture Endowments",
-        desc: "Marcus Vance ('08) establishes a leading alumni-backed seed incubator fund, supporting over 45 collegiate spinout startups.",
-        alumni: "Featured: Marcus Vance ('08)"
-      },
-      {
-        year: "2005 – 2007",
-        title: "Cloud Infrastructure & Scaled Networks",
-        desc: "Alumni engineering teams architect early global distributed database architectures supporting millions of concurrent real-time transactions.",
-        alumni: "Featured: Enterprise Systems Cohort ('06)"
-      }
-    ],
-    foundation: [
-      {
-        year: "2002 – 2004",
-        title: "Enterprise Software & Global Networks",
-        desc: "GIET graduates pioneer fiber-optic transport deployments, industrial automation systems, and early alumni mentorship fellowships.",
-        alumni: "Featured: Early Engineering Pioneers"
-      },
-      {
-        year: "1999 – 2001",
-        title: "Public Policy & Industrial Standards",
-        desc: "GIET engineering and leadership graduates contribute to national telecom expansion and regional sustainable engineering initiatives.",
-        alumni: "Featured: Civic & Industry Fellows"
-      },
-      {
-        year: "1997 – 1998",
-        title: "Founding Cohort & Gunupur Campus Legacy",
-        desc: "The inaugural GIET University engineering cohorts build foundational laboratories and student societies in Gunupur that inspire thousands of scholars.",
-        alumni: "Featured: Founding GIET Class of 1997"
-      }
-    ]
-  };
-
-  const renderEra = (era) => {
-    const items = eraData[era] || eraData.frontier;
-    panel.innerHTML = items.map(item => `
-      <div class="timeline-card">
-        <div class="timeline-card-year">${escapeHTML(item.year)}</div>
-        <h3 class="timeline-card-title">${escapeHTML(item.title)}</h3>
-        <p class="timeline-card-desc">${escapeHTML(item.desc)}</p>
-        <div class="timeline-card-alumni">${escapeHTML(item.alumni)}</div>
-      </div>
-    `).join('');
-  };
-
-  tabs.forEach(tab => {
-    tab.addEventListener('click', (e) => {
-      tabs.forEach(t => {
-        t.classList.remove('active');
-        t.setAttribute('aria-selected', 'false');
-      });
-      e.currentTarget.classList.add('active');
-      e.currentTarget.setAttribute('aria-selected', 'true');
-      const era = e.currentTarget.getAttribute('data-era');
-      renderEra(era);
-    });
-  });
-
-  renderEra('frontier');
-}
-
-/**
- * 3. Distinguished Alumni Spotlight
+ * 2. Distinguished Alumni Spotlight
  */
 async function initSpotlightAlumni() {
   const container = document.getElementById('spotlight-container');
@@ -201,7 +101,6 @@ async function initSpotlightAlumni() {
     container.innerHTML = `
       <div class="spotlight-card">
         <div class="spotlight-image-col">
-          <span class="spotlight-badge-corner">Alumni Spotlight</span>
           <img src="${escapeHTML(photo)}" alt="${escapeHTML(featured.name)}" class="spotlight-img" loading="lazy" />
         </div>
         <div class="spotlight-content-col">
