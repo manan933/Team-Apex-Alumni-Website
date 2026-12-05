@@ -294,24 +294,30 @@
 
 
     <!-- ======================================================================
-         4. DISTINGUISHED ALUMNI SPOTLIGHT
+         4. DISTINGUISHED ALUMNI SPOTLIGHT (Stitch Bento + Filter Pills)
          System Contract: #spotlight-container
          ====================================================================== -->
-    <section class="section section-cream spotlight-section">
+    <section class="section spotlight-section" id="alumni-spotlight">
       <div class="container">
-        <div class="section-header text-left reveal">
-          <h2 class="section-title">Alumni Spotlight</h2>
+        <div class="stitch-spotlight-header reveal">
+          <h2 class="section-title" style="margin-bottom: 0;">Alumni Spotlight</h2>
+          <div class="stitch-filter-pills" id="spotlight-filter-pills" role="group" aria-label="Filter spotlight alumni by domain">
+            <button type="button" class="stitch-pill active" data-domain="all" aria-pressed="true">All Alumni</button>
+            <button type="button" class="stitch-pill" data-domain="tech" aria-pressed="false">Technology &amp; AI</button>
+            <button type="button" class="stitch-pill" data-domain="business" aria-pressed="false">Business &amp; Finance</button>
+            <button type="button" class="stitch-pill" data-domain="impact" aria-pressed="false">Research &amp; Policy</button>
+          </div>
         </div>
 
         <div id="spotlight-container" class="reveal reveal-delay-1">
-          <!-- Spotlight dynamically rendered by js/pages/home.js -->
+          <!-- Bento spotlight + 2x2 alumni grid rendered dynamically by js/pages/home.js -->
         </div>
       </div>
     </section>
 
     <!-- ======================================================================
-         5. UNIVERSITY GAZETTE (STORIES & EDITORIAL VOICES)
-         System Contract: #home-stories-grid (2/3 Lead + 1/3 Sidebar)
+         5. UNIVERSITY GAZETTE (Stitch Split Lead + 2-Card Bento Strip)
+         System Contract: #home-stories-grid
          ====================================================================== -->
     <section class="section gazette-section">
       <div class="container">
@@ -322,7 +328,7 @@
           <a href="news.html" class="btn btn-outline btn-sm">Browse Full Gazette &rarr;</a>
         </div>
 
-        <div id="home-stories-grid" class="stories-editorial-grid reveal reveal-delay-1">
+        <div id="home-stories-grid" class="stitch-stories-layout reveal reveal-delay-1">
           <!-- Populated dynamically by js/pages/home.js -->
         </div>
       </div>
@@ -348,7 +354,136 @@
     </section>
 
     <!-- ======================================================================
-         7. GIVING & INSTITUTIONAL ENDOWMENT STATEMENT
+         7. GLOBAL CHAPTERS FOOTPRINT (Stitch Dark Map Canvas)
+         ====================================================================== -->
+    <section class="section-dark chapters-map-section" id="global-chapters">
+      <div class="container">
+        <div class="chapters-header reveal">
+          <div>
+            <h2 class="chapters-title">One University. <span class="chapters-highlight">A World of Connections.</span></h2>
+            <p class="chapters-subtitle">From Gunupur across major Indian technology hubs and international graduate chapters worldwide.</p>
+          </div>
+          <a href="directory.html" class="btn btn-accent">Explore Chapters &rarr;</a>
+        </div>
+
+        <div class="chapters-map-frame reveal reveal-delay-1">
+          <div class="chapters-map-canvas" aria-hidden="true">
+            <svg class="chapters-world-svg" viewBox="0 0 960 320" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet">
+              <!-- Stylized Continental Silhouettes -->
+              <path d="M120 75 C165 55, 255 60, 290 95 C305 112, 275 150, 240 165 C205 178, 155 162, 130 130 C112 108, 102 84, 120 75 Z" fill="#18273E" />
+              <path d="M235 190 C270 185, 315 215, 305 262 C295 298, 260 308, 242 285 C228 265, 215 195, 235 190 Z" fill="#18273E" />
+              <path d="M415 68 C465 52, 530 62, 548 92 C558 110, 520 132, 468 134 C430 135, 400 84, 415 68 Z" fill="#18273E" />
+              <path d="M430 148 C480 142, 535 168, 528 228 C520 272, 472 286, 446 250 C428 222, 412 152, 430 148 Z" fill="#18273E" />
+              <path d="M565 62 C665 44, 790 68, 825 115 C848 148, 815 188, 760 198 C695 210, 625 198, 595 168 C572 145, 540 68, 565 62 Z" fill="#18273E" />
+              <path d="M745 224 C788 214, 838 232, 835 268 C832 292, 785 296, 755 276 C735 262, 725 228, 745 224 Z" fill="#18273E" />
+
+              <!-- Network Flight Arcs from GIET Gunupur India Origin -->
+              <path d="M675 162 Q 465 45 215 116" stroke="#3B82F6" stroke-width="1.6" stroke-dasharray="5 5" stroke-opacity="0.7" />
+              <path d="M675 162 Q 555 58 450 96" stroke="#10B981" stroke-width="1.6" stroke-dasharray="5 5" stroke-opacity="0.75" />
+              <path d="M675 162 Q 570 95 492 108" stroke="#F59E0B" stroke-width="1.5" stroke-dasharray="5 5" stroke-opacity="0.65" />
+              <path d="M675 162 Q 440 28 188 94" stroke="#8B5CF6" stroke-width="1.5" stroke-dasharray="5 5" stroke-opacity="0.65" />
+              <path d="M675 162 Q 742 118 798 134" stroke="#D4AF37" stroke-width="1.6" stroke-dasharray="5 5" stroke-opacity="0.8" />
+
+              <!-- Glowing Chapter Anchor Nodes -->
+              <circle cx="675" cy="162" r="14" fill="#D4AF37" fill-opacity="0.22" />
+              <circle cx="675" cy="162" r="6" fill="#D4AF37" />
+              <circle cx="215" cy="116" r="10" fill="#3B82F6" fill-opacity="0.24" />
+              <circle cx="215" cy="116" r="4.5" fill="#60A5FA" />
+              <circle cx="450" cy="96" r="10" fill="#10B981" fill-opacity="0.24" />
+              <circle cx="450" cy="96" r="4.5" fill="#34D399" />
+              <circle cx="492" cy="108" r="9" fill="#F59E0B" fill-opacity="0.22" />
+              <circle cx="492" cy="108" r="4.5" fill="#FBBF24" />
+              <circle cx="188" cy="94" r="9" fill="#8B5CF6" fill-opacity="0.22" />
+              <circle cx="188" cy="94" r="4.5" fill="#A78BFA" />
+              <circle cx="798" cy="134" r="9" fill="#D4AF37" fill-opacity="0.22" />
+              <circle cx="798" cy="134" r="4.5" fill="#FDE68A" />
+            </svg>
+          </div>
+
+          <div class="chapters-grid">
+            <a href="directory.html" class="chapter-stat-card">
+              <div class="chapter-card-top">
+                <span class="chapter-country" style="color: #FCD34D;">India</span>
+                <span class="chapter-dot" style="background: #D4AF37;"></span>
+              </div>
+              <div class="chapter-hub">Gunupur &middot; BLR &middot; HYD</div>
+            </a>
+            <a href="directory.html?q=United+States" class="chapter-stat-card">
+              <div class="chapter-card-top">
+                <span class="chapter-country" style="color: #93C5FD;">United States</span>
+                <span class="chapter-dot" style="background: #3B82F6;"></span>
+              </div>
+              <div class="chapter-hub">Boston &middot; SF &middot; LA</div>
+            </a>
+            <a href="directory.html?q=London" class="chapter-stat-card">
+              <div class="chapter-card-top">
+                <span class="chapter-country" style="color: #6EE7B7;">UK &amp; Ireland</span>
+                <span class="chapter-dot" style="background: #10B981;"></span>
+              </div>
+              <div class="chapter-hub">London &middot; Dublin</div>
+            </a>
+            <a href="directory.html?q=Switzerland" class="chapter-stat-card">
+              <div class="chapter-card-top">
+                <span class="chapter-country" style="color: #FDE68A;">Continental Europe</span>
+                <span class="chapter-dot" style="background: #F59E0B;"></span>
+              </div>
+              <div class="chapter-hub">Geneva &middot; Milan</div>
+            </a>
+            <a href="directory.html?q=Tokyo" class="chapter-stat-card">
+              <div class="chapter-card-top">
+                <span class="chapter-country" style="color: #C4B5FD;">Asia &amp; MENA</span>
+                <span class="chapter-dot" style="background: #8B5CF6;"></span>
+              </div>
+              <div class="chapter-hub">Tokyo &middot; Dubai</div>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         8. ALUMNI VOICES TESTIMONIAL CAROUSEL (Stitch Section 4)
+         ====================================================================== -->
+    <section class="section voices-section" id="alumni-voices">
+      <div class="container">
+        <div class="section-header text-center reveal">
+          <h2 class="section-title">Forever Connected. Forever Proud.</h2>
+        </div>
+
+        <div class="voice-card-carousel reveal reveal-delay-1" id="voices-carousel">
+          <div class="voice-quote-glyph" aria-hidden="true">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M10 11H6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v7c0 2.2-1.8 4-4 4H5"/>
+              <path d="M20 11h-4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v7c0 2.2-1.8 4-4 4h-1"/>
+            </svg>
+          </div>
+          <blockquote class="voice-quote-text" id="voice-quote-text">
+            "Loading alumni reflection..."
+          </blockquote>
+          <div class="voice-card-footer">
+            <div class="voice-author-info" id="voice-author-info">
+              <img src="giet-logo.webp" alt="Alumni portrait" class="voice-author-avatar" id="voice-author-avatar" />
+              <div>
+                <div class="voice-author-name" id="voice-author-name">GIET Alumni Fellow</div>
+                <div class="voice-author-role" id="voice-author-role">GIET University Graduate</div>
+              </div>
+            </div>
+            <div class="voice-carousel-controls">
+              <span class="voice-counter" id="voice-counter" aria-live="polite">1 / 4</span>
+              <button type="button" class="voice-nav-btn" id="voice-prev-btn" aria-label="Previous alumni quote">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+              </button>
+              <button type="button" class="voice-nav-btn" id="voice-next-btn" aria-label="Next alumni quote">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         9. GIVING & INSTITUTIONAL ENDOWMENT STATEMENT
          ====================================================================== -->
     <section class="section-dark giving-statement-section">
       <div class="container text-center reveal">

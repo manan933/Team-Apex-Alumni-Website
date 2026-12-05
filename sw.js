@@ -6,7 +6,7 @@
  * ==========================================================================
  */
 
-const CACHE_NAME = 'giet-alumni-v1.1.1';
+const CACHE_NAME = 'giet-alumni-v1.1.4';
 
 const PRECACHE_ASSETS = [
   './',
@@ -111,7 +111,7 @@ self.addEventListener('fetch', (event) => {
     event.respondWith((async () => {
       const cache = await caches.open(CACHE_NAME);
       try {
-        const networkResponse = await fetch(request);
+        const networkResponse = await fetch(request.url, { cache: 'no-cache' });
         if (networkResponse && networkResponse.ok) {
           cache.put(request, networkResponse.clone());
         }
@@ -128,13 +128,13 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 2a. Same-Origin Stylesheets, Scripts & Data JSON: Network-First (prevents stale CSS/JS after updates)
+  // 2a. Same-Origin Stylesheets, Scripts & Data JSON: Network-First (revalidates against HTTP cache)
   const isCodeAsset = /\.(?:css|js|mjs|json)$/i.test(url.pathname);
   if (isCodeAsset) {
     event.respondWith((async () => {
       const cache = await caches.open(CACHE_NAME);
       try {
-        const networkResponse = await fetch(request);
+        const networkResponse = await fetch(request.url, { cache: 'no-cache' });
         if (networkResponse && networkResponse.ok) {
           cache.put(request, networkResponse.clone());
         }

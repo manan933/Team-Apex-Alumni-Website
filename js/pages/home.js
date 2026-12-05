@@ -6,7 +6,7 @@
  */
 
 import { getAlumni, getSubmissions, getVideos, getStats } from '../storage-service.js';
-import { escapeHTML, safeImageURL, getFallbackAvatarDataURI } from '../nav.js';
+import { escapeHTML, safeImageURL, safeExternalURL, getFallbackAvatarDataURI } from '../nav.js';
 
 function formatDate(isoString) {
   if (!isoString) return '';
@@ -18,7 +18,7 @@ function formatDate(isoString) {
 document.addEventListener('DOMContentLoaded', () => {
   Promise.all([
     initStatsCounter(),
-    initSpotlightAlumni(),
+    initSpotlightAndVoices(),
     initLatestStories(),
     initFeaturedVideos()
   ]).catch(err => console.error('Error initializing home page components:', err));
@@ -81,63 +81,180 @@ async function initStatsCounter() {
 }
 
 /**
- * 2. Distinguished Alumni Spotlight
+ * 2. Distinguished Alumni Spotlight (Stitch Bento + Filter Pills) & Voices Carousel
  */
-async function initSpotlightAlumni() {
+async function initSpotlightAndVoices() {
+  const alumniList = await getAlumni();
+  if (!alumniList || alumniList.length === 0) return;
+
+  initSpotlightAlumni(alumniList);
+  initVoicesCarousel(alumniList);
+}
+
+function initSpotlightAlumni(alumniList) {
   const container = document.getElementById('spotlight-container');
+  const pillGroup = document.getElementById('spotlight-filter-pills');
   if (!container) return;
 
-  try {
-    const alumniList = await getAlumni();
-    if (!alumniList || alumniList.length === 0) return;
+  const DOMAIN_MATCHERS = {
+    all: () => true,
+    tech: (a) => /ai|artificial|software|aerospace|architecture|fintech/i.test(a.industry || ''),
+    business: (a) => /venture|finance|consulting|fintech|media/i.test(a.industry || ''),
+    impact: (a) => /biotech|health|energy|sustain|law|policy/i.test(a.industry || '')
+  };
 
-    const featured = alumniList.find(a => a.uid === 'alumni-001') || alumniList[0];
-    const quote = featured.bio || "Where lasting legacy shapes the next horizon.";
-    const fallbackAvatar = getFallbackAvatarDataURI(featured.name);
-    const photo = safeImageURL(featured.photoURL, fallbackAvatar);
-    const industryLabel = featured.industry ? featured.industry.split('&')[0].trim() : 'Alumni';
-    const classSuffix = featured.gradYear ? `'${String(featured.gradYear).slice(-2)}` : '';
+  const renderBento = (domainKey = 'all') => {
+    const matcher = DOMAIN_MATCHERS[domainKey] || DOMAIN_MATCHERS.all;
+    const filtered = alumniList.filter(matcher);
+    const pool = filtered.length ? filtered : alumniList;
+    const featured = domainKey === 'all'
+      ? (pool.find(a => a.uid === 'alumni-001') || pool[0])
+      : pool[0];
+    const sideAlumni = pool.filter(a => a.uid !== featured.uid).slice(0, 4);
+
+    const featFallback = getFallbackAvatarDataURI(featured.name);
+    const featPhoto = safeImageURL(featured.photoURL, featFallback);
+    const featLinkedin = safeExternalURL(featured.linkedin, '');
+    const featDomain = (featured.industry || 'Alumni Fellow').split('&')[0].trim();
+    const featYear = featured.gradYear ? `Class of '${String(featured.gradYear).slice(-2)}` : 'Alumni Fellow';
 
     container.innerHTML = `
-      <div class="spotlight-card">
-        <div class="spotlight-image-col">
-          <img src="${escapeHTML(photo)}" alt="${escapeHTML(featured.name)}" class="spotlight-img" loading="lazy" />
-        </div>
-        <div class="spotlight-content-col">
-          <blockquote class="spotlight-quote">
-            "${escapeHTML(quote)}"
-          </blockquote>
-          <div class="spotlight-meta">
-            <div class="spotlight-name">${escapeHTML(featured.name)}</div>
-            <div class="spotlight-details">${escapeHTML(featured.jobTitle || 'Fellow')} at <strong>${escapeHTML(featured.company || 'GIET Network')}</strong>${classSuffix ? ` &bull; Class of ${escapeHTML(classSuffix)}` : ''}</div>
+      <div class="stitch-bento-grid">
+        <article class="stitch-featured-card">
+          <img src="${escapeHTML(featPhoto)}" data-fallback="${escapeHTML(featFallback)}" alt="${escapeHTML(featured.name)}" class="stitch-featured-img" loading="lazy" decoding="async" />
+          <div class="stitch-featured-top">
+            <span class="stitch-domain-tag">${escapeHTML(featDomain)}</span>
           </div>
-          <div style="margin-top: var(--space-6); display:flex; gap:var(--space-3); flex-wrap:wrap;">
-            <a href="profile.html?id=${encodeURIComponent(featured.uid)}" class="btn btn-accent btn-sm">
-              View Full Editorial Profile &rarr;
-            </a>
-            ${featured.industry ? `
-              <a href="directory.html?industry=${encodeURIComponent(featured.industry)}" class="btn btn-outline-white btn-sm">
-                More in ${escapeHTML(industryLabel)}
-              </a>
-            ` : ''}
+          <div class="stitch-featured-body">
+            <div class="stitch-featured-head">
+              <h3 class="stitch-featured-name">${escapeHTML(featured.name)}</h3>
+              <span class="stitch-featured-class">${escapeHTML(featYear)}</span>
+            </div>
+            <div class="stitch-featured-role">${escapeHTML(featured.jobTitle || 'Alumnus')} &bull; ${escapeHTML(featured.company || 'GIET Network')}</div>
+            <p class="stitch-featured-bio">${escapeHTML(featured.bio || 'Shaping global innovation and mentoring GIET cohorts.')}</p>
+            <div class="stitch-featured-actions">
+              ${featLinkedin && featLinkedin !== '#'
+                ? `<a href="${escapeHTML(featLinkedin)}" target="_blank" rel="noopener noreferrer" class="stitch-ext-link">LinkedIn &#8599;</a>`
+                : `<span></span>`}
+              <a href="profile.html?id=${encodeURIComponent(featured.uid)}" class="btn btn-accent btn-sm">View Profile</a>
+            </div>
           </div>
+        </article>
+
+        <div class="stitch-mini-grid">
+          ${sideAlumni.map((alum, idx) => {
+            const fb = getFallbackAvatarDataURI(alum.name);
+            const photo = safeImageURL(alum.photoURL, fb);
+            const linkedin = safeExternalURL(alum.linkedin, '');
+            const domain = (alum.industry || 'Alumni').split('&')[0].trim();
+            const yr = alum.gradYear ? `'${String(alum.gradYear).slice(-2)}` : '';
+            return `
+              <article class="stitch-mini-card" data-tint="${idx % 4}">
+                <div>
+                  <div class="stitch-mini-head">
+                    <img src="${escapeHTML(photo)}" data-fallback="${escapeHTML(fb)}" alt="${escapeHTML(alum.name)}" class="stitch-mini-avatar" loading="lazy" decoding="async" />
+                    <div style="min-width: 0;">
+                      <span class="stitch-mini-badge">${escapeHTML(domain)}</span>
+                      <h3 class="stitch-mini-name">${escapeHTML(alum.name)}</h3>
+                      <div class="stitch-mini-role">${yr ? `Class of ${escapeHTML(yr)} &bull; ` : ''}${escapeHTML(alum.jobTitle || 'Fellow')}, ${escapeHTML(alum.company || 'GIET')}</div>
+                    </div>
+                  </div>
+                  <p class="stitch-mini-bio" style="margin-top: 12px;">${escapeHTML(alum.bio || 'Contributing leadership across global chapters.')}</p>
+                </div>
+                <div class="stitch-mini-footer">
+                  ${linkedin && linkedin !== '#'
+                    ? `<a href="${escapeHTML(linkedin)}" target="_blank" rel="noopener noreferrer" class="stitch-ext-link">LinkedIn &#8599;</a>`
+                    : `<span></span>`}
+                  <a href="profile.html?id=${encodeURIComponent(alum.uid)}" class="btn btn-outline btn-sm">View Profile</a>
+                </div>
+              </article>
+            `;
+          }).join('')}
         </div>
       </div>
     `;
 
-    const img = container.querySelector('.spotlight-img');
-    if (img) {
+    container.querySelectorAll('img[data-fallback]').forEach(img => {
       img.addEventListener('error', () => {
-        img.src = fallbackAvatar;
+        const fb = img.getAttribute('data-fallback');
+        if (fb && img.src !== fb) img.src = fb;
       }, { once: true });
-    }
-  } catch (error) {
-    console.error('Error loading spotlight alumni:', error);
+    });
+  };
+
+  renderBento('all');
+
+  if (pillGroup && pillGroup.dataset.bound !== 'true') {
+    pillGroup.dataset.bound = 'true';
+    pillGroup.addEventListener('click', (e) => {
+      const btn = e.target instanceof Element ? e.target.closest('.stitch-pill') : null;
+      if (!btn) return;
+      const domain = btn.getAttribute('data-domain') || 'all';
+      pillGroup.querySelectorAll('.stitch-pill').forEach(p => {
+        const active = p === btn;
+        p.classList.toggle('active', active);
+        p.setAttribute('aria-pressed', String(active));
+      });
+      renderBento(domain);
+    });
   }
 }
 
 /**
- * 4. Gazette Stories (2/3 Lead + 1/3 Sidebar)
+ * 3. Alumni Voices Testimonial Carousel
+ */
+function initVoicesCarousel(alumniList) {
+  const quoteEl = document.getElementById('voice-quote-text');
+  const avatarEl = document.getElementById('voice-author-avatar');
+  const nameEl = document.getElementById('voice-author-name');
+  const roleEl = document.getElementById('voice-author-role');
+  const counterEl = document.getElementById('voice-counter');
+  const prevBtn = document.getElementById('voice-prev-btn');
+  const nextBtn = document.getElementById('voice-next-btn');
+
+  if (!quoteEl || !prevBtn || !nextBtn) return;
+
+  const voices = alumniList.filter(a => a.bio && a.bio.length > 35).slice(0, 5);
+  if (!voices.length) return;
+
+  let index = 0;
+
+  const renderVoice = (idx) => {
+    const item = voices[idx];
+    const fb = getFallbackAvatarDataURI(item.name);
+    const photo = safeImageURL(item.photoURL, fb);
+    const yr = item.gradYear ? `Class of '${String(item.gradYear).slice(-2)} \u2022 ` : '';
+
+    quoteEl.textContent = `\u201C${item.bio}\u201D`;
+    if (nameEl) nameEl.textContent = item.name;
+    if (roleEl) roleEl.textContent = `${yr}${item.jobTitle || 'Alumnus'}, ${item.company || 'GIET University'}`;
+    if (counterEl) counterEl.textContent = `${idx + 1} / ${voices.length}`;
+    if (avatarEl) {
+      avatarEl.src = photo;
+      avatarEl.alt = item.name;
+      avatarEl.onerror = () => {
+        if (avatarEl.src !== fb) avatarEl.src = fb;
+      };
+    }
+  };
+
+  renderVoice(0);
+
+  if (prevBtn.dataset.bound !== 'true') {
+    prevBtn.dataset.bound = 'true';
+    prevBtn.addEventListener('click', () => {
+      index = (index - 1 + voices.length) % voices.length;
+      renderVoice(index);
+    });
+    nextBtn.addEventListener('click', () => {
+      index = (index + 1) % voices.length;
+      renderVoice(index);
+    });
+  }
+}
+
+/**
+ * 4. Gazette Stories (Stitch Split Showcase + 2-Card Strip)
  */
 async function initLatestStories() {
   const container = document.getElementById('home-stories-grid');
@@ -150,42 +267,47 @@ async function initLatestStories() {
       return;
     }
 
-    const displayStories = stories.slice(0, 4);
+    const displayStories = stories.slice(0, 3);
     const lead = displayStories[0];
-    const sidebars = displayStories.slice(1);
+    const minis = displayStories.slice(1);
     const defaultStoryImg = 'images/news/giet-tejas-startup-odisha.webp';
-
     const leadImg = safeImageURL(lead.imageURL || lead.image, defaultStoryImg);
 
     let html = `
-      <a href="news.html#latest-giet" class="story-lead" style="text-decoration:none; color:inherit;">
-        <img src="${escapeHTML(leadImg)}" alt="${escapeHTML(lead.title)}" loading="lazy" class="story-home-img" />
-        <div class="story-lead-body">
-          <span class="badge badge-accent">${escapeHTML(lead.category || 'Gazette Feature')}</span>
-          <h3 style="margin-top: var(--space-3); font-family: var(--font-heading); font-size: var(--text-2xl); color: var(--color-primary);">
-            ${escapeHTML(lead.title)}
-          </h3>
-          <p style="font-size: var(--text-sm); color: var(--color-text-secondary); line-height: var(--leading-relaxed); margin-top: var(--space-2);">
-            ${escapeHTML(lead.excerpt || (lead.body ? lead.body.slice(0, 160) + '...' : ''))}
-          </p>
-          <div style="font-size: var(--text-xs); color: var(--color-text-muted); margin-top: var(--space-4); border-top: 1px solid var(--color-border-subtle); padding-top: var(--space-3);">
-            By <strong>${escapeHTML(lead.authorName || 'Alumni Contributor')}</strong>${lead.createdAt ? ` &bull; ${formatDate(lead.createdAt)}` : ''}
+      <a href="news.html#latest-giet" class="stitch-story-lead">
+        <div class="stitch-story-lead-media">
+          <img src="${escapeHTML(leadImg)}" alt="${escapeHTML(lead.title)}" loading="lazy" decoding="async" class="story-home-img" />
+          <span class="stitch-story-pill">Featured &middot; ${escapeHTML(lead.category || 'Gazette')}</span>
+        </div>
+        <div class="stitch-story-lead-body">
+          <div class="stitch-story-quote-mark" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M10 11H6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v7c0 2.2-1.8 4-4 4H5"/>
+              <path d="M20 11h-4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v7c0 2.2-1.8 4-4 4h-1"/>
+            </svg>
           </div>
+          <h3 class="stitch-story-lead-title">${escapeHTML(lead.title)}</h3>
+          <div class="stitch-story-byline">${escapeHTML(lead.authorName || 'GIET Alumni Contributor')}${lead.createdAt ? ` &bull; ${formatDate(lead.createdAt)}` : ''}</div>
+          <p class="stitch-story-excerpt">${escapeHTML(lead.excerpt || (lead.body ? lead.body.slice(0, 170) + '...' : ''))}</p>
+          <span class="btn btn-primary btn-sm">Read Full Story &rarr;</span>
         </div>
       </a>
     `;
 
-    if (sidebars.length > 0) {
-      html += `<div class="story-sidebar">`;
-      sidebars.forEach(story => {
+    if (minis.length > 0) {
+      html += `<div class="stitch-stories-row">`;
+      minis.forEach(story => {
         const sImg = safeImageURL(story.imageURL || story.image, defaultStoryImg);
         html += `
-          <a href="news.html#latest-giet" class="story-sidebar-item" style="text-decoration:none; color:inherit;">
-            <img src="${escapeHTML(sImg)}" alt="${escapeHTML(story.title)}" loading="lazy" class="story-home-img" />
-            <div class="story-sidebar-content">
-              <span class="badge badge-subtle" style="font-size: 0.65rem;">${escapeHTML(story.category || 'News')}</span>
-              <h4>${escapeHTML(story.title)}</h4>
-              <span style="font-size: var(--text-xs); color: var(--color-text-muted);">${formatDate(story.createdAt)}</span>
+          <a href="news.html#latest-giet" class="stitch-story-mini">
+            <div class="stitch-story-mini-media">
+              <img src="${escapeHTML(sImg)}" alt="${escapeHTML(story.title)}" loading="lazy" decoding="async" class="story-home-img" />
+            </div>
+            <div class="stitch-story-mini-body">
+              <span class="stitch-story-mini-kicker">${escapeHTML(story.category || 'Gazette Story')}${story.authorName ? ` &bull; ${escapeHTML(story.authorName)}` : ''}</span>
+              <h4 class="stitch-story-mini-title">${escapeHTML(story.title)}</h4>
+              <p class="stitch-story-mini-excerpt">${escapeHTML(story.excerpt || (story.body ? story.body.slice(0, 110) + '...' : ''))}</p>
+              <span class="stitch-story-read-link">Read Full Story &rarr;</span>
             </div>
           </a>
         `;
