@@ -9,11 +9,12 @@
 main,
 .modal-overlay,
 .news-toast {
-  /* Typography Scale with Safe Fallbacks (Outfit Display + Manrope Headings/Stats + Inter UI) */
-  --font-display: var(--font-display, 'Outfit', 'Manrope', sans-serif);
+  /* Typography Scale with Safe Fallbacks (Outfit Display/Stats + Plus Jakarta Sans Headings/CTA + Inter Body/Chips) */
+  --font-display: var(--font-display, 'Outfit', 'Plus Jakarta Sans', sans-serif);
+  --font-heading: var(--font-heading, 'Plus Jakarta Sans', 'Inter', sans-serif);
   --font-ui: var(--font-sans, 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif);
   --font-label: var(--font-sans, 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif);
-  --font-crest: var(--font-heading, 'Manrope', 'Inter', sans-serif);
+  --font-crest: var(--font-display, 'Outfit', 'Plus Jakarta Sans', sans-serif);
 
   /* Surface & Background Colors */
   --bg-page: #FAF8F4;              /* Institutional Warm Ivory Cream */
@@ -228,13 +229,15 @@ textarea:focus-visible {
   align-items: flex-start;
 }
 
+/* Display MD: 40/46 -0.6px desktop -> 28/34 mobile */
 .section-heading h2 {
   font-family: var(--font-display);
   color: var(--text-heading-dark);
-  font-size: clamp(2.05rem, 3.5vw, 2.65rem);
+  font-size: clamp(1.75rem, 2.8vw, 2.5rem);
+  line-height: clamp(2.125rem, 3.2vw, 2.875rem);
   font-weight: 700;
   margin: 0;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.6px;
 }
 
 .heading-badge {
@@ -336,40 +339,49 @@ textarea:focus-visible {
   margin-bottom: 18px;
 }
 
+/* Display XL: 64px / 70px -1.5px desktop -> 32px / 38px mobile */
 .hero-copy h1 {
   font-family: var(--font-display);
   color: #FFFFFF;
-  font-size: clamp(2.45rem, 5.5vw, 4.35rem);
+  font-size: clamp(2rem, 4.4vw, 4rem);
   font-weight: 800;
-  line-height: 1.13;
-  letter-spacing: -0.025em;
+  line-height: clamp(2.375rem, 4.8vw, 4.375rem);
+  letter-spacing: -0.024em;
   margin: 0 0 24px;
   text-shadow: 0 2px 14px rgba(0, 0, 0, 0.6); /* Adds pop over photo */
 }
 
+@media (min-width: 992px) {
+  .hero-copy h1 {
+    letter-spacing: -1.5px;
+  }
+}
+
 .hero-copy h1 em {
-  font-family: var(--font-crest);
+  font-family: var(--font-display);
   color: var(--gold-bright);
-  font-style: italic;
-  font-weight: 700;
+  font-style: normal;
+  font-weight: 800;
 }
 
 .hero-intro {
   font-family: var(--font-ui);
   color: #F8FAFC;
-  font-size: clamp(1.05rem, 1.8vw, 1.25rem);
+  font-size: clamp(1rem, 1.5vw, 1.125rem); /* Body LG: 18px / 28px */
   max-width: 740px;
   margin: 0 auto 38px;
-  line-height: 1.68;
+  line-height: 1.75rem;
   text-shadow: 0 1px 8px rgba(0, 0, 0, 0.5);
 }
 
 .hero-scroll-btn {
-  font-family: var(--font-ui);
+  font-family: var(--font-heading);
   background: var(--gold-bright);
   color: var(--bg-navy);
-  font-weight: 800;
-  font-size: 0.96rem;
+  font-weight: 700;
+  font-size: 0.875rem; /* Label LG */
+  line-height: 1.25rem;
+  letter-spacing: 0.1px;
   padding: 15px 36px;
   border-radius: var(--radius-full);
   display: inline-flex;
@@ -408,9 +420,9 @@ textarea:focus-visible {
 }
 
 .stat-pill strong {
-  font-family: var(--font-crest);
+  font-family: var(--font-display);
   color: var(--gold-bright);
-  font-size: 1.2rem;
+  font-size: 1.375rem;
   font-weight: 800;
 }
 
@@ -518,8 +530,9 @@ textarea:focus-visible {
   border: 1px solid var(--border-card);
   padding: 9px 18px;
   border-radius: var(--radius-full);
-  font-size: 0.88rem;
-  font-weight: 700;
+  font-size: 0.8125rem; /* Label MD: 13px / 18px */
+  line-height: 1.125rem;
+  font-weight: 600;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -542,7 +555,8 @@ textarea:focus-visible {
 }
 
 .share-story-btn {
-  font-family: var(--font-label);
+  font-family: var(--font-heading);
+  letter-spacing: 0.1px;
   align-self: flex-start;
   background: var(--bg-navy);
   color: var(--gold-bright);
@@ -634,12 +648,12 @@ textarea:focus-visible {
 }
 
 .slide-overlay-content h3 {
-  font-family: var(--font-display);
+  font-family: var(--font-crest);
   color: #FFFFFF;
   font-size: clamp(1.8rem, 2.6vw, 2.3rem);
-  font-weight: 500;
+  font-weight: 700;
   line-height: 1.25;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.02em;
   margin: 0 0 14px;
 }
 
@@ -728,10 +742,10 @@ textarea:focus-visible {
 }
 
 .small-overlay h3 {
-  font-family: var(--font-display);
+  font-family: var(--font-crest);
   color: #FFFFFF;
   font-size: 1.22rem;
-  font-weight: 500;
+  font-weight: 700;
   line-height: 1.35;
   margin: 0 0 6px;
 }
@@ -760,15 +774,18 @@ textarea:focus-visible {
 .placement-spotlight-copy h2 {
   font-family: var(--font-display);
   color: var(--text-heading-dark);
-  font-size: clamp(2.2rem, 3.8vw, 3.2rem);
-  font-weight: 500;
-  line-height: 1.18;
+  font-size: clamp(1.75rem, 2.8vw, 2.5rem);
+  line-height: clamp(2.125rem, 3.2vw, 2.875rem);
+  letter-spacing: -0.6px;
+  font-weight: 700;
   margin: 10px 0 16px;
 }
 
 .placement-spotlight-copy h2 em {
+  font-family: var(--font-display);
+  font-weight: 800;
   color: var(--gold-rich);
-  font-style: italic;
+  font-style: normal;
 }
 
 .placement-spotlight-copy p {

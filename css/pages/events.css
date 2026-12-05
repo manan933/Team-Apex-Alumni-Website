@@ -33,15 +33,16 @@
   max-width: 820px;
 }
 
+/* Display LG: 52/58 -1px desktop -> 30/36 mobile */
 .events-hero-title {
   font-family: var(--font-display);
-  font-size: clamp(2.25rem, 5vw, var(--text-5xl));
+  font-size: clamp(1.875rem, 3.6vw, 3.25rem);
   font-weight: var(--font-extrabold);
   color: #FFFFFF;
-  line-height: 1.15;
+  line-height: clamp(2.25rem, 4vw, 3.625rem);
   margin-top: 0;
   margin-bottom: 0;
-  letter-spacing: -0.02em;
+  letter-spacing: -1px;
   animation: gietHeroRise 0.52s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
@@ -62,13 +63,15 @@
   border-bottom: 1px solid var(--color-border-subtle);
 }
 
+/* Display MD: 40/46 -0.6px desktop -> 28/34 mobile */
 .events-section-title {
   font-family: var(--font-display);
-  font-size: clamp(1.75rem, 3.5vw, var(--text-3xl));
+  font-size: clamp(1.75rem, 2.8vw, 2.5rem);
+  line-height: clamp(2.125rem, 3.2vw, 2.875rem);
   font-weight: var(--font-bold);
   color: var(--color-primary);
   margin-bottom: var(--space-1);
-  letter-spacing: -0.015em;
+  letter-spacing: -0.6px;
 }
 
 .events-section-sub {
@@ -648,7 +651,8 @@
 
 @media (max-width: 480px) {
   .events-hero-section h1 {
-    font-size: clamp(1.75rem, 6vw, 2.25rem);
+    font-size: 1.875rem; /* Mobile Display LG: 30px / 36px */
+    line-height: 2.25rem;
   }
 
   .event-card-title {

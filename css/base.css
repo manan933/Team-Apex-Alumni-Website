@@ -41,9 +41,9 @@ html {
 
 body {
   font-family: var(--font-sans);
-  font-size: var(--text-base);
+  font-size: 1rem; /* Body MD: 16px */
   font-weight: var(--font-normal);
-  line-height: var(--leading-relaxed);
+  line-height: 1.5; /* 24px */
   color: var(--color-text-secondary);
   background-color: var(--color-bg-main);
   min-height: 100vh;
@@ -63,54 +63,58 @@ body {
 h1, h2 {
   font-family: var(--font-display);
   color: var(--color-text-primary);
-  line-height: var(--leading-snug);
   font-weight: var(--font-bold);
-  letter-spacing: -0.02em;
   text-wrap: balance;
 }
 
 h3 {
   font-family: var(--font-heading);
   color: var(--color-text-primary);
-  line-height: var(--leading-snug);
   font-weight: var(--font-bold);
+  font-size: clamp(1.25rem, 2.1vw, 1.5rem); /* Headline SM 20/28 -> MD 24/32 */
+  line-height: clamp(1.75rem, 2.5vw, 2rem);
   letter-spacing: -0.015em;
   text-wrap: balance;
 }
 
-h4, h5, h6 {
+h4 {
   font-family: var(--font-heading);
   color: var(--color-text-primary);
-  line-height: var(--leading-snug);
+  font-size: 1.125rem; /* Title LG: 18px / 26px */
+  line-height: 1.625rem;
   font-weight: var(--font-semibold);
   letter-spacing: -0.01em;
 }
 
+h5, h6 {
+  font-family: var(--font-heading);
+  color: var(--color-text-primary);
+  font-size: 1rem; /* Title MD: 16px / 24px */
+  line-height: 1.5rem;
+  font-weight: var(--font-semibold);
+  letter-spacing: -0.005em;
+}
+
+/* Display XL: 64px/70px -1.5px desktop -> 32px/38px mobile */
 h1 {
-  font-size: clamp(2.4rem, 5vw, var(--text-6xl));
+  font-size: clamp(2rem, 4.4vw, 4rem);
   font-weight: var(--font-extrabold);
-  line-height: 1.1;
-  letter-spacing: -0.025em;
+  line-height: clamp(2.375rem, 4.8vw, 4.375rem);
+  letter-spacing: -0.024em;
 }
 
+/* Display MD: 40px/46px -0.6px desktop -> 28px/34px mobile */
 h2 {
-  font-size: clamp(1.8rem, 3.6vw, var(--text-4xl));
+  font-size: clamp(1.75rem, 2.8vw, 2.5rem);
   font-weight: var(--font-bold);
-  line-height: 1.18;
-  letter-spacing: -0.02em;
+  line-height: clamp(2.125rem, 3.2vw, 2.875rem);
+  letter-spacing: -0.6px;
 }
 
-h3 {
-  font-size: clamp(1.25rem, 2.2vw, var(--text-2xl));
-  font-weight: var(--font-semibold);
-  line-height: 1.3;
-  letter-spacing: -0.01em;
-}
-
-h4 {
-  font-size: var(--text-lg);
-  font-weight: var(--font-semibold);
-  letter-spacing: -0.008em;
+@media (min-width: 992px) {
+  h1 {
+    letter-spacing: -1.5px;
+  }
 }
 
 p {

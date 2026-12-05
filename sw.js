@@ -6,7 +6,7 @@
  * ==========================================================================
  */
 
-const CACHE_NAME = 'giet-alumni-v1.0.8';
+const CACHE_NAME = 'giet-alumni-v1.1.1';
 
 const PRECACHE_ASSETS = [
   './',
@@ -107,33 +107,48 @@ self.addEventListener('fetch', (event) => {
       return;
     }
 
-    // Stale-While-Revalidate for public HTML navigations (instant page transitions)
+    // Network-First for HTML navigations so UI updates appear immediately, falling back to cache offline
     event.respondWith((async () => {
       const cache = await caches.open(CACHE_NAME);
-      const cached = await cache.match(request, { ignoreSearch: false });
-      const networkPromise = fetch(request)
-        .then((networkResponse) => {
-          if (networkResponse && networkResponse.ok) {
-            cache.put(request, networkResponse.clone());
-          }
-          return networkResponse;
-        })
-        .catch(async () => {
-          return cached || (await cache.match('./offline.html')) || new Response('Offline - GIET Alumni Network', {
-            status: 503,
-            statusText: 'Service Unavailable',
-            headers: { 'Content-Type': 'text/plain' }
-          });
+      try {
+        const networkResponse = await fetch(request);
+        if (networkResponse && networkResponse.ok) {
+          cache.put(request, networkResponse.clone());
+        }
+        return networkResponse;
+      } catch {
+        const cached = await cache.match(request, { ignoreSearch: true });
+        return cached || (await cache.match('./offline.html')) || new Response('Offline - GIET Alumni Network', {
+          status: 503,
+          statusText: 'Service Unavailable',
+          headers: { 'Content-Type': 'text/plain' }
         });
-
-      return cached || networkPromise;
+      }
     })());
     return;
   }
 
-  // 2. Same-Origin Static Assets & Prefetched Partials: Cache-First (zero redundant background fetches)
+  // 2a. Same-Origin Stylesheets, Scripts & Data JSON: Network-First (prevents stale CSS/JS after updates)
+  const isCodeAsset = /\.(?:css|js|mjs|json)$/i.test(url.pathname);
+  if (isCodeAsset) {
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE_NAME);
+      try {
+        const networkResponse = await fetch(request);
+        if (networkResponse && networkResponse.ok) {
+          cache.put(request, networkResponse.clone());
+        }
+        return networkResponse;
+      } catch {
+        return (await cache.match(request)) || new Response('', { status: 408, statusText: 'Offline' });
+      }
+    })());
+    return;
+  }
+
+  // 2b. Same-Origin Media & Font Assets: Cache-First for instant rendering
   const isStaticAsset =
-    /\.(?:css|js|mjs|woff2?|ttf|png|webp|jpe?g|svg|ico|json)$/i.test(url.pathname) ||
+    /\.(?:woff2?|ttf|png|webp|jpe?g|svg|ico)$/i.test(url.pathname) ||
     url.pathname.includes('/components/');
 
   if (isStaticAsset) {

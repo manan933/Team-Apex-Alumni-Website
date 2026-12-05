@@ -114,13 +114,14 @@
   border: 1px solid rgba(255, 255, 255, 0.22);
 }
 
+/* Headline LG: 34/42 desktop -> 24/30 mobile */
 .profile-display-name {
   font-family: var(--font-heading);
-  font-size: clamp(2.25rem, 4.5vw, var(--text-5xl));
-  font-weight: var(--font-extrabold);
+  font-size: clamp(1.5rem, 2.5vw, 2.125rem);
+  font-weight: var(--font-bold);
   color: #FFFFFF;
-  line-height: 1.1;
-  letter-spacing: -0.025em;
+  line-height: clamp(1.875rem, 3vw, 2.625rem);
+  letter-spacing: -0.02em;
   margin-bottom: var(--space-2);
   animation: gietHeroRise 0.52s cubic-bezier(0.22, 1, 0.36, 1) both;
 }

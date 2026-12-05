@@ -59,12 +59,12 @@
   --color-node-law: #7C3AED;         /* Law & Policy */
   --color-node-media: #DB2777;       /* Media & Arts */
 
-  /* --- Typography Scale & Hierarchy (Outfit Display + Manrope Headings/Stats + Inter UI/Body) --- */
-  --font-display: 'Outfit', 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --font-heading: 'Manrope', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  /* --- Typography Scale & Hierarchy (Outfit Display/Stats + Plus Jakarta Sans Headings/CTA + Inter Body/Meta) --- */
+  --font-display: 'Outfit', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-heading: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace;
-  --font-crest: var(--font-heading);
+  --font-crest: var(--font-display);
 
   /* Font & Weight Aliases */
   --font-family-display: var(--font-display);
