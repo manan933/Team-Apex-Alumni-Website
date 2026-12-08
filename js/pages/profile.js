@@ -185,10 +185,10 @@ async function loadPublicProfile(uid, isExplicitLookup = false) {
     const recVerified = document.getElementById('rec-verified-status');
 
     if (recBatch) recBatch.textContent = activeAlumnus.gradYear ? `Class of ${activeAlumnus.gradYear}` : 'Registered Batch';
-    if (recDegree) recDegree.textContent = activeAlumnus.degree || 'Official Credential';
-    if (recChapter) recChapter.textContent = `${(activeAlumnus.city || 'Gunupur').split(',')[0].trim()} Chapter`;
+    if (recDegree) recDegree.textContent = activeAlumnus.degree || 'Degree Record';
+    if (recChapter) recChapter.textContent = (activeAlumnus.city || 'Gunupur').split(',')[0].trim();
     if (recVerified) {
-      recVerified.textContent = activeAlumnus.verified ? 'Official Fellow ✓' : 'Verified Graduate';
+      recVerified.textContent = activeAlumnus.verified ? 'Verified Alumnus' : 'Registered Alumnus';
       recVerified.style.color = activeAlumnus.verified ? 'var(--color-accent)' : 'var(--color-text-inverse)';
     }
 
@@ -200,22 +200,22 @@ async function loadPublicProfile(uid, isExplicitLookup = false) {
     const timelineFoundationTitle = document.getElementById('timeline-foundation-title');
     const timelineFoundationDesc = document.getElementById('timeline-foundation-desc');
 
-    if (timelineTitle) timelineTitle.textContent = activeAlumnus.jobTitle || 'Professional Appointment';
+    if (timelineTitle) timelineTitle.textContent = activeAlumnus.jobTitle || 'Current Role';
     if (timelineCompany) {
       timelineCompany.textContent = activeAlumnus.company
-        ? `Leading initiatives and impact in ${activeAlumnus.industry || 'their field'} at ${activeAlumnus.company}.`
-        : 'Advancing leadership and professional excellence across industry.';
+        ? `Working in ${activeAlumnus.industry || 'industry'} at ${activeAlumnus.company}.`
+        : 'Active GIET University alumnus.';
     }
-    if (timelineDegree) timelineDegree.textContent = activeAlumnus.degree || 'GIET University Degree Program';
+    if (timelineDegree) timelineDegree.textContent = activeAlumnus.degree || 'GIET University Degree';
     if (timelineEduDesc) {
       const yrText = activeAlumnus.gradYear ? ` (Class of ${activeAlumnus.gradYear})` : '';
-      timelineEduDesc.textContent = `Completed university studies at GIET University, Gunupur${yrText}.`;
+      timelineEduDesc.textContent = `Graduated from GIET University, Gunupur${yrText}.`;
     }
     if (timelineFoundationTitle) {
-      timelineFoundationTitle.textContent = `${(activeAlumnus.city || 'Global').split(',')[0].trim()} Chapter Member`;
+      timelineFoundationTitle.textContent = `${(activeAlumnus.city || 'India').split(',')[0].trim()} Alumni Hub`;
     }
     if (timelineFoundationDesc) {
-      timelineFoundationDesc.textContent = `Connecting with fellow GIET graduates and mentoring emerging scholars across ${activeAlumnus.industry || 'multiple disciplines'}.`;
+      timelineFoundationDesc.textContent = `Connected with GIET University graduates in ${activeAlumnus.industry || 'engineering and technology'}.`;
     }
 
     // Check if the viewer owns this profile

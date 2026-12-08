@@ -52,9 +52,9 @@ async function initStatsCounter() {
     };
 
     const runAll = () => {
-      runCounter('stat-total-alumni', stats.totalAlumni || 28450);
-      runCounter('stat-countries', stats.countriesRepresented || 52);
-      runCounter('stat-chapters', stats.activeChapters || 38);
+      runCounter('stat-total-alumni', stats.totalAlumni || 9);
+      runCounter('stat-countries', stats.countriesRepresented || 6);
+      runCounter('stat-chapters', stats.activeChapters || 11);
       runCounter('stat-years', stats.yearsOfExcellence || 29);
     };
 
@@ -98,9 +98,9 @@ function initSpotlightAlumni(alumniList) {
 
   const DOMAIN_MATCHERS = {
     all: () => true,
-    tech: (a) => /ai|artificial|software|aerospace|architecture|fintech/i.test(a.industry || ''),
-    business: (a) => /venture|finance|consulting|fintech|media/i.test(a.industry || ''),
-    impact: (a) => /biotech|health|energy|sustain|law|policy/i.test(a.industry || '')
+    tech: (a) => /software|it|cloud/i.test(a.industry || ''),
+    business: (a) => /core|manufact|embed/i.test(a.industry || ''),
+    impact: (a) => /telecom|infra|consult|manage/i.test(a.industry || '')
   };
 
   const renderBento = (domainKey = 'all') => {
@@ -131,7 +131,7 @@ function initSpotlightAlumni(alumniList) {
               <span class="stitch-featured-class">${escapeHTML(featYear)}</span>
             </div>
             <div class="stitch-featured-role">${escapeHTML(featured.jobTitle || 'Alumnus')} &bull; ${escapeHTML(featured.company || 'GIET Network')}</div>
-            <p class="stitch-featured-bio">${escapeHTML(featured.bio || 'Shaping global innovation and mentoring GIET cohorts.')}</p>
+            <p class="stitch-featured-bio">${escapeHTML(featured.bio || 'GIET University alumnus and industry professional.')}</p>
             <div class="stitch-featured-actions">
               ${featLinkedin && featLinkedin !== '#'
                 ? `<a href="${escapeHTML(featLinkedin)}" target="_blank" rel="noopener noreferrer" class="stitch-ext-link">LinkedIn &#8599;</a>`
@@ -159,7 +159,7 @@ function initSpotlightAlumni(alumniList) {
                       <div class="stitch-mini-role">${yr ? `Class of ${escapeHTML(yr)} &bull; ` : ''}${escapeHTML(alum.jobTitle || 'Fellow')}, ${escapeHTML(alum.company || 'GIET')}</div>
                     </div>
                   </div>
-                  <p class="stitch-mini-bio" style="margin-top: 12px;">${escapeHTML(alum.bio || 'Contributing leadership across global chapters.')}</p>
+                  <p class="stitch-mini-bio" style="margin-top: 12px;">${escapeHTML(alum.bio || 'GIET University graduate.')}</p>
                 </div>
                 <div class="stitch-mini-footer">
                   ${linkedin && linkedin !== '#'
@@ -217,16 +217,12 @@ function initVoicesCarousel(alumniList) {
 
   if (!quoteEl || !prevBtn || !nextBtn) return;
 
-  const FIRST_PERSON_REFLECTIONS = {
-    'alumni-001': 'The research rigor and mentorship I received during my graduate studies gave me the confidence to build targeted mRNA therapies and mentor emerging scientists.',
-    'alumni-002': 'The analytical foundation and lifelong bonds built on campus continue to anchor my global ventures—connecting me with inspiring founders across chapters.',
-    'alumni-003': 'Leading the student AI & Robotics Society sparked my passion for multimodal intelligence and connected me with peers pushing frontiers around the world.',
-    'alumni-004': 'Turning an undergraduate power-systems thesis into rural solar microgrids that now serve over 200,000 households started with mentors who believed early.',
-    'alumni-007': 'Late nights in the campus fabrication bay with our rocketry team shaped how I solve propulsion integration challenges on orbital vehicles today.'
+  const HIGHLIGHT_SUMMARIES = {
+    'alumni-002': '\u201CA journey of growth, perseverance and continuous learning. From Persistent Systems to Deloitte, and now to Amazon.\u201D'
   };
 
   const voices = alumniList
-    .filter(a => FIRST_PERSON_REFLECTIONS[a.uid] || (a.bio && a.bio.length > 35))
+    .filter(a => HIGHLIGHT_SUMMARIES[a.uid] || (a.bio && a.bio.length > 20))
     .slice(0, 5);
   if (!voices.length) return;
 
@@ -234,7 +230,7 @@ function initVoicesCarousel(alumniList) {
 
   if (dotsEl) {
     dotsEl.innerHTML = voices.map((v, i) => `
-      <button type="button" class="voice-dot-btn${i === 0 ? ' active' : ''}" data-voice-idx="${i}" role="tab" aria-selected="${i === 0}" aria-label="View reflection from ${escapeHTML(v.name)}"></button>
+      <button type="button" class="voice-dot-btn${i === 0 ? ' active' : ''}" data-voice-idx="${i}" role="tab" aria-selected="${i === 0}" aria-label="View profile highlight for ${escapeHTML(v.name)}"></button>
     `).join('');
   }
 
@@ -243,12 +239,12 @@ function initVoicesCarousel(alumniList) {
     const fb = getFallbackAvatarDataURI(item.name);
     const photo = safeImageURL(item.photoURL, fb);
     const yr = item.gradYear ? `Class of '${String(item.gradYear).slice(-2)} \u2022 ` : '';
-    const quoteText = FIRST_PERSON_REFLECTIONS[item.uid] || item.bio;
-    const chapterText = [item.city, item.country].filter(Boolean)[0] || 'Global';
+    const quoteText = HIGHLIGHT_SUMMARIES[item.uid] || item.bio;
+    const chapterText = [item.city, item.country].filter(Boolean)[0] || 'India';
 
     const applyUpdate = () => {
-      quoteEl.textContent = `\u201C${quoteText}\u201D`;
-      if (pillEl) pillEl.textContent = `${item.verified ? 'Verified Alumnus' : 'Alumni Fellow'} \u2022 ${chapterText} Chapter`;
+      quoteEl.textContent = quoteText;
+      if (pillEl) pillEl.textContent = `${chapterText} \u2022 ${item.verified ? 'Verified Alumnus' : 'Alumni Member'}`;
       if (linkEl) linkEl.href = `profile.html?id=${encodeURIComponent(item.uid)}`;
       if (nameEl) nameEl.textContent = item.name;
       if (roleEl) roleEl.textContent = `${yr}${item.jobTitle || 'Alumnus'}, ${item.company || 'GIET University'}`;

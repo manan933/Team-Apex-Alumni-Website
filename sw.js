@@ -6,7 +6,7 @@
  * ==========================================================================
  */
 
-const CACHE_NAME = 'giet-alumni-v1.1.5';
+const CACHE_NAME = 'giet-alumni-v1.2.0';
 
 const PRECACHE_ASSETS = [
   './',
@@ -148,8 +148,7 @@ self.addEventListener('fetch', (event) => {
 
   // 2b. Same-Origin Media & Font Assets: Cache-First for instant rendering
   const isStaticAsset =
-    /\.(?:woff2?|ttf|png|webp|jpe?g|svg|ico)$/i.test(url.pathname) ||
-    url.pathname.includes('/components/');
+    /\.(?:woff2?|ttf|png|webp|jpe?g|svg|ico)$/i.test(url.pathname);
 
   if (isStaticAsset) {
     event.respondWith((async () => {

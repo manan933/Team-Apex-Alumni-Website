@@ -83,7 +83,7 @@ function initSignupForm() {
     const name = document.getElementById('signup-name').value.trim();
     const email = document.getElementById('signup-email').value.trim();
     const gradYear = document.getElementById('signup-gradyear').value;
-    const degree = document.getElementById('signup-degree')?.value || 'Bachelor of Science';
+    const degree = document.getElementById('signup-degree')?.value || 'B.Tech';
     const password = document.getElementById('signup-password').value;
     const confirmPassword = document.getElementById('signup-confirm-password')?.value;
     const submitBtn = form.querySelector('button[type="submit"]');

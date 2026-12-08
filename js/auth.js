@@ -78,9 +78,29 @@ export async function login(email, password) {
     const rawName = email.split('@')[0].replace(/[._-]+/g, ' ').trim();
     const formattedName = rawName.replace(/\b\w/g, c => c.toUpperCase()) || 'GIET Alum';
 
+    const normalizedEmail = email.trim().toLowerCase();
+    const isStaffAccount = normalizedEmail === 'admin@giet.edu' || normalizedEmail === 'alumni.cell@giet.edu';
+
     let userObj;
     if (matched) {
       userObj = { ...matched };
+    } else if (isStaffAccount) {
+      userObj = {
+        uid: 'staff-alumni-cell',
+        email: normalizedEmail,
+        name: 'GIET Alumni Cell',
+        gradYear: 1997,
+        degree: 'University Administration',
+        jobTitle: 'Alumni Relations Moderator',
+        company: 'GIET University, Gunupur',
+        city: 'Gunupur, Odisha',
+        country: 'India',
+        industry: 'Higher Education',
+        photoURL: 'giet-logo.webp',
+        isAdmin: true,
+        profileComplete: true,
+        verified: true
+      };
     } else {
       userObj = {
         uid: 'alumni-' + Date.now(),
@@ -92,9 +112,9 @@ export async function login(email, password) {
         company: 'GIET Alumni Network',
         city: 'Gunupur, Odisha',
         country: 'India',
-        industry: 'Technology & Engineering',
+        industry: 'Software & IT',
         photoURL: '',
-        isAdmin: email.toLowerCase() === 'admin@giet.edu',
+        isAdmin: false,
         profileComplete: false,
         verified: false
       };

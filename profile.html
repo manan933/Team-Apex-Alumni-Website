@@ -99,7 +99,7 @@
           <div class="card" style="max-width: 620px; margin: 0 auto; text-align: center; padding: var(--space-10);">
             <h1 style="font-family: var(--font-display); font-size: var(--text-3xl); color: var(--color-primary); margin-bottom: var(--space-3);">Alumni Record Not Found</h1>
             <p style="color: var(--color-text-secondary); margin-bottom: var(--space-6);">
-              We could not locate a verified alumni record matching that identifier. Please return to the Alumni Directory to search or browse graduates.
+              No matching alumni record was found. Return to the Alumni Directory to search graduates.
             </p>
             <a href="directory.html" class="btn btn-primary btn-sm">&larr; Browse Alumni Directory</a>
           </div>
@@ -198,25 +198,25 @@
                   <div class="timeline-step-content">
                     <span class="timeline-step-date">Current Position</span>
                     <h3 class="timeline-step-title" id="timeline-current-title">Current Role</h3>
-                    <p class="timeline-step-desc" id="timeline-current-company">Current organization and leadership responsibilities.</p>
+                    <p class="timeline-step-desc" id="timeline-current-company">Current organization and role details.</p>
                   </div>
                 </div>
 
                 <div class="timeline-step">
                   <div class="timeline-marker"></div>
                   <div class="timeline-step-content">
-                    <span class="timeline-step-date">GIET University Conferral</span>
+                    <span class="timeline-step-date">GIET University</span>
                     <h3 class="timeline-step-title" id="timeline-edu-degree">Academic Degree</h3>
-                    <p class="timeline-step-desc" id="timeline-edu-desc">Completed university degree program and campus leadership at GIET University, Gunupur.</p>
+                    <p class="timeline-step-desc" id="timeline-edu-desc">Graduated from GIET University, Gunupur.</p>
                   </div>
                 </div>
 
                 <div class="timeline-step">
                   <div class="timeline-marker"></div>
                   <div class="timeline-step-content">
-                    <span class="timeline-step-date">Alumni Chapter Engagement</span>
-                    <h3 class="timeline-step-title" id="timeline-foundation-title">Global Alumni Community</h3>
-                    <p class="timeline-step-desc" id="timeline-foundation-desc">Active member contributing to mentorship and regional alumni gatherings.</p>
+                    <span class="timeline-step-date">Alumni Network</span>
+                    <h3 class="timeline-step-title" id="timeline-foundation-title">Alumni Hub</h3>
+                    <p class="timeline-step-desc" id="timeline-foundation-desc">Connected with GIET University graduates.</p>
                   </div>
                 </div>
               </div>
@@ -333,43 +333,41 @@
                   </div>
                   <div class="form-group">
                     <label for="profile-degree" class="form-label">Degree &amp; Program <span class="required">*</span></label>
-                    <input type="text" id="profile-degree" class="form-control" placeholder="e.g. B.S. Computer Science" required />
+                    <input type="text" id="profile-degree" class="form-control" placeholder="e.g. B.Tech Computer Science" required />
                   </div>
                 </div>
 
                 <div class="form-group">
                   <label for="profile-industry" class="form-label">Primary Industry</label>
                   <select id="profile-industry" class="form-control">
-                    <option value="Technology &amp; Engineering">Technology &amp; Engineering</option>
-                    <option value="Biotechnology &amp; Healthcare">Biotechnology &amp; Healthcare</option>
-                    <option value="Venture Capital &amp; Finance">Venture Capital &amp; Finance</option>
-                    <option value="Energy &amp; Sustainability">Energy &amp; Sustainability</option>
-                    <option value="Law &amp; Public Policy">Law &amp; Public Policy</option>
-                    <option value="Architecture &amp; Design">Architecture &amp; Design</option>
-                    <option value="Media &amp; Journalism">Media &amp; Journalism</option>
-                    <option value="Management Consulting">Management Consulting</option>
+                    <option value="Software &amp; IT">Software &amp; IT</option>
+                    <option value="Core &amp; Manufacturing">Core &amp; Manufacturing</option>
+                    <option value="Telecom &amp; Infrastructure">Telecom &amp; Infrastructure</option>
+                    <option value="Consulting &amp; Management">Consulting &amp; Management</option>
+                    <option value="Higher Education">Higher Education</option>
+                    <option value="Entrepreneurship &amp; Startups">Entrepreneurship &amp; Startups</option>
                   </select>
                 </div>
 
                 <div class="form-row-2">
                   <div class="form-group">
                     <label for="profile-company" class="form-label">Company / Institution</label>
-                    <input type="text" id="profile-company" class="form-control" placeholder="e.g. Google DeepMind" />
+                    <input type="text" id="profile-company" class="form-control" placeholder="e.g. Tata Consultancy Services" />
                   </div>
                   <div class="form-group">
                     <label for="profile-jobtitle" class="form-label">Current Job Title</label>
-                    <input type="text" id="profile-jobtitle" class="form-control" placeholder="e.g. Senior Research Scientist" />
+                    <input type="text" id="profile-jobtitle" class="form-control" placeholder="e.g. Software Engineer" />
                   </div>
                 </div>
 
                 <div class="form-row-2">
                   <div class="form-group">
                     <label for="profile-city" class="form-label">City</label>
-                    <input type="text" id="profile-city" class="form-control" placeholder="e.g. San Francisco, CA" />
+                    <input type="text" id="profile-city" class="form-control" placeholder="e.g. Bengaluru, India" />
                   </div>
                   <div class="form-group">
                     <label for="profile-country" class="form-label">Country</label>
-                    <input type="text" id="profile-country" class="form-control" placeholder="e.g. United States" />
+                    <input type="text" id="profile-country" class="form-control" placeholder="e.g. India" />
                   </div>
                 </div>
 
@@ -379,8 +377,8 @@
                 </div>
 
                 <div class="form-group">
-                  <label for="profile-bio" class="form-label">Personal Narrative &amp; Bio</label>
-                  <textarea id="profile-bio" class="form-control" rows="4" placeholder="Brief statement regarding your research focus, career milestones, or alumni engagement..."></textarea>
+                  <label for="profile-bio" class="form-label">Short Bio</label>
+                  <textarea id="profile-bio" class="form-control" rows="4" placeholder="Write a short summary of your current work and batch details..."></textarea>
                 </div>
 
                 <div style="display: flex; justify-content: flex-end; margin-top: var(--space-6);">
@@ -451,7 +449,7 @@
             </div>
           </div>
           <p class="footer-desc">
-            Empowering lifelong connections between our global alumni body and current student cohorts through mentorship, chapters, and community initiatives.
+            Official alumni portal of GIET University, Gunupur. Connecting graduates with students and campus programs.
           </p>
         </div>
 

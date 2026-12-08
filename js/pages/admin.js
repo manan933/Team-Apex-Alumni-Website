@@ -36,7 +36,7 @@ function initDemoAdminSwitcher() {
   const switchBtn = document.getElementById('demo-admin-login-btn');
   switchBtn?.addEventListener('click', async () => {
     switchBtn.disabled = true;
-    await login('marcus.vance@alumni.giet.edu', 'password');
+    await login('alumni.cell@giet.edu', 'password');
     window.location.reload();
   });
 }

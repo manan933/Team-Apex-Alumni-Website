@@ -12,84 +12,57 @@
 const videos = [
   {
     id: 'v-001',
-    youtubeId: 'Ks-_Mh1QhMc',
-    title: 'Words of Experience — Presence & Leadership',
-    category: 'Interviews',
-    imageOverride: 'videos images/interview 1.webp',
-    description: 'Distinguished alumna Dr. Priya Mehta explores how confident executive presence and body language reshape career trajectories in today\'s hybrid work landscape.',
-    addedAt: '2026-08-15'
+    youtubeId: 'kbz_m7rsxtg',
+    title: 'GIET University Convocation Ceremony',
+    category: 'Events',
+    imageOverride: 'eventImages/convocation.webp',
+    description: 'Degree conferral ceremony and convocation address at GIET University, Gunupur.',
+    addedAt: '2026-03-15'
   },
   {
     id: 'v-002',
-    youtubeId: 'iG9CE55wbtY',
-    title: 'Annual Celebration — The Creativity Forum',
+    youtubeId: 'DLVOemFDeX4',
+    title: 'Avyakta Cultural Fest Highlights',
     category: 'Events',
-    imageOverride: 'videos images/event1.webp',
-    description: 'A panel of GIET alumni leaders revisit landmark perspectives on transformative education and lifelong learning in the age of AI.',
-    addedAt: '2026-07-22'
-  },
-  {
-    id: 'v-003',
-    youtubeId: 'aircAruvnKk',
-    title: 'From GIET to Industry — Understanding Neural Networks',
-    category: 'Interviews',
-    imageOverride: 'videos images/interview 2.webp',
-    description: 'GIET alumnus and AI researcher Rohan Verma breaks down foundational AI concepts for a broad alumni audience.',
-    addedAt: '2026-06-30'
-  },
-  {
-    id: 'v-004',
-    youtubeId: '8jPQjjsBbIc',
-    title: 'Avyakta — Distinguished Speaker Series',
-    category: 'Events',
-    imageOverride: 'videos images/event2.webp',
-    description: 'A celebrated leadership communication masterclass hosted during GIET University\'s Distinguished Speakers Series.',
-    addedAt: '2026-05-18'
-  },
-  {
-    id: 'v-005',
-    youtubeId: 'UF8uR6Z6KLc',
-    title: 'Batch Reunion — Connecting the Dots',
-    category: 'Reunions',
-    imageOverride: 'videos images/reunioun1.webp',
-    description: 'Highlights from an inspiring commencement reflection shared during GIET University\'s Alumni Reunion Weekend.',
-    addedAt: '2026-04-10'
-  },
-  {
-    id: 'v-006',
-    youtubeId: 'vpW2sGlCtaE',
-    title: 'GIET Reunita — Highlights of a Landmark Evening',
-    category: 'Reunions',
-    imageOverride: 'videos images/reunioun2.webp',
-    description: 'Relive memorable moments from our annual alumni gala, including Outstanding Alumni Awards and cultural performances.',
-    addedAt: '2026-03-05'
-  },
-  {
-    id: 'v-007',
-    youtubeId: 'ItJLjh2TT6A',
-    title: 'A Day at GIET — Exploring New Innovation Labs',
-    category: 'Campus Life',
-    imageOverride: 'videos images/campus1.webp',
-    description: 'Take a guided video tour of GIET University\'s Innovation Complex, collaborative maker studios, and scenic Gunupur campus.',
+    imageOverride: 'eventImages/avyakt.webp',
+    description: 'Student performances and campus highlights from the Avyakta cultural fest.',
     addedAt: '2026-02-20'
   },
   {
-    id: 'v-008',
-    youtubeId: 'tX-XiPhS3Dg',
-    title: 'Learnathon 4.0 — AI and ML Hackathon',
-    category: 'Events',
-    imageOverride: 'videos images/event3.webp',
-    description: 'Learnathon 4.0 was an intensive four-day artificial intelligence and machine learning hackathon and technical workshop at GIET.',
-    addedAt: '2026-01-14'
+    id: 'v-003',
+    youtubeId: 'GHpgeeI9b2A',
+    title: 'LEARNATHON 5.0 & Ramp Walk Showcase',
+    category: 'Campus Life',
+    imageOverride: 'eventImages/LEARNATHON 5.0.webp',
+    description: 'Highlights from GIET University student events, prototype demos, and campus showcases.',
+    addedAt: '2026-01-18'
   },
   {
-    id: 'v-009',
-    youtubeId: 'GHpgeeI9b2A',
-    title: 'Learnathon 5.0',
-    category: 'Events',
-    imageOverride: 'eventImages/LEARNATHON 5.0.webp',
-    description: 'Highlights from GIET University\'s 5th annual Learnathon, showcasing student-built prototypes and alumni mentorship.',
-    addedAt: '2026-09-28'
+    id: 'v-004',
+    youtubeId: 'kxIuh21ZP6o',
+    title: 'Annual Fest Campus Highlights',
+    category: 'Reunions',
+    imageOverride: 'videos images/event1.webp',
+    description: 'Recorded highlights from annual campus celebrations with students and returning alumni.',
+    addedAt: '2025-12-10'
+  },
+  {
+    id: 'v-005',
+    youtubeId: 'qBfPCK69Q3A',
+    title: 'Shurjan 4.0 — Day 1 Live Stream',
+    category: 'Reunions',
+    imageOverride: 'eventImages/shurjan1.webp',
+    description: 'Day 1 stage events and alumni gathering highlights from Shurjan 4.0 at GIET Gunupur.',
+    addedAt: '2025-11-15'
+  },
+  {
+    id: 'v-006',
+    youtubeId: 'HPYQtSiylQk',
+    title: 'Open Stage Campus Show',
+    category: 'Campus Life',
+    imageOverride: 'videos images/campus1.webp',
+    description: 'Short highlight clip from the student open stage event outside the CSE building.',
+    addedAt: '2025-10-28'
   }
 ];
 

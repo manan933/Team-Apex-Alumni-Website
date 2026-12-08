@@ -15,40 +15,43 @@ const STORAGE_KEYS = {
   SUBSCRIBERS: 'alumni_network_subscribers'
 };
 
-// Initialize LocalStorage with mock seeds if in mock mode
+// Initialize LocalStorage with verified GIET seeds and clear stale fake seeds if present
 function initLocalMockDB() {
-  if (!localStorage.getItem(STORAGE_KEYS.ALUMNI)) {
-    localStorage.setItem(STORAGE_KEYS.ALUMNI, JSON.stringify(INITIAL_ALUMNI));
-  }
-  if (!localStorage.getItem(STORAGE_KEYS.SUBMISSIONS)) {
-    localStorage.setItem(STORAGE_KEYS.SUBMISSIONS, JSON.stringify(INITIAL_SUBMISSIONS));
-  }
-  const storedVideos = localStorage.getItem(STORAGE_KEYS.VIDEOS);
-  if (!storedVideos) {
-    localStorage.setItem(STORAGE_KEYS.VIDEOS, JSON.stringify(INITIAL_VIDEOS));
-  } else if (storedVideos.includes('dQw4w9WgXcQ')) {
-    // Automatically sanitize and migrate any existing Rick Astley placeholder in localStorage
-    try {
-      const parsed = JSON.parse(storedVideos);
-      const migrated = parsed.map(v => v.youtubeId === 'dQw4w9WgXcQ' ? { ...v, youtubeId: 'vpW2sGlCtaE' } : v);
-      localStorage.setItem(STORAGE_KEYS.VIDEOS, JSON.stringify(migrated));
-    } catch (_) {
-      localStorage.setItem(STORAGE_KEYS.VIDEOS, JSON.stringify(INITIAL_VIDEOS));
+  const storedAlumni = localStorage.getItem(STORAGE_KEYS.ALUMNI);
+  if (!storedAlumni || storedAlumni.includes('Elena Rostova') || storedAlumni.includes('Marcus Vance')) {
+    let customRecords = [];
+    if (storedAlumni) {
+      try {
+        customRecords = JSON.parse(storedAlumni).filter(
+          a => a && !String(a.email || '').includes('rosto') && !String(a.email || '').includes('vance') && !String(a.uid || '').startsWith('alumni-0')
+        );
+      } catch (_) {
+        customRecords = [];
+      }
     }
+    localStorage.setItem(STORAGE_KEYS.ALUMNI, JSON.stringify([...INITIAL_ALUMNI, ...customRecords]));
   }
-  // Sanitize any stale broken Unsplash imageURL cached in mock localStorage
+
   const storedSubs = localStorage.getItem(STORAGE_KEYS.SUBMISSIONS);
-  if (storedSubs && storedSubs.includes('photo-1509391365360-2e959784a276')) {
-    try {
-      const parsed = JSON.parse(storedSubs);
-      const patched = parsed.map(s =>
-        s.imageURL === 'https://images.unsplash.com/photo-1509391365360-2e959784a276?auto=format&fit=crop&w=800&q=80'
-          ? { ...s, imageURL: 'images/news/giet-van-mahotsav-plantation.webp' }
-          : s
-      );
-      localStorage.setItem(STORAGE_KEYS.SUBMISSIONS, JSON.stringify(patched));
-    } catch (_) { /* ignore */ }
+  if (!storedSubs || storedSubs.includes('story-001') || storedSubs.includes('Elena Rostova') || storedSubs.includes('photo-1509391365360-2e959784a276')) {
+    let customSubs = [];
+    if (storedSubs) {
+      try {
+        customSubs = JSON.parse(storedSubs).filter(
+          s => s && !/^story-00[1-4]$/.test(String(s.id || ''))
+        );
+      } catch (_) {
+        customSubs = [];
+      }
+    }
+    localStorage.setItem(STORAGE_KEYS.SUBMISSIONS, JSON.stringify([...INITIAL_SUBMISSIONS, ...customSubs]));
   }
+
+  const storedVideos = localStorage.getItem(STORAGE_KEYS.VIDEOS);
+  if (!storedVideos || storedVideos.includes('vpW2sGlCtaE') || storedVideos.includes('dQw4w9WgXcQ') || storedVideos.includes('bTqVqk7FSmY')) {
+    localStorage.setItem(STORAGE_KEYS.VIDEOS, JSON.stringify(INITIAL_VIDEOS));
+  }
+
   if (!localStorage.getItem(STORAGE_KEYS.SUBSCRIBERS)) {
     localStorage.setItem(STORAGE_KEYS.SUBSCRIBERS, JSON.stringify([]));
   }
@@ -232,9 +235,6 @@ export async function getVideos(category = null) {
   if (isMockMode) {
     const raw = localStorage.getItem(STORAGE_KEYS.VIDEOS);
     let list = raw ? JSON.parse(raw) : INITIAL_VIDEOS;
-    if (list && Array.isArray(list)) {
-      list = list.map(v => v.youtubeId === 'dQw4w9WgXcQ' ? { ...v, youtubeId: 'vpW2sGlCtaE' } : v);
-    }
     if (category && category !== 'All') {
       list = list.filter(v => v.category === category);
     }
@@ -276,5 +276,14 @@ export async function subscribeNewsletter(email) {
  * Get impact stats
  */
 export async function getStats() {
+  if (isMockMode) {
+    const list = await getAlumni();
+    const hubs = new Set(list.map(a => String(a.city || '').split(',')[0].trim()).filter(Boolean));
+    return {
+      ...INITIAL_STATS,
+      totalAlumni: list.length || INITIAL_STATS.totalAlumni,
+      countriesRepresented: hubs.size || INITIAL_STATS.countriesRepresented
+    };
+  }
   return INITIAL_STATS;
 }

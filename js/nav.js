@@ -201,11 +201,7 @@ export function initGlobalNavUI() {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-  // Component-injected pages call initGlobalNavUI() via js/components.js once markup is in the DOM
-  const usesDynamicHeader = Boolean(document.getElementById('site-header-container'));
-  if (!usesDynamicHeader) {
-    initGlobalNavUI();
-  }
+  initGlobalNavUI();
 });
 
 /**

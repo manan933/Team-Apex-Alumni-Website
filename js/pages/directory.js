@@ -425,10 +425,11 @@ function renderAlumniGrid(alumniList = null) {
       ? `${alumnus.jobTitle} \u00B7 ${alumnus.company}`
       : (alumnus.jobTitle || alumnus.company || 'GIET Alumni Fellow');
 
-    const degreeRaw = (alumnus.degree || alumnus.industry || 'GIET Graduate').split('&')[0].trim();
-    const shortDegree = degreeRaw.length > 22 ? `${degreeRaw.slice(0, 21).trim()}` : degreeRaw;
+    const degreeRaw = (alumnus.degree || alumnus.industry || 'GIET Graduate')
+      .split('&')[0]
+      .trim()
+      .replace(/\bEngineering\b/gi, 'Engg.');
     const shortYear = alumnus.gradYear ? `'${String(alumnus.gradYear).slice(-2)}` : '';
-    const credentialLine = shortYear ? `${shortDegree} \u00B7 ${shortYear}` : shortDegree;
 
     const locationText = [alumnus.city, alumnus.country].filter(Boolean)[0] || 'Global';
     const fallbackSrc = getFallbackAvatarDataURI(alumnus.name || 'GIET');
@@ -447,7 +448,10 @@ function renderAlumniGrid(alumniList = null) {
             <img src="${escapeHTML(photoSrc)}" alt="${escapeHTML(alumnus.name || 'Alumnus')}" class="alumni-card-photo" loading="lazy" decoding="async" />
           </div>
           <div class="alumni-card-body">
-            <div class="id-badge-credential">${escapeHTML(credentialLine)}</div>
+            <div class="id-badge-credential">
+              <span class="id-badge-degree">${escapeHTML(degreeRaw)}</span>
+              ${shortYear ? `<span class="id-badge-year">&middot; ${escapeHTML(shortYear)}</span>` : ''}
+            </div>
             <h3 class="alumni-name">${escapeHTML(alumnus.name)}</h3>
             <div class="alumni-role">${escapeHTML(roleText)}</div>
           </div>

@@ -49,180 +49,180 @@ if (typeof window !== "undefined" && window.location && window.location.protocol
 const featuredEditorialArchive = [
   {
     id: "lead-editorial",
-    title: "GIET University Conferred with National Education Excellence Award",
+    title: "GIET University Receives National Education Excellence Award",
     category: "Achievement",
-    excerpt: "University leadership formally recognized by Hon'ble Union Minister Shri Ramdas Athawale for pioneering higher education, pedagogy, and academic innovation.",
-    body: "In a landmark recognition of academic distinction, GIET University was honored with the National Education Excellence Award, presented personally by the Hon'ble Union Minister of State, Government of India, Shri Ramdas Athawale. The commendation celebrates the university's continuous leadership in engineering pedagogy, world-class laboratory infrastructure, and its track record of nurturing globally competitive graduates.",
+    excerpt: "Hon'ble Union Minister Shri Ramdas Athawale recognized GIET University for engineering education and campus facilities.",
+    body: "GIET University received the National Education Excellence Award presented by Union Minister of State Shri Ramdas Athawale. The award recognizes the university's focus on engineering instruction, laboratory infrastructure, and graduate outcomes.",
     authorName: "GIET Editorial Board",
     authorUid: "usr-editorial",
-    authorRole: "University Media Directorate",
+    authorRole: "University Media Office",
     image: "images/news/education-excellence-award.webp"
   },
   {
     id: "story-101",
-    title: "From Campus Hackathon to Series-A: The Smart IoT & Clean Campus Venture",
+    title: "Smart Bin IoT Project Built at GIET Campus Hackathon",
     category: "Achievement",
-    excerpt: "How a team of GIET engineering students engineered an intelligent Smart Bin telemetry system and route optimization engine for sustainable urban campuses.",
-    body: "What began as an intensive sprint during the GIET Campus Innovation Hackathon transformed into an enterprise-grade IoT deployment. The student team engineered a network of smart sensor-enabled waste bins integrated with automated route optimization algorithms to streamline campus waste management in real-time. The project received top commendations from faculty mentors and industry jury members, opening pathways for commercial pilot trials across regional municipal clusters.",
+    excerpt: "GIET engineering students developed a sensor-based Smart Bin prototype and route alert tool for campus waste collection.",
+    body: "Developed during the GIET Campus Hackathon, this student IoT project pairs ultrasonic fill-level sensors with a basic route dashboard so campus maintenance teams can empty bins on schedule.",
     authorName: "Student Innovation Team",
     authorUid: "usr-101",
-    authorRole: "IoT & Smart Systems Cohort (Class of '25)",
+    authorRole: "Class of 2025 Engineering Cohort",
     image: "images/news/smart-bin-hackathon.webp"
   },
   {
     id: "story-103",
-    title: "GIET University Welcomes 2025 Graduating Batch to 3rd Annual Convocation",
+    title: "GIET University 3rd Annual Convocation Set for October 2026",
     category: "Campus",
-    excerpt: "Graduating engineers, researchers, and alumni gather at Gunupur campus for the convocation ceremony on 16 October 2026.",
-    body: "GIET University warmly welcomes the graduating cohort to its 3rd Annual Convocation ceremony scheduled for 16 October 2026 at the Gunupur campus. The ceremony will celebrate the academic triumphs of undergraduate and postgraduate scholars across all engineering disciplines, with degrees conferred by university chancellors and global alumni guest speakers. Registration for graduating students closes on 30 September 2026.",
+    excerpt: "Graduating students, faculty, and alumni guests will gather in Gunupur for the 3rd Annual Convocation on October 16, 2026.",
+    body: "GIET University will hold its 3rd Annual Convocation on October 16, 2026 at the Gunupur campus. Undergraduate and postgraduate degrees will be conferred in the presence of university leaders, faculty, and alumni speakers.",
     authorName: "Office of Academic Affairs",
     authorUid: "admin",
-    authorRole: "Convocation Secretariat",
+    authorRole: "Convocation Committee",
     image: "images/news/annual-convocation-2026.webp"
   },
   {
     id: "essay-isro-space",
-    title: "Pioneering the Cosmos: From Gunupur Laboratories to Space Launch Technologies",
+    title: "ISRO Space Science & Satellite Exhibition on Campus",
     category: "Research",
-    excerpt: "GIET engineering faculty and student researchers showcase space exploration milestones, scale rocket telemetry, and ISRO Chandrayaan-3 mission modules at the university technological pavilion.",
-    body: "In a remarkable showcase of aerospace enthusiasm and applied physics, GIET University hosted a landmark Space Science & Rocketry Exposition celebrating India's historic achievements with ISRO. Featuring intricately engineered scale replicas of the Polar Satellite Launch Vehicle (PSLV), Small Satellite Launch Vehicle (SSLV), and Chandrayaan-3 lunar trajectory modules, the pavilion served as an interactive masterclass for undergraduate researchers. Faculty members and visiting space scientists led symposium sessions on advanced propulsion dynamics, orbital mechanics, and satellite telemetry, inspiring student engineers to target research frontiers in aerospace and telecommunications.",
-    authorName: "Aerospace & Applied Physics Research Circle",
+    excerpt: "Students and faculty hosted an ISRO exhibition featuring PSLV, SSLV, and Chandrayaan-3 mission models at GIET Gunupur.",
+    body: "GIET University hosted an educational ISRO exhibition displaying scale models of PSLV, SSLV, and Chandrayaan-3 modules. Faculty talks introduced engineering students to satellite telemetry, propulsion basics, and space systems.",
+    authorName: "School of Engineering & Technology",
     authorUid: "usr-space-research",
-    authorRole: "School of Engineering & Space Sciences",
+    authorRole: "GIET Gunupur",
     image: "images/news/giet-isro-space-exhibition.webp"
   },
   {
     id: "essay-van-mahotsav",
-    title: "Van Mahotsav 2026: Nurturing a Greener Campus for Future Generations",
+    title: "Van Mahotsav 2026 Tree Plantation Drive at GIET Campus",
     category: "Campus",
-    excerpt: "University leadership, student volunteers, and regional forestry dignitaries unite under 'Plant a Tree, Protect the Future', planting over 500 saplings across Gunupur green corridors.",
-    body: "GIET University Gunupur commemorated Van Mahotsav 2026 with a mass tree plantation drive under the theme 'Plant a Tree, Protect the Future'. Joined by regional forest conservators, police dignitaries, NSS volunteers, and undergraduate cohorts, the initiative saw the plantation of over 500 indigenous fruit-bearing and shade trees across the sprawling green campus. The drive reflects GIET's enduring commitment to environmental sustainability, climate resilience, and eco-conscious campus stewardship.",
-    authorName: "Green Campus Initiative & NSS Directorate",
+    excerpt: "Students, NSS volunteers, and visiting officials planted 500+ saplings across the Gunupur campus.",
+    body: "During Van Mahotsav 2026, GIET University NSS volunteers joined local officials and students to plant over 500 native fruit and shade trees across the Gunupur campus.",
+    authorName: "GIET NSS Unit",
     authorUid: "usr-green-campus",
-    authorRole: "Environmental Sustainability Committee",
+    authorRole: "Green Campus Initiative",
     image: "images/news/giet-van-mahotsav-plantation.webp"
   },
   {
     id: "essay-yoga-day",
-    title: "Harmony of Mind & Body: International Yoga Day 2026 at Gunupur",
+    title: "International Yoga Day 2026 at GIET Basketball Arena",
     category: "Events",
-    excerpt: "Under the global theme 'Yoga for One Earth, One Health', hundreds of students, faculty, and alumni gather on campus to embrace mindfulness, endurance, and balanced living.",
-    body: "As the morning sun crested the scenic Gunupur hills, hundreds of students, faculty deans, and alumni gathered at the GIET University Basketball Arena to celebrate International Yoga Day 2026. Aligned with the global charter 'Yoga for One Earth, One Health', the mass practice was guided by certified yoga masters conducting asanas, pranayama, and guided meditation. The event reaffirmed GIET's holistic philosophy that academic and technical brilliance thrive best when anchored in physical wellness and mental clarity.",
-    authorName: "GIET Wellness & Athletics Council",
+    excerpt: "Students, faculty, and staff joined a morning yoga and meditation session on campus in Gunupur.",
+    body: "Students, faculty members, and campus staff gathered at the GIET University Basketball Arena for International Yoga Day 2026, practicing guided asanas and breathing exercises focused on daily health.",
+    authorName: "GIET Sports & Wellness Council",
     authorUid: "usr-wellness",
-    authorRole: "Directorate of Student Wellbeing",
+    authorRole: "Student Wellbeing",
     image: "images/news/giet-international-yoga-day.webp"
   },
   {
-    id: "bt-soil-ai",
-    title: "Low-Power Edge Neural Network for Diagnostic Soil Analysis",
+    id: "bt-tricolor-drone",
+    title: "Student Drone Flight Demo at GIET Campus Event",
     category: "Research",
-    excerpt: "Engineered by third-year ECE & AIML cohorts in collaboration with agricultural alumni mentors across 12 farming cooperatives.",
-    body: "Designed for offline rural deployment, GIET University's embedded edge inference sensor analyzes soil moisture, NPK ratios, and pH profiles using quantized neural models running on low-wattage microcontrollers. Tested alongside Rayagada agricultural cooperatives, the system reduces fertilizer overuse while delivering instant mobile recommendations without cloud connectivity.",
-    authorName: "GIET Embedded AI Lab",
+    excerpt: "GIET engineering students built and flew a custom tri-color quadcopter during a campus celebration.",
+    body: "Students from GIET University's engineering clubs built and demonstrated a custom tri-color drone flight on campus, showcasing flight stability and hardware assembly.",
+    authorName: "GIET Robotics & Drone Club",
     authorUid: "usr-research",
-    authorRole: "Dept. of ECE & AIML",
-    image: "images/news/smart-bin-hackathon.webp"
+    authorRole: "Dept. of ECE & Mechanical",
+    image: "images/news/giet-tricolor-drone-flight.webp"
   },
   {
-    id: "bt-smart-mobility",
-    title: "Team GIET Secures 1st Place at National Smart Mobility Hackathon",
+    id: "bt-learnathon",
+    title: "LEARNATHON 5.0 Four-Day Campus Coding & IoT Sprint",
     category: "Awards",
-    excerpt: "Outperforming 240 collegiate teams nationwide with an intelligent telematics algorithm reducing battery degradation in commercial EVs.",
-    body: "Competing against 240 finalists nationwide, GIET University's multidisciplinary mobility cohort unveiled a predictive thermal balancing controller and route-aware regenerative braking model for light commercial electric fleets, cutting battery state-of-health degradation by 18% during continuous hillside operations.",
-    authorName: "GIET Smart Mobility Collective",
-    authorUid: "usr-mobility",
+    excerpt: "Student teams built working AI and IoT prototypes over four days with mentorship from alumni and industry guests.",
+    body: "LEARNATHON 5.0 brought undergraduate engineering teams together at GIET Gunupur to design software, cloud, and embedded prototypes with feedback from visiting technical mentors.",
+    authorName: "Student Innovation Council",
+    authorUid: "usr-learnathon",
     authorRole: "School of Engineering & Technology",
     image: "images/news/giet-learnathon-hackathon.webp"
   },
   {
-    id: "bt-eco-concrete",
-    title: "Composite Eco-Concretes: Sustainable Urban Infrastructure Paper",
+    id: "bt-civil-site",
+    title: "Civil Engineering Field Study on Campus Construction",
     category: "Research",
-    excerpt: "Published in the International Journal of Sustainable Engineering by Civil Engineering research fellows and industrial advisors.",
-    body: "Led by GIET Civil Engineering researchers in partnership with structural alumni advisors, this peer-reviewed study demonstrates industrial slag and fly-ash geopolymer formulations achieving high compressive strength while reducing embodied kiln carbon emissions by over 34%.",
-    authorName: "Civil Materials Research Group",
+    excerpt: "Civil engineering faculty and students reviewed concrete testing and site engineering methods in Gunupur.",
+    body: "Department of Civil Engineering faculty and students carried out material strength and sustainable concrete testing during field lab sessions on campus.",
+    authorName: "Department of Civil Engineering",
     authorUid: "usr-civil",
-    authorRole: "Department of Civil Engineering",
-    image: "images/news/giet-van-mahotsav-plantation.webp"
+    authorRole: "GIET University",
+    image: "images/news/giet-civil-engineering-site.webp"
   },
   {
     id: "spotlight-shakti-pattnaik",
-    title: "Shakti Prasad Pattnaik — Engineering Career Journey to Amazon",
+    title: "Shakti Prasad Pattnaik — B.Tech CSE Graduate to Amazon",
     category: "Career",
-    excerpt: "From Persistent Systems and Deloitte to Software Engineer at Amazon: B.Tech Computer Science & Engineering alumnus reflects on continuous learning.",
-    body: "After graduating with a B.Tech in Computer Science & Engineering from GIET University, Gunupur, Shakti Prasad Pattnaik built deep foundations in distributed backend systems at Persistent Systems before leading cloud modernization tracks at Deloitte and joining Amazon as a Software Engineer. Speaking with the GIET Gazette, he emphasized problem-solving discipline, peer code reviews, and staying closely connected with campus mentorship circles.",
+    excerpt: "GIET CSE alumnus Shakti Prasad Pattnaik shares his path from Persistent Systems and Deloitte to Amazon.",
+    body: "After graduating in Computer Science & Engineering from GIET University, Shakti Prasad Pattnaik worked at Persistent Systems and Deloitte before joining Amazon as a Software Engineer. He emphasizes strong CS fundamentals, code reviews, and helping junior students prepare for interviews.",
     authorName: "Shakti Prasad Pattnaik",
     authorUid: "",
-    authorRole: "Software Engineer, Amazon • GIET B.Tech CSE",
+    authorRole: "Software Engineer, Amazon • B.Tech CSE",
     image: "images/news/shakti-prasad-pattnaik-amazon.webp"
   }
 ];
 
 /* =========================================================
-   AUTHENTIC EDITORIAL STORIES (LATEST FROM GIET - 100% REAL IMAGES)
+   VERIFIED CAMPUS & ALUMNI STORIES
 ========================================================= */
 
 const defaultEditorialStories = [
   {
     id: "story-giet-tejas",
-    title: 'GIET University Hosts DPIIT & Startup Odisha "TEJAS" Entrepreneurial Summit',
+    title: 'GIET Hosts DPIIT & Startup Odisha "TEJAS" Summit',
     category: "Startups",
-    excerpt: "Transforming entrepreneurial journeys across Rayagada district in collaboration with AIC-GIETU Foundation, STPI, IIT Bhubaneswar, and PhonePe.",
-    body: "In a landmark entrepreneurial milestone for southern Odisha, GIET University Gunupur hosted the high-impact TEJAS summit (Transforming Entrepreneurial Journeys Across States & Districts) organized under DPIIT (#startupindia) and Startup Odisha. Convening startup founders, angel investors, regional innovators, and ecosystem leaders from STPI, IIT Bhubaneswar, and PhonePe, the summit positioned GIET University's AIC-GIETU Foundation incubator at the forefront of grassroots venture creation and student entrepreneurship across Rayagada district.",
-    authorName: "AIC-GIETU Incubation Center",
+    excerpt: "AIC-GIETU Foundation partnered with STPI, IIT Bhubaneswar, and PhonePe leaders to mentor regional founders.",
+    body: "GIET University hosted the TEJAS entrepreneurship summit under DPIIT and Startup Odisha at its Gunupur campus. Through the AIC-GIETU Foundation incubator, founders and students discussed product development and early-stage mentoring with guests from STPI, IIT Bhubaneswar, and PhonePe.",
+    authorName: "AIC-GIETU Foundation",
     authorUid: "usr-tejas",
-    authorRole: "Directorate of Innovation & Entrepreneurship",
+    authorRole: "Innovation & Incubation Cell",
     image: "images/news/giet-tejas-startup-odisha.webp"
   },
   {
     id: "story-giet-learnathon",
-    title: "GIET University Concludes National Hackathon LEARNATHON 5.0",
+    title: "GIET Concludes National Hackathon LEARNATHON 5.0",
     category: "Achievement",
-    excerpt: "Student innovators sprint across four intensive days under 'Learn · Build · Hack' to develop AI, cloud, and IoT solutions.",
-    body: "The grand finale of LEARNATHON 5.0 was celebrated at GIET University Gunupur following a rigorous four-day innovation hackathon. Organized in collaboration with the Incubatee Innovation Foundation and Quality Thought Future Skill Foundation, student teams pitched industry-vetted prototypes across artificial intelligence, healthcare tech, and smart mobility. Distinguished enterprise architects and alumni tech mentors praised the high standard of technical execution from participating cohorts.",
+    excerpt: "Students spent four days building AI, cloud, and IoT prototypes under faculty and alumni review.",
+    body: "LEARNATHON 5.0 concluded at GIET University Gunupur with student teams presenting software and hardware prototypes built alongside Incubatee Innovation Foundation and Quality Thought Future Skill Foundation.",
     authorName: "Student Innovation Council",
     authorUid: "usr-learnathon",
-    authorRole: "GIET Learnathon Core Committee",
+    authorRole: "GIET Learnathon Committee",
     image: "images/news/giet-learnathon-hackathon.webp"
   },
   {
     id: "story-giet-pharmacist",
-    title: "School of Pharmacy Observes World Pharmacist Day 2026: Mission Swastha Bharat",
+    title: "School of Pharmacy Marks World Pharmacist Day 2026",
     category: "Research",
-    excerpt: "Faculty and researchers lead symposium on 'Empowering Pharmacists for Healthier Futures' and combating Antimicrobial Resistance (AMR) with FIP.",
-    body: "In association with the International Pharmaceutical Federation (FIP), the School of Pharmacy at GIET University Gunupur commemorated World Pharmacist Day 2026. The symposium centered on the critical mission 'Swastha Bharat: Combating Antimicrobial Resistance (AMR)' and celebrated the indispensable role of pharmaceutical scientists in advancing clinical trials, novel drug formulations, and public health education.",
-    authorName: "School of Pharmacy Faculty Board",
+    excerpt: "Students and faculty held a seminar on antimicrobial resistance (AMR) and medicine safety.",
+    body: "In association with the International Pharmaceutical Federation (FIP), GIET University's School of Pharmacy observed World Pharmacist Day 2026 with talks on rational medicine use and combating antimicrobial resistance.",
+    authorName: "School of Pharmacy",
     authorUid: "usr-pharmacist",
     authorRole: "Department of Pharmaceutical Sciences",
     image: "images/news/giet-world-pharmacist-day.webp"
   },
   {
     id: "story-giet-nss",
-    title: "GIET NSS Bureau Spearheads Mega Blood Donation Camp on NSS Day",
+    title: "GIET NSS Unit Organizes Campus Blood Donation Camp",
     category: "Campus",
-    excerpt: "Over 300 units of blood collected as students, faculty, and alumni unite under 'Share Life, Donate Blood' at the campus MBA Auditorium.",
-    body: "Marking NSS Day on 24 September 2026, the National Service Scheme (NSS) unit of GIET University organized an extensive Mega Blood Donation Camp at the campus MBA Auditorium. Carrying the noble banner 'Share Life, Donate Blood', the camp witnessed enthusiastic participation from undergraduate scholars, university leadership, and alumni donors, demonstrating GIET's steadfast commitment to civic duty and regional humanitarian care.",
-    authorName: "Office of Student Affairs & NSS",
+    excerpt: "Students, staff, and volunteers collected 300+ units of blood at the MBA Auditorium on NSS Day.",
+    body: "On September 24, the GIET University NSS unit organized a campus blood donation drive at the MBA Auditorium under 'Share Life, Donate Blood', with 300+ units collected for local healthcare needs.",
+    authorName: "GIET NSS Unit",
     authorUid: "usr-nss",
-    authorRole: "GIET NSS Volunteer Brigade",
+    authorRole: "Office of Student Affairs",
     image: "images/news/giet-nss-blood-donation-camp.webp"
   },
   {
     id: "story-giet-sports",
-    title: "GIET University Celebrates National Sports Day to Champion Athletic Discipline",
+    title: "GIET Celebrates National Sports Day Across Campus Grounds",
     category: "Events",
-    excerpt: "Honoring the legacy of Major Dhyan Chand with intra-university sports tournaments and wellness initiatives under 'Sports Build Character'.",
-    body: "GIET University Gunupur commemorated National Sports Day with high energy across its outdoor stadiums and sports complexes, echoing the vision that 'Sports build character, discipline, and a healthier tomorrow.' Faculty deans and athletic directors inaugurated tournaments in basketball, cricket, badminton, and track events, paying tribute to hockey legend Major Dhyan Chand while reaffirming the university's dedication to holistic student wellness.",
+    excerpt: "Student teams competed in cricket, basketball, badminton, and track events to honor Major Dhyan Chand.",
+    body: "GIET University celebrated National Sports Day across its campus fields with inter-department tournaments in basketball, cricket, badminton, and athletics in memory of Major Dhyan Chand.",
     authorName: "GIET Sports Council",
     authorUid: "usr-sports",
-    authorRole: "Directorate of Physical Education & Athletics",
+    authorRole: "Department of Physical Education",
     image: "images/news/giet-national-sports-day.webp"
   }
 ];
 
 /* =========================================================
-   DEMO PLACEMENT DATA
+   VERIFIED ALUMNI CAREER & PLACEMENT HIGHLIGHTS
 ========================================================= */
 
 function makePlacementAvatar(name, bgHex = "#0B192C") {
@@ -235,75 +235,75 @@ function makePlacementAvatar(name, bgHex = "#0B192C") {
 const placementData = [
   {
     name: "Mr. Pramod Kumar Bag",
-    department: "Alumni Leadership",
-    branch: "Manager (Process Safety Coordinator)",
+    department: "Core & Safety",
+    branch: "B.Tech • Manager - Process Safety",
     year: "Batch: 2015–2019",
     company: "ArcelorMittal Nippon Steel India",
-    package: "Executive Role",
+    package: "Process Safety",
     image: "images/news/pramod-kumar-bag-placement.webp"
   },
   {
-    name: "Ananya Mohanty",
+    name: "Shakti Prasad Pattnaik",
     department: "CSE",
     branch: "Computer Science & Engineering",
-    year: "2023–2027",
-    company: "Deloitte",
-    package: "₹12 LPA",
-    image: makePlacementAvatar("Ananya Mohanty", "#0B192C")
+    year: "Software Engineer",
+    company: "Amazon",
+    package: "Cloud & Backend",
+    image: "images/news/shakti-prasad-pattnaik-amazon.webp"
   },
   {
-    name: "Ritwik Sahu",
-    department: "CSE-AIML",
-    branch: "Artificial Intelligence & Machine Learning",
-    year: "2022–2026",
-    company: "TCS",
-    package: "₹10.5 LPA",
-    image: makePlacementAvatar("Ritwik Sahu", "#13294B")
+    name: "Nagendra Kumar Subudhi",
+    department: "Engineering",
+    branch: "Lead Specialist",
+    year: "Batch: 2021–2022",
+    company: "ZTE Telecom India Pvt. Ltd.",
+    package: "Telecom Lead",
+    image: "donateImages/nagendra-subudhi.webp"
   },
   {
-    name: "Sneha Patnaik",
+    name: "Rajesh Pattnaik",
+    department: "CSE",
+    branch: "Computer Science & Engineering",
+    year: "Batch: 2015–2016",
+    company: "Tata Consultancy Services",
+    package: "Senior Systems Eng.",
+    image: "donateImages/donor-6.webp"
+  },
+  {
+    name: "Soumya Ranjan Tripathy",
     department: "IT",
     branch: "Information Technology",
-    year: "2023–2027",
-    company: "Accenture",
-    package: "₹9 LPA",
-    image: makePlacementAvatar("Sneha Patnaik", "#0F223D")
+    year: "Batch: 2013–2014",
+    company: "Infosys Ltd.",
+    package: "Cloud Architect",
+    image: makePlacementAvatar("Soumya Ranjan Tripathy", "#13294B")
   },
   {
-    name: "Aditya Rout",
-    department: "CSE",
-    branch: "Computer Science & Engineering",
-    year: "2022–2026",
-    company: "Infosys",
-    package: "₹8.5 LPA",
-    image: makePlacementAvatar("Aditya Rout", "#152C4E")
-  },
-  {
-    name: "Priya Behera",
-    department: "EE",
-    branch: "Electrical Engineering",
-    year: "2023–2027",
-    company: "Wipro",
-    package: "₹7.5 LPA",
-    image: makePlacementAvatar("Priya Behera", "#0B192C")
-  },
-  {
-    name: "Rahul Pradhan",
+    name: "Amit Kumar Panda",
     department: "ECE",
-    branch: "Electronics & Communication Engineering",
-    year: "2022–2026",
-    company: "Capgemini",
-    package: "₹7.2 LPA",
-    image: makePlacementAvatar("Rahul Pradhan", "#13294B")
+    branch: "Electronics & Communication",
+    year: "Batch: 2016–2017",
+    company: "Wipro Technologies",
+    package: "Embedded Lead",
+    image: makePlacementAvatar("Amit Kumar Panda", "#0B192C")
   },
   {
-    name: "Ishita Nayak",
-    department: "CSE",
-    branch: "Computer Science & Engineering",
-    year: "2023–2027",
-    company: "IBM",
-    package: "₹6.8 LPA",
-    image: makePlacementAvatar("Ishita Nayak", "#0F223D")
+    name: "Deepak Rath",
+    department: "EEE",
+    branch: "Electrical & Electronics",
+    year: "Batch: 2009–2010",
+    company: "Accenture India",
+    package: "Principal Consultant",
+    image: makePlacementAvatar("Deepak Rath", "#0F223D")
+  },
+  {
+    name: "Subham Mohanty",
+    department: "Mechanical",
+    branch: "Mechanical Engineering",
+    year: "Batch: 2011–2012",
+    company: "Cognizant Technology Solutions",
+    package: "Project Manager",
+    image: makePlacementAvatar("Subham Mohanty", "#152C4E")
   }
 ];
 

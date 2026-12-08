@@ -545,9 +545,21 @@
   text-transform: uppercase;
   color: #9A6B22;
   margin-bottom: 4px;
-  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+
+.id-badge-degree {
   overflow: hidden;
   text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.id-badge-year {
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 
 .alumni-name {
