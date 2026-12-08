@@ -665,7 +665,7 @@
 .donor-details-card {
   max-width: 520px;
   border-radius: var(--radius-md);
-  padding: var(--space-7);
+  padding: var(--space-8);
   background: #FFFFFF;
   border: 1px solid var(--color-border-warm);
   box-shadow: 0 20px 40px rgba(15, 43, 72, 0.18);

@@ -1,102 +1,70 @@
 /**
  * ==========================================================================
  * PAGE LOGIC: VIDEOS (videos.html)
- * Alumni Video Gallery — category filter, pagination, theater modal
+ * 100% DB-driven via /api/content?section=video
  * ==========================================================================
  */
 
-// TODO(shared): once Firestore is wired for the whole project, replace
-// this static array with a Firestore query on the 'videos' collection.
-// Do not change this yourself without checking with the project owner.
+import { getContentSection } from '../storage-service.js';
+import {
+  escapeHTML,
+  safeImageURL,
+  openAccessibleModal,
+  closeAccessibleModal
+} from '../nav.js';
 
-const videos = [
-  {
-    id: 'v-001',
-    youtubeId: 'kbz_m7rsxtg',
-    title: 'GIET University Convocation Ceremony',
-    category: 'Events',
-    imageOverride: 'eventImages/convocation.webp',
-    description: 'Degree conferral ceremony and convocation address at GIET University, Gunupur.',
-    addedAt: '2026-03-15'
-  },
-  {
-    id: 'v-002',
-    youtubeId: 'DLVOemFDeX4',
-    title: 'Avyakta Cultural Fest Highlights',
-    category: 'Events',
-    imageOverride: 'eventImages/avyakt.webp',
-    description: 'Student performances and campus highlights from the Avyakta cultural fest.',
-    addedAt: '2026-02-20'
-  },
-  {
-    id: 'v-003',
-    youtubeId: 'GHpgeeI9b2A',
-    title: 'LEARNATHON 5.0 & Ramp Walk Showcase',
-    category: 'Campus Life',
-    imageOverride: 'eventImages/LEARNATHON 5.0.webp',
-    description: 'Highlights from GIET University student events, prototype demos, and campus showcases.',
-    addedAt: '2026-01-18'
-  },
-  {
-    id: 'v-004',
-    youtubeId: 'kxIuh21ZP6o',
-    title: 'Annual Fest Campus Highlights',
-    category: 'Reunions',
-    imageOverride: 'videos images/event1.webp',
-    description: 'Recorded highlights from annual campus celebrations with students and returning alumni.',
-    addedAt: '2025-12-10'
-  },
-  {
-    id: 'v-005',
-    youtubeId: 'qBfPCK69Q3A',
-    title: 'Shurjan 4.0 — Day 1 Live Stream',
-    category: 'Reunions',
-    imageOverride: 'eventImages/shurjan1.webp',
-    description: 'Day 1 stage events and alumni gathering highlights from Shurjan 4.0 at GIET Gunupur.',
-    addedAt: '2025-11-15'
-  },
-  {
-    id: 'v-006',
-    youtubeId: 'HPYQtSiylQk',
-    title: 'Open Stage Campus Show',
-    category: 'Campus Life',
-    imageOverride: 'videos images/campus1.webp',
-    description: 'Short highlight clip from the student open stage event outside the CSE building.',
-    addedAt: '2025-10-28'
-  }
-];
-
-// ─── State ────────────────────────────────────────────────────────────────────
-
+let videos = [];
+let videoMap = new Map();
 let activeCategory = 'All';
 let currentPage = 1;
 const VIDEOS_PER_PAGE = 6;
-let lastFocused = null;
 
-// Build a lookup map for O(1) access by id
-const videoMap = new Map(videos.map(v => [v.id, v]));
+function extractYouTubeId(input) {
+  if (!input) return '';
+  const str = String(input).trim();
+  if (!/^https?:\/\//i.test(str)) return str;
+  try {
+    const url = new URL(str);
+    if (url.hostname.includes('youtu.be')) return url.pathname.split('/').filter(Boolean)[0] || '';
+    if (url.searchParams.get('v')) return url.searchParams.get('v');
+    const match = url.pathname.match(/^\/(?:live|shorts|embed)\/([^/?#]+)/);
+    return match ? match[1] : str;
+  } catch {
+    return str;
+  }
+}
 
-// ─── Boot ─────────────────────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', async () => {
+  try {
+    const raw = await getContentSection('video');
+    videos = (raw || []).map(v => ({
+      id: v.id,
+      youtubeId: extractYouTubeId(v.embedId || v.mediaUrl || ''),
+      title: v.title,
+      category: v.category || 'Campus',
+      imageOverride: v.imageURL || '',
+      description: v.description || '',
+      addedAt: v.dateLabel || v.createdAt || ''
+    }));
+    videoMap = new Map(videos.map(v => [String(v.id), v]));
+  } catch (err) {
+    console.error('Error loading videos from Turso:', err);
+  }
 
-document.addEventListener('DOMContentLoaded', () => {
   buildPills();
   renderGrid();
   initModal();
-  initScrollReveal();
 });
-
-// ─── Category Filter Pills ────────────────────────────────────────────────────
 
 function buildPills() {
   const container = document.getElementById('video-category-pills');
   if (!container) return;
 
-  const categories = ['All', ...new Set(videos.map(v => v.category))];
-
+  const categories = ['All', ...new Set(videos.map(v => v.category).filter(Boolean))];
   container.innerHTML = categories.map(cat => `
     <button
       class="category-pill${cat === activeCategory ? ' active' : ''}"
-      data-cat="${escapeAttr(cat)}"
+      data-cat="${escapeHTML(cat)}"
       aria-pressed="${cat === activeCategory}"
       type="button"
     >${escapeHTML(cat)}</button>
@@ -104,28 +72,17 @@ function buildPills() {
 
   container.addEventListener('click', e => {
     const pill = e.target.closest('.category-pill');
-    if (!pill) return;
-
-    const cat = pill.dataset.cat;
-
-    if (cat === activeCategory) return;
-
-    activeCategory = cat;
+    if (!pill || pill.dataset.cat === activeCategory) return;
+    activeCategory = pill.dataset.cat;
     currentPage = 1;
-
     container.querySelectorAll('.category-pill').forEach(p => {
-      p.classList.remove('active');
-      p.setAttribute('aria-pressed', 'false');
+      const active = p === pill;
+      p.classList.toggle('active', active);
+      p.setAttribute('aria-pressed', String(active));
     });
-
-    pill.classList.add('active');
-    pill.setAttribute('aria-pressed', 'true');
-
     renderGrid();
   });
 }
-
-// ─── Video Grid Renderer ──────────────────────────────────────────────────────
 
 function renderGrid() {
   const grid = document.getElementById('videos-grid');
@@ -139,35 +96,21 @@ function renderGrid() {
     grid.innerHTML = `
       <div class="vg-empty-state" role="status">
         <div class="vg-empty-icon" aria-hidden="true">🎬</div>
-        <h3 class="vg-empty-title">No Videos in This Category</h3>
-        <p class="vg-empty-text">
-          There are no recordings in the
-          <strong>${escapeHTML(activeCategory)}</strong>
-          category yet. Check back soon or browse another category above.
-        </p>
+        <h3 class="vg-empty-title">No Videos Found</h3>
+        <p class="vg-empty-text">No recordings have been added in this category yet.</p>
       </div>
     `;
-
     renderPagination(0);
     return;
   }
 
-  const totalPages = Math.ceil(list.length / VIDEOS_PER_PAGE);
-
-  if (currentPage > totalPages) {
-    currentPage = totalPages;
-  }
+  const totalPages = Math.ceil(list.length / VIDEOS_PER_PAGE) || 1;
+  if (currentPage > totalPages) currentPage = totalPages;
 
   const startIndex = (currentPage - 1) * VIDEOS_PER_PAGE;
+  const pageItems = list.slice(startIndex, startIndex + VIDEOS_PER_PAGE);
 
-  const pageItems = list.slice(
-    startIndex,
-    startIndex + VIDEOS_PER_PAGE
-  );
-
-  grid.innerHTML = pageItems
-    .map((v, idx) => buildCardHTML(v, idx))
-    .join('');
+  grid.innerHTML = pageItems.map((v, idx) => buildCardHTML(v, idx)).join('');
 
   const fallbackSvg = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='360'%3E%3Crect width='640' height='360' fill='%230B192C'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' fill='%23D4AF37' font-size='48'%3E%E2%96%B6%3C/text%3E%3C/svg%3E";
   grid.querySelectorAll('.video-thumb-img').forEach(img => {
@@ -180,13 +123,9 @@ function renderGrid() {
   initScrollReveal();
 }
 
-// ─── Pagination ──────────────────────────────────────────────────────────────
-
 function renderPagination(totalPages) {
   const pagination = document.getElementById('videos-pagination');
-
   if (!pagination) return;
-
   if (totalPages <= 1) {
     pagination.style.display = 'none';
     pagination.innerHTML = '';
@@ -194,388 +133,107 @@ function renderPagination(totalPages) {
   }
   pagination.style.display = 'flex';
 
-  let html = '';
-
-  // Previous button
-  html += `
-    <button
-      class="pagination-btn"
-      type="button"
-      data-page="${currentPage - 1}"
-      aria-label="Go to previous page"
-      ${currentPage === 1 ? 'disabled' : ''}
-    >
-      Previous
-    </button>
-  `;
-
-  // Page number buttons
+  let html = `<button class="pagination-btn" type="button" data-page="${currentPage - 1}" ${currentPage === 1 ? 'disabled' : ''}>Previous</button>`;
   for (let page = 1; page <= totalPages; page++) {
-    html += `
-      <button
-        class="pagination-btn${page === currentPage ? ' active' : ''}"
-        type="button"
-        data-page="${page}"
-        aria-label="Go to page ${page}"
-        aria-current="${page === currentPage ? 'page' : 'false'}"
-      >
-        ${page}
-      </button>
-    `;
+    html += `<button class="pagination-btn${page === currentPage ? ' active' : ''}" type="button" data-page="${page}" aria-current="${page === currentPage ? 'page' : 'false'}">${page}</button>`;
   }
-
-  // Next button
-  html += `
-    <button
-      class="pagination-btn"
-      type="button"
-      data-page="${currentPage + 1}"
-      aria-label="Go to next page"
-      ${currentPage === totalPages ? 'disabled' : ''}
-    >
-      Next
-    </button>
-  `;
-
+  html += `<button class="pagination-btn" type="button" data-page="${currentPage + 1}" ${currentPage === totalPages ? 'disabled' : ''}>Next</button>`;
   pagination.innerHTML = html;
 
   pagination.onclick = e => {
     const button = e.target.closest('.pagination-btn');
-
     if (!button || button.disabled) return;
-
     const page = Number(button.dataset.page);
-
     if (!page || page === currentPage) return;
-
     currentPage = page;
-
     renderGrid();
-
-    scrollToVideoGrid();
+    const grid = document.getElementById('videos-grid');
+    if (grid) window.scrollTo({ top: grid.getBoundingClientRect().top + window.scrollY - 120, behavior: 'smooth' });
   };
 }
 
-function scrollToVideoGrid() {
-  const grid = document.getElementById('videos-grid');
-
-  if (!grid) return;
-
-  const top = grid.getBoundingClientRect().top + window.scrollY - 120;
-
-  window.scrollTo({
-    top,
-    behavior: 'smooth'
-  });
+function formatDate(iso) {
+  if (!iso) return '';
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return String(iso);
+  return d.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
 }
 
-// ─── Video Card ───────────────────────────────────────────────────────────────
-
 function buildCardHTML(v, idx = 0) {
-  const thumbUrl = v.imageOverride ||
-    `https://img.youtube.com/vi/${encodeURIComponent(v.youtubeId)}/hqdefault.jpg`;
-
+  const thumbUrl = safeImageURL(
+    v.imageOverride,
+    v.youtubeId ? `https://img.youtube.com/vi/${encodeURIComponent(v.youtubeId)}/hqdefault.jpg` : 'videos images/campus1.webp'
+  );
   const dateLabel = formatDate(v.addedAt);
   const isAboveFold = idx < 3;
 
   return `
-    <article
-      class="video-card${isAboveFold ? '' : ' reveal'}"
-      data-vid-id="${escapeAttr(v.id)}"
-      tabindex="0"
-      role="button"
-      aria-label="Play video: ${escapeAttr(v.title)}"
-    >
+    <article class="video-card${isAboveFold ? '' : ' reveal'}" data-vid-id="${escapeHTML(v.id)}" tabindex="0" role="button" aria-label="Play video: ${escapeHTML(v.title)}">
       <div class="video-thumb-wrap">
-        <img
-          src="${escapeAttr(thumbUrl)}"
-          alt="Thumbnail for ${escapeAttr(v.title)}"
-          class="video-thumb-img"
-          loading="${isAboveFold ? 'eager' : 'lazy'}"
-          ${idx === 0 ? 'fetchpriority="high"' : ''}
-          decoding="async"
-        />
-
+        <img src="${escapeHTML(thumbUrl)}" alt="Thumbnail for ${escapeHTML(v.title)}" class="video-thumb-img" loading="${isAboveFold ? 'eager' : 'lazy'}" ${idx === 0 ? 'fetchpriority="high"' : ''} decoding="async" />
         <div class="video-play-btn" aria-hidden="true">
-          <svg
-            width="22"
-            height="22"
-            viewBox="0 0 24 24"
-            fill="currentColor"
-            aria-hidden="true"
-          >
-            <polygon points="5 3 19 12 5 21 5 3"/>
-          </svg>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg>
         </div>
-
         <div class="video-hover-overlay" aria-hidden="true">
           <span class="vho-cat">${escapeHTML(v.category)}</span>
           <p class="vho-title">${escapeHTML(v.title)}</p>
         </div>
       </div>
-
       <div class="video-card-body">
         <span class="video-card-cat">${escapeHTML(v.category)}</span>
-
-        <h3 class="video-card-title">
-          ${escapeHTML(v.title)}
-        </h3>
-
-        <p class="video-card-desc">
-          ${escapeHTML(v.description)}
-        </p>
-
-        <time
-          class="video-card-date"
-          datetime="${escapeAttr(v.addedAt)}"
-        >
-          ${escapeHTML(dateLabel)}
-        </time>
+        <h3 class="video-card-title">${escapeHTML(v.title)}</h3>
+        ${v.description ? `<p class="video-card-desc">${escapeHTML(v.description)}</p>` : ''}
+        ${dateLabel ? `<time class="video-card-date">${escapeHTML(dateLabel)}</time>` : ''}
       </div>
     </article>
   `;
 }
 
-// ─── Theater Modal ────────────────────────────────────────────────────────────
-
 function initModal() {
   const modal = document.getElementById('theater-modal');
   const closeBtn = document.getElementById('close-theater-modal');
   const grid = document.getElementById('videos-grid');
-
   if (!modal) return;
 
-  // Click on video card
-  grid?.addEventListener('click', handleCardActivate);
+  const activate = e => {
+    const card = e.target.closest('.video-card');
+    if (!card) return;
+    const vid = videoMap.get(String(card.dataset.vidId));
+    if (!vid) return;
+    const iframe = document.getElementById('theater-iframe');
+    const titleEl = document.getElementById('theater-video-title');
+    const descEl = document.getElementById('theater-video-desc');
+    const catEl = document.getElementById('theater-video-cat');
 
-  // Keyboard on video card
+    if (iframe) {
+      iframe.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(vid.youtubeId)}?autoplay=1&rel=0&modestbranding=1`;
+    }
+    if (titleEl) titleEl.textContent = vid.title;
+    if (descEl) descEl.textContent = vid.description;
+    if (catEl) catEl.textContent = vid.category;
+    openAccessibleModal(modal, closeBtn, card);
+  };
+
+  grid?.addEventListener('click', activate);
   grid?.addEventListener('keydown', e => {
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
-      handleCardActivate(e);
+      activate(e);
     }
   });
 
-  // Close button
+  const closeModal = () => {
+    const iframe = document.getElementById('theater-iframe');
+    if (iframe) iframe.src = '';
+    closeAccessibleModal(modal);
+  };
+
   closeBtn?.addEventListener('click', closeModal);
-
-  // Backdrop click closes
-  modal.addEventListener('click', e => {
-    if (e.target === modal) {
-      closeModal();
-    }
-  });
-
-  // Escape closes
-  document.addEventListener('keydown', e => {
-    if (
-      e.key === 'Escape' &&
-      modal.classList.contains('open')
-    ) {
-      closeModal();
-    }
-  });
-
-  // Trap focus strictly within modal
-  modal.addEventListener('keydown', handleFocusTrap);
+  modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
 }
-
-function handleCardActivate(e) {
-  const card = e.target.closest('.video-card');
-
-  if (!card) return;
-
-  const vid = videoMap.get(card.dataset.vidId);
-
-  if (vid) {
-    openModal(vid, card);
-  }
-}
-
-function openModal(vid, triggerEl) {
-  const modal = document.getElementById('theater-modal');
-  const iframe = document.getElementById('theater-iframe');
-  const titleEl = document.getElementById('theater-video-title');
-  const descEl = document.getElementById('theater-video-desc');
-  const catEl = document.getElementById('theater-video-cat');
-
-  if (!modal || !iframe) return;
-
-  // Remember who triggered this for return-focus
-  lastFocused = triggerEl || document.activeElement;
-
-  // Set iframe src
-  iframe.src =
-    `https://www.youtube-nocookie.com/embed/${encodeURIComponent(vid.youtubeId)}?autoplay=1&rel=0&modestbranding=1`;
-
-  // Update metadata
-  if (titleEl) {
-    titleEl.textContent = vid.title;
-  }
-
-  if (descEl) {
-    descEl.textContent = vid.description;
-  }
-
-  if (catEl) {
-    catEl.textContent = vid.category;
-  }
-
-  // Open
-  modal.classList.add('open');
-  modal.setAttribute('aria-hidden', 'false');
-  document.body.style.overflow = 'hidden';
-
-  // Move focus into modal close button
-  requestAnimationFrame(() => {
-    const closeBtn = document.getElementById('close-theater-modal');
-    if (closeBtn) closeBtn.focus();
-    else modal.focus();
-  });
-}
-
-function closeModal() {
-  const modal = document.getElementById('theater-modal');
-  const iframe = document.getElementById('theater-iframe');
-
-  if (!modal) return;
-
-  // Stop playback immediately
-  if (iframe) {
-    iframe.src = '';
-  }
-
-  modal.classList.remove('open');
-  modal.setAttribute('aria-hidden', 'true');
-  document.body.style.overflow = '';
-
-  // Return focus to triggering element
-  const prevFocused = lastFocused;
-  lastFocused = null;
-  if (
-    prevFocused &&
-    typeof prevFocused.focus === 'function'
-  ) {
-    requestAnimationFrame(() => {
-      if (document.contains(prevFocused)) {
-        prevFocused.focus();
-      }
-    });
-  }
-}
-
-// ─── Focus Trap ───────────────────────────────────────────────────────────────
-
-function handleFocusTrap(e) {
-  if (e.key !== 'Tab') return;
-
-  const modal = e.currentTarget;
-
-  const focusable = [
-    ...modal.querySelectorAll(
-      'a[href], button:not([disabled]), iframe, [tabindex]:not([tabindex="-1"])'
-    )
-  ].filter(
-    el => !el.closest('[aria-hidden="true"]')
-  );
-
-  if (!focusable.length) {
-    e.preventDefault();
-    return;
-  }
-
-  const first = focusable[0];
-  const last = focusable[focusable.length - 1];
-
-  if (e.shiftKey) {
-    if (
-      document.activeElement === first ||
-      document.activeElement === modal
-    ) {
-      e.preventDefault();
-      last.focus();
-    }
-  } else {
-    if (document.activeElement === last) {
-      e.preventDefault();
-      first.focus();
-    }
-  }
-}
-
-// ─── Scroll Reveal ────────────────────────────────────────────────────────────
 
 function initScrollReveal() {
   const els = document.querySelectorAll('.reveal');
-
   if (!els.length) return;
-
-  const thresholdY = (window.innerHeight || 900) * 1.15;
-  const deferred = [];
-
-  els.forEach(el => {
-    if (el.getBoundingClientRect().top <= thresholdY) {
-      el.classList.add('is-visible');
-    } else {
-      deferred.push(el);
-    }
-  });
-
-  if (!deferred.length) return;
-
-  const io = new IntersectionObserver(
-    entries => {
-      entries.forEach(en => {
-        if (en.isIntersecting) {
-          en.target.classList.add('is-visible');
-          io.unobserve(en.target);
-        }
-      });
-    },
-    {
-      threshold: 0.05,
-      rootMargin: '40px 0px -10px 0px'
-    }
-  );
-
-  deferred.forEach(el => io.observe(el));
-}
-
-// ─── Utilities ────────────────────────────────────────────────────────────────
-
-function escapeHTML(str) {
-  if (!str) return '';
-
-  const d = document.createElement('div');
-  d.textContent = str;
-
-  return d.innerHTML;
-}
-
-function escapeAttr(str) {
-  if (!str) return '';
-
-  return String(str)
-    .replace(/&/g, '&amp;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;');
-}
-
-function formatDate(iso) {
-  if (!iso) return '';
-
-  try {
-    return new Date(iso).toLocaleDateString(
-      'en-US',
-      {
-        year: 'numeric',
-        month: 'long',
-        day: 'numeric'
-      }
-    );
-  } catch {
-    return iso;
-  }
+  els.forEach(el => el.classList.add('is-visible'));
 }

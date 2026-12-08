@@ -1337,20 +1337,6 @@
   .stat-item:last-child {
     border-bottom: none;
   }
-
-  .geographic-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .story-sidebar-item {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-
-  .story-sidebar-item img {
-    width: 100%;
-    height: 180px;
-  }
 }
 
 /* ==========================================================================

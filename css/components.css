@@ -944,7 +944,7 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-4);
-  padding-top: var(--space-7);
+  padding-top: var(--space-8);
   border-top: 1px solid rgba(255, 255, 255, 0.09);
   font-size: 0.8125rem;
   color: #94A3B8;

@@ -1,0 +1,21 @@
+# Dependencies & Runtime
+node_modules/
+npm-debug.log*
+
+# Environment & Secrets (NEVER commit Turso tokens or session secrets)
+.env
+.env.*
+!.env.example
+.vercel/
+
+# Local SQLite Dev/Test Databases
+*.db
+*.db-shm
+*.db-wal
+
+# Sensitive Spreadsheets (College Data / Passwords)
+*.xlsx
+*.xls
+*.csv
+data-private/
+tmp/

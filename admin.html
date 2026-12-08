@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Staff Administration Portal — GIET University Alumni</title>
-  <meta name="description" content="Staff moderation and alumni registry administration console for GIET University." />
+  <title>Unified Website Admin Studio — GIET University Alumni</title>
+  <meta name="description" content="Unified administration console to add, update, moderate, or delete content across every section of the GIET University Alumni website." />
   <meta name="robots" content="noindex, nofollow" />
-  
+
   <!-- Non-Blocking Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -14,12 +14,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@700;800&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
   <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@700;800&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet" /></noscript>
 
-  <!-- PWA Manifest & Meta Tags -->
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#0B192C" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="GIET Alumni" />
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
   <link rel="icon" type="image/png" href="favicon.png" />
 
@@ -44,12 +40,14 @@
         <a href="index.html" class="nav-link">Home</a>
         <a href="directory.html" class="nav-link">Alumni Directory</a>
         <a href="videos.html" class="nav-link">Videos</a>
-        <a href="news.html" class="nav-link">News & Stories</a>
+        <a href="news.html" class="nav-link">News &amp; Stories</a>
         <a href="events.html" class="nav-link">Events</a>
         <a href="donate.html" class="nav-link">Donate</a>
       </nav>
       <div class="header-actions">
-        <div id="nav-auth-container"></div>
+        <div id="nav-auth-container">
+          <a href="login.html" class="btn btn-outline btn-sm">Alumni Login</a>
+        </div>
         <button type="button" class="mobile-toggle" aria-label="Open navigation menu" aria-expanded="false" aria-controls="mobile-nav-drawer">
           <span></span><span></span><span></span>
         </button>
@@ -57,7 +55,6 @@
     </div>
   </header>
 
-  <!-- Mobile Drawer -->
   <div class="mobile-drawer-backdrop" aria-hidden="true"></div>
   <div id="mobile-nav-drawer" class="mobile-drawer" role="dialog" aria-modal="true" aria-label="Mobile Navigation">
     <div class="mobile-drawer-header">
@@ -74,7 +71,7 @@
       <a href="index.html" class="mobile-nav-link">Home</a>
       <a href="directory.html" class="mobile-nav-link">Alumni Directory</a>
       <a href="videos.html" class="mobile-nav-link">Videos</a>
-      <a href="news.html" class="mobile-nav-link">News & Stories</a>
+      <a href="news.html" class="mobile-nav-link">News &amp; Stories</a>
       <a href="events.html" class="mobile-nav-link">Events</a>
       <a href="donate.html" class="mobile-nav-link">Donate</a>
     </div>
@@ -84,132 +81,125 @@
   <main class="main-content">
     <div class="container" style="padding-top: var(--space-8);">
 
-      <!-- Role Gate Notice (Visible when user is not admin) -->
-      <div id="admin-auth-gate" class="card text-center" style="display: none; max-width: 580px; margin: var(--space-12) auto; padding: var(--space-10);">
-        <div class="admin-lock-badge" aria-hidden="true">&#128274;</div>
-        <h2 style="font-size: var(--text-2xl); color: var(--color-primary); margin-bottom: var(--space-2);">Staff Access Restricted</h2>
-        <p style="font-size: var(--text-sm); color: var(--color-text-secondary); margin-bottom: var(--space-6);">
-          This administration portal requires verified university staff permissions. Please sign in with an authorized GIET University staff account.
-        </p>
-        <div style="display: flex; flex-direction: column; gap: var(--space-3); align-items: center;">
-          <a href="login.html" class="btn btn-primary btn-sm">Sign In With Account</a>
-          
-          <div style="margin-top: var(--space-4); padding: var(--space-4); background-color: var(--color-bg-alt); border-radius: var(--radius-sm); width: 100%;">
-            <p style="font-size: var(--text-xs); color: var(--color-text-secondary); margin-bottom: var(--space-2);">
-              <strong>Staff Access:</strong> Open the moderation portal as the official reviewer (<code>alumni.cell@giet.edu</code>):
-            </p>
-            <button type="button" id="demo-admin-login-btn" class="btn btn-accent btn-sm">
-              Sign In as GIET Alumni Cell &rarr;
-            </button>
-          </div>
+      <!-- Unlocked Status & Section Picker Header -->
+      <div class="admin-topbar">
+        <div>
+          <span class="admin-mode-pill" id="admin-lock-status">Live Turso Studio • Direct Setup Access</span>
+          <h1 class="section-title" style="margin: 6px 0 4px;">Website Management Console</h1>
+          <p style="font-size: var(--text-sm); color: var(--color-text-secondary); margin: 0;">
+            Select any website section below, add or update details, or delete items. Changes publish to Turso DB immediately.
+          </p>
+        </div>
+
+        <div class="admin-topbar-actions">
+          <label for="admin-section-select" class="admin-select-label">Choose Website Part:</label>
+          <select id="admin-section-select" class="form-control admin-section-select">
+            <optgroup label="People & Community Moderation">
+              <option value="alumni">Alumni Directory (Records &amp; CSV Import)</option>
+              <option value="submissions">Stories Moderation Queue (Pending &amp; Published)</option>
+            </optgroup>
+            <optgroup label="News & Gazette Sections">
+              <option value="news_featured">News: Featured Stories (Hero Grid)</option>
+              <option value="news_essay">News: Stories &amp; Essays</option>
+              <option value="news_project">News: Student Projects &amp; Highlights</option>
+              <option value="news_highlight">News: Campus Highlights</option>
+              <option value="news_spotlight">News: Alumni Spotlight Feature</option>
+              <option value="placement">News: Recent Placements Directory</option>
+              <option value="key_highlight">News: Key Highlights Tiles</option>
+              <option value="timeline">News: Campus Timeline</option>
+            </optgroup>
+            <optgroup label="Events, Videos & Giving">
+              <option value="event_upcoming">Events: Upcoming Events</option>
+              <option value="event_past">Events: Past Events &amp; Media</option>
+              <option value="video">Videos: Video Gallery</option>
+              <option value="donor">Donate: Verified Donors Honor Roll</option>
+              <option value="donations">Donate: Live Pledges Ledger</option>
+            </optgroup>
+            <optgroup label="Homepage Dynamic Areas">
+              <option value="home_ticker">Home: Hero Marquee Ticker</option>
+              <option value="home_voice">Home: Alumni Voices Carousel</option>
+              <option value="home_hub">Home: Regional India Hubs</option>
+              <option value="home_stat">Home: Counter Overrides</option>
+              <option value="home_giving">Home: Giving Callout Banner</option>
+              <option value="subscribers">Footer: Newsletter Subscribers</option>
+            </optgroup>
+          </select>
         </div>
       </div>
 
-      <!-- Admin Dashboard Content (Visible when admin authenticated) -->
-      <div id="admin-dashboard" style="display: none;">
-        <div class="section-header text-left" style="margin-bottom: var(--space-6);">
-          <div>
-            <h1 class="section-title">Moderation &amp; Administration Console</h1>
+      <!-- Live Counters Overview Strip -->
+      <div class="admin-overview-strip" id="admin-overview-strip"></div>
+
+      <!-- Main Studio Split -->
+      <div class="admin-layout">
+        <!-- Quick Navigation Sidebar -->
+        <aside class="admin-sidebar" id="admin-quick-sidebar"></aside>
+
+        <!-- Main Workspace -->
+        <section class="admin-main-panel">
+
+          <!-- Optional Spreadsheet Bulk Import Box (Shown only on Alumni Directory) -->
+          <div class="admin-bulk-card" id="admin-bulk-import-card" style="display: none;">
+            <div class="admin-bulk-head">
+              <div>
+                <h3 style="margin: 0 0 4px;">Bulk Import College Spreadsheet (.xlsx / .csv)</h3>
+                <p style="font-size: var(--text-xs); color: var(--color-text-secondary); margin: 0;">
+                  Reads a local downloaded copy strictly read-only. Passwords are hashed automatically with <code>scrypt</code> before saving to Turso.
+                </p>
+              </div>
+              <label class="btn btn-primary btn-sm" style="cursor: pointer;">
+                Select .xlsx / .csv File
+                <input type="file" id="bulk-sheet-input" accept=".xlsx,.xls,.csv" style="display: none;" />
+              </label>
+            </div>
+            <div id="bulk-import-preview" style="display: none;"></div>
           </div>
-        </div>
 
-        <div class="admin-layout">
-          <!-- Sidebar Navigation -->
-          <aside class="admin-sidebar">
-            <button type="button" class="admin-nav-item active" data-tab="stories">
-              <span>Pending Stories</span>
-              <span class="badge badge-warning" id="pending-stories-count">0</span>
-            </button>
-            <button type="button" class="admin-nav-item" data-tab="events">
-              <span>Manage Events</span>
-            </button>
-            <button type="button" class="admin-nav-item" data-tab="donations">
-              <span>Manage Donations</span>
-            </button>
-            <button type="button" class="admin-nav-item" data-tab="directory">
-              <span>Directory Verification</span>
-            </button>
-          </aside>
-
-          <!-- Main Admin Panel Content -->
-          <section class="admin-main-panel">
-            <!-- Panel 1: Pending Stories Moderation Queue -->
-            <div id="panel-stories" class="admin-tab-panel">
-              <div style="margin-bottom: var(--space-6);">
-                <h3 style="margin-bottom: var(--space-1);">Editorial Moderation Queue</h3>
-                <p style="font-size: var(--text-sm); color: var(--color-text-secondary); margin-bottom: 0;">
-                  Review alumni stories submitted via the Gazette portal. Approving a submission publishes it directly to the public News &amp; Stories feed.
-                </p>
+          <!-- Dynamic Add / Update Form -->
+          <div class="admin-editor-box" id="admin-editor-box">
+            <div class="admin-editor-header">
+              <div>
+                <span class="badge badge-accent" id="admin-form-badge">Add New Item</span>
+                <h2 id="admin-section-heading" style="margin: 6px 0 2px;">Alumni Directory</h2>
+                <p id="admin-section-desc" style="font-size: var(--text-xs); color: var(--color-text-secondary); margin: 0;"></p>
               </div>
-
-              <div id="admin-pending-stories-list">
-                <!-- Dynamically populated from js/pages/admin.js -->
-              </div>
+              <button type="button" id="admin-cancel-edit-btn" class="btn btn-outline btn-sm" style="display: none;">
+                Cancel Edit (Switch to Add)
+              </button>
             </div>
 
-            <!-- Panel 2: Events Management -->
-            <div id="panel-events" class="admin-tab-panel" style="display: none;">
-              <h3>Campus &amp; Chapter Events</h3>
-              <p style="font-size: var(--text-sm); color: var(--color-text-secondary);">
-                Centralized event scheduling, RSVP rosters, and chapter check-in tools are managed through the University Events Office.
-              </p>
-              <div class="moderation-card" style="margin-top: var(--space-4);">
-                <div class="moderation-card-header" style="justify-content: flex-end;">
-                  <a href="events.html" class="btn btn-outline btn-sm">Open Events Page &rarr;</a>
-                </div>
-                <p style="font-size: var(--text-xs); color: var(--color-text-secondary); margin-bottom: 0;">
-                  View upcoming reunion calendars, regional chapter meets, and recorded campus highlights directly on the public Events portal.
-                </p>
-              </div>
+            <form id="admin-item-form" class="admin-item-form"></form>
+          </div>
+
+          <!-- Existing Items List + Search -->
+          <div class="admin-list-box">
+            <div class="admin-list-header">
+              <h3 id="admin-list-title" style="margin: 0;">Existing Records</h3>
+              <input type="search" id="admin-list-search" class="form-control admin-list-search" placeholder="Filter records in this section..." />
             </div>
 
-            <!-- Panel 3: Donations Management -->
-            <div id="panel-donations" class="admin-tab-panel" style="display: none;">
-              <h3>Philanthropy &amp; Endowment Ledger</h3>
-              <p style="font-size: var(--text-sm); color: var(--color-text-secondary);">
-                Reconcile endowment pledges, 80G tax receipts, and Honor Roll acknowledgments with the GIET Finance Office.
-              </p>
-              <div class="moderation-card" style="margin-top: var(--space-4);">
-                <div class="moderation-card-header" style="justify-content: flex-end;">
-                  <a href="donate.html" class="btn btn-outline btn-sm">View Endowment Portal &rarr;</a>
-                </div>
-                <p style="font-size: var(--text-xs); color: var(--color-text-secondary); margin-bottom: 0;">
-                  Inspect active giving funds and donor recognition records on the public Endowment &amp; Giving page.
-                </p>
+            <div id="admin-items-list" class="admin-items-list">
+              <div class="empty-state" style="padding: var(--space-8);">
+                <p class="empty-text">Loading section items...</p>
               </div>
             </div>
+          </div>
 
-            <!-- Panel 4: Directory Verification -->
-            <div id="panel-directory" class="admin-tab-panel" style="display: none;">
-              <h3>Alumni Directory Registrar Sync</h3>
-              <p style="font-size: var(--text-sm); color: var(--color-text-secondary);">
-                Verify graduate roll numbers and grant the Official Fellow badge across GIET University cohorts.
-              </p>
-              <div class="moderation-card" style="margin-top: var(--space-4);">
-                <div class="moderation-card-header" style="justify-content: flex-end;">
-                  <a href="directory.html" class="btn btn-outline btn-sm">Browse Verified Directory &rarr;</a>
-                </div>
-                <p style="font-size: var(--text-xs); color: var(--color-text-secondary); margin-bottom: 0;">
-                  Review public alumni profiles, graduation cohorts, and regional chapter listings in the Alumni Directory.
-                </p>
-              </div>
-            </div>
-          </section>
-        </div>
+        </section>
       </div>
 
     </div>
   </main>
 
-  <!-- Persistent Footer -->
   <footer class="site-footer">
     <div class="container">
       <div class="footer-bottom" style="border-top: none; padding-top: 0;">
-        <div>&copy; 2026 GIET University Alumni Association &bull; Gunupur, Odisha &bull; All rights reserved.</div>
+        <div class="footer-copyright">&copy; 2026 GIET University Alumni Association &bull; Gunupur, Odisha &bull; All rights reserved.</div>
         <div class="social-links">
-          <a href="https://www.giet.edu/" target="_blank" rel="noopener noreferrer" class="social-link" aria-label="GIET University Official Website">GIET.edu</a>
+          <a href="https://www.giet.edu/" target="_blank" rel="noopener noreferrer" class="social-link">GIET.edu</a>
           <a href="directory.html" class="social-link">Directory</a>
           <a href="news.html" class="social-link">Gazette</a>
+          <a href="events.html" class="social-link">Events</a>
           <a href="donate.html" class="social-link">Giving</a>
         </div>
       </div>

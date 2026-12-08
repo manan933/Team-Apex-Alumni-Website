@@ -9,6 +9,8 @@ Disallow: /signup.html
 Disallow: /profile.html
 Disallow: /offline.html
 Disallow: /404.html
-Disallow: /components/
+Disallow: /api/
+Disallow: /lib/
+Disallow: /scripts/
 
 Sitemap: https://apexalumni.vercel.app/sitemap.xml

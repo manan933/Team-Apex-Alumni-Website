@@ -128,12 +128,12 @@
         <!-- Institutional Metrics Strip -->
         <div class="giving-metrics-bar">
           <div class="metric-pill">
-            <span class="metric-val">11</span>
+            <span class="metric-val" id="metric-donor-count">0</span>
             <span class="metric-label">Verified Donors</span>
           </div>
           <div class="metric-divider" aria-hidden="true"></div>
           <div class="metric-pill">
-            <span class="metric-val">&#8377;28.5L+</span>
+            <span class="metric-val" id="metric-donor-total">&#8377;0</span>
             <span class="metric-label">Recorded Contributions</span>
           </div>
           <div class="metric-divider" aria-hidden="true"></div>
@@ -160,108 +160,10 @@
             <h2 class="giet-donors-title">Our Donors</h2>
           </div>
 
-          <!-- 3-Column Responsive Donor Cards Grid -->
+          <!-- 3-Column Responsive Donor Cards Grid (Hydrated from Turso DB) -->
           <div class="giet-donor-cards-grid" id="donor-honor-roll-list">
-            <!-- Card 1: Nagendra Kumar Subudhi -->
-            <div class="giet-donor-card" tabindex="0" role="button" aria-haspopup="dialog" aria-label="View donation details for Nagendra Kumar Subudhi" data-donor-id="1" data-index="0">
-              <div class="giet-donor-photo-wrap">
-                <img src="donateImages/nagendra-subudhi.webp" alt="Nagendra Kumar Subudhi" class="giet-donor-photo" />
-                <span class="giet-donor-badge" title="Verified Contribution" aria-label="Verified Contribution">✓</span>
-              </div>
-              <h3 class="giet-donor-name">Nagendra Kumar Subudhi</h3>
-              <div class="giet-donor-amount-pill" data-target-amount="100000">₹1,00,000</div>
-              <div class="giet-donor-item-box">Alumni Endowment Fund</div>
-              <div class="giet-donor-divider"></div>
-              <div class="giet-donor-meta-info">
-                <div class="giet-meta-batch">Batch 2021-22</div>
-                <div class="giet-meta-org">ZTE Telecom India Pvt. Ltd.</div>
-                <div class="giet-meta-location">📍 Hyderabad, India</div>
-              </div>
-            </div>
-
-            <!-- Card 2: GIET Alumni Association -->
-            <div class="giet-donor-card" tabindex="0" role="button" aria-haspopup="dialog" aria-label="View donation details for GIET Alumni Association" data-donor-id="2" data-index="1">
-              <div class="giet-donor-photo-wrap">
-                <img src="donateImages/alumni-rep-1.webp" alt="GIET Alumni Association" class="giet-donor-photo" />
-                <span class="giet-donor-badge" title="Verified Contribution" aria-label="Verified Contribution">✓</span>
-              </div>
-              <h3 class="giet-donor-name">GIET Alumni Association</h3>
-              <div class="giet-donor-amount-pill" data-target-amount="1150000">₹11,50,000</div>
-              <div class="giet-donor-item-box">Alumni Student Contributions</div>
-              <div class="giet-donor-divider"></div>
-              <div class="giet-donor-meta-info">
-                <div class="giet-meta-batch">Batch 2018-19</div>
-                <div class="giet-meta-org">GIET University, Gunupur</div>
-                <div class="giet-meta-location">📍 Gunupur, Odisha, India</div>
-              </div>
-            </div>
-
-            <!-- Card 3: GIET Alumni Association -->
-            <div class="giet-donor-card" tabindex="0" role="button" aria-haspopup="dialog" aria-label="View donation details for GIET Alumni Association" data-donor-id="3" data-index="2">
-              <div class="giet-donor-photo-wrap">
-                <img src="donateImages/alumni-rep-2.webp" alt="GIET Alumni Association" class="giet-donor-photo" loading="lazy" decoding="async" />
-                <span class="giet-donor-badge" title="Verified Contribution" aria-label="Verified Contribution">✓</span>
-              </div>
-              <h3 class="giet-donor-name">GIET Alumni Association</h3>
-              <div class="giet-donor-amount-pill" data-target-amount="962200">₹9,62,200</div>
-              <div class="giet-donor-item-box">CCTV Cameras &amp; Surveillance</div>
-              <div class="giet-donor-divider"></div>
-              <div class="giet-donor-meta-info">
-                <div class="giet-meta-batch">Batch 2019-20</div>
-                <div class="giet-meta-org">GIET University, Gunupur</div>
-                <div class="giet-meta-location">📍 Gunupur, Odisha, India</div>
-              </div>
-            </div>
-
-            <!-- Card 4: GIET Alumni Association -->
-            <div class="giet-donor-card" tabindex="0" role="button" aria-haspopup="dialog" aria-label="View donation details for GIET Alumni Association" data-donor-id="4" data-index="3">
-              <div class="giet-donor-photo-wrap">
-                <img src="donateImages/alumni-rep-3.webp" alt="GIET Alumni Association" class="giet-donor-photo" loading="lazy" decoding="async" />
-                <span class="giet-donor-badge" title="Verified Contribution" aria-label="Verified Contribution">✓</span>
-              </div>
-              <h3 class="giet-donor-name">GIET Alumni Association</h3>
-              <div class="giet-donor-amount-pill" data-target-amount="138200">₹1,38,200</div>
-              <div class="giet-donor-item-box">Water Purifier &amp; Cooler</div>
-              <div class="giet-donor-divider"></div>
-              <div class="giet-donor-meta-info">
-                <div class="giet-meta-batch">Batch 2020-21</div>
-                <div class="giet-meta-org">GIET University, Gunupur</div>
-                <div class="giet-meta-location">📍 Gunupur, Odisha, India</div>
-              </div>
-            </div>
-
-            <!-- Card 5: GIET Alumni Association -->
-            <div class="giet-donor-card" tabindex="0" role="button" aria-haspopup="dialog" aria-label="View donation details for GIET Alumni Association" data-donor-id="5" data-index="4">
-              <div class="giet-donor-photo-wrap">
-                <img src="donateImages/alumni-rep-4.webp" alt="GIET Alumni Association" class="giet-donor-photo" loading="lazy" decoding="async" />
-                <span class="giet-donor-badge" title="Verified Contribution" aria-label="Verified Contribution">✓</span>
-              </div>
-              <h3 class="giet-donor-name">GIET Alumni Association</h3>
-              <div class="giet-donor-amount-pill" data-target-amount="288266">₹2,88,266</div>
-              <div class="giet-donor-item-box">Digital Classroom Projector</div>
-              <div class="giet-donor-divider"></div>
-              <div class="giet-donor-meta-info">
-                <div class="giet-meta-batch">Batch 2022-23</div>
-                <div class="giet-meta-org">GIET University, Gunupur</div>
-                <div class="giet-meta-location">📍 Gunupur, Odisha, India</div>
-              </div>
-            </div>
-
-            <!-- Card 6: Rajesh Pattnaik -->
-            <div class="giet-donor-card" tabindex="0" role="button" aria-haspopup="dialog" aria-label="View donation details for Rajesh Pattnaik" data-donor-id="6" data-index="5">
-              <div class="giet-donor-photo-wrap">
-                <img src="donateImages/donor-6.webp" alt="Rajesh Pattnaik" class="giet-donor-photo" loading="lazy" decoding="async" />
-                <span class="giet-donor-badge" title="Verified Contribution" aria-label="Verified Contribution">✓</span>
-              </div>
-              <h3 class="giet-donor-name">Rajesh Pattnaik</h3>
-              <div class="giet-donor-amount-pill" data-target-amount="25000">₹25,000</div>
-              <div class="giet-donor-item-box">Student Scholarship Fund</div>
-              <div class="giet-donor-divider"></div>
-              <div class="giet-donor-meta-info">
-                <div class="giet-meta-batch">Batch 2015-16</div>
-                <div class="giet-meta-org">Tata Consultancy Services</div>
-                <div class="giet-meta-location">📍 Bhubaneswar, India</div>
-              </div>
+            <div class="empty-state" style="grid-column: 1 / -1; padding: var(--space-8);">
+              <p class="empty-text">Loading verified donors...</p>
             </div>
           </div>
         </section>

@@ -1,14 +1,11 @@
 /**
  * ==========================================================================
  * PAGE LOGIC: ALUMNI EVENTS & REUNIONS (events.html)
- * Features:
- * - Past Events directory featuring verified institutional media
- * - Upcoming Events directory featuring Shurjan 5.0 and Avyakta 6.0
- * - Clean modular pagination (6 items per page)
- * - Accessible Media Viewer Modal with autoplay and stop-on-close
+ * 100% DB-driven via /api/content?page=events
  * ==========================================================================
  */
 
+import { getPageContent } from '../storage-service.js';
 import {
   escapeHTML,
   safeImageURL,
@@ -18,165 +15,18 @@ import {
 } from '../nav.js';
 
 const PAGE_SIZE = 6;
-const EVENT_FALLBACK_IMG = 'assets/logos/academic-beacon-laurel.webp';
+const EVENT_FALLBACK_IMG = 'giet-logo.webp';
 
-/**
- * Past Events Dataset
- * Features verified media links (YouTube Live/Videos/Shorts & Instagram Reels)
- * with easily replaceable titles and metadata.
- */
-const PAST_EVENTS_DATA = [
-  {
-    id: 'past-event-1',
-    title: 'Convocation',
-    month: 'MAR',
-    day: '15',
-    year: '2026',
-    dateDisplay: 'Sunday, March 15, 2026',
-    time: '6:00 PM – 9:30 PM',
-    location: 'University Mega Auditorium',
-    speaker: 'University Leadership & Faculty',
-    description: 'Annual degree conferral ceremony celebrating graduating students alongside faculty and returning alumni.',
-    coverImage: 'eventImages/convocation.webp',
-    mediaType: 'YouTube',
-    
-    mediaUrl: 'https://www.youtube.com/live/kbz_m7rsxtg?si=nW83l1oNnK6KRcpw',
-    embedUrl: 'kbz_m7rsxtg'
-  },
-  {
-    id: 'past-event-2',
-    title: 'Avyakta Cultural Fest',
-    month: 'FEB',
-    day: '20',
-    year: '2026',
-    dateDisplay: 'Friday, February 20, 2026',
-    time: '10:00 AM – 4:00 PM',
-    location: 'Mechanical Auditorium',
-    speaker: 'Chancellor & Alumni Panel',
-    description: 'Campus fest featuring student cultural programs, technical sessions, and alumni interactions.',
-    coverImage: 'eventImages/avyakt.webp',
-    mediaType: 'YouTube',
-    mediaUrl: 'https://youtube.com/shorts/DLVOemFDeX4?si=o2GzIdJ5ImCDWT2a',
-    embedUrl: 'https://www.youtube-nocookie.com/embed/DLVOemFDeX4'
-  },
-  {
-    id: 'past-event-3',
-    title: 'Ramp Walk',
-    month: 'JAN',
-    day: '18',
-    year: '2026',
-    dateDisplay: 'Sunday, January 18, 2026',
-    time: '11:00 AM – 3:30 PM',
-    location: 'University Ground',
-    speaker: 'Class Coordinators & Student Clubs',
-    description: 'Annual student cultural showcase and campus gathering on the university main ground.',
-    coverImage: 'eventImages/shurjan.webp',
-    mediaType: 'YouTube',
-    
-    mediaUrl: 'https://youtu.be/GHpgeeI9b2A?si=Kxt3-Tc586XRedLa',
-    embedUrl: 'GHpgeeI9b2A'
-  },
-  {
-    id: 'past-event-4',
-    title: 'Annual Fest 2022',
-    month: 'DEC',
-    day: '10',
-    year: '2025',
-    dateDisplay: 'Wednesday, December 10, 2025',
-    time: '4:00 PM – 6:30 PM',
-    location: 'Science & Technology Lecture Hall',
-    speaker: 'Guest Speakers & Student Panels',
-    description: 'Recorded highlights from the GIET Annual Fest with student talks and cultural showcases.',
-    coverImage: 'videos images/event1.webp',
-    mediaType: 'YouTube',
-    
-    mediaUrl: 'https://youtu.be/kxIuh21ZP6o?si=1ah2fa5D9MZqHylJ',
-    embedUrl: 'https://www.youtube-nocookie.com/embed/kxIuh21ZP6o'
-  },
-  {
-    id: 'past-event-5',
-    title: 'Day 1 Shurjan 4.0',
-    month: 'NOV',
-    day: '15',
-    year: '2025',
-    dateDisplay: 'Saturday, November 15, 2025',
-    time: '7:00 PM – 10:30 PM',
-    location: 'GIET University Campus',
-    speaker: 'Student Council & Alumni Guests',
-    description: 'Opening evening of Shurjan 4.0 with stage performances and alumni meetups on campus.',
-    coverImage: 'eventImages/shurjan1.webp',
-    mediaType: 'YouTube',
-    mediaUrl: 'https://www.youtube.com/live/qBfPCK69Q3A?si=AF8K98herAXEtjRi',
-    embedUrl: 'https://www.youtube-nocookie.com/embed/qBfPCK69Q3A'
-  },
-  {
-    id: 'past-event-6',
-    title: 'Open Stage Show',
-    month: 'OCT',
-    day: '28',
-    year: '2025',
-    dateDisplay: 'Tuesday, October 28, 2025',
-    time: '2:00 PM – 5:00 PM',
-    location: 'In Front of CSE Building',
-    speaker: 'Student Mentorship Circle',
-    description: 'Informal open-air performances and student interactions in front of the CSE building.',
-    coverImage: 'videos images/campus1.webp',
-    mediaType: 'YouTube',
-    mediaUrl: 'https://youtube.com/shorts/HPYQtSiylQk?si=adheOadD2iKB0vj6',
-    embedUrl: 'https://www.youtube-nocookie.com/embed/HPYQtSiylQk'
-  }
-];
-
-/**
- * Upcoming Events Dataset
- * Includes Shurjan 5.0 and Avyakta 6.0 with verified campus details.
- */
-const UPCOMING_EVENTS_DATA = [
-  {
-    id: 'upcoming-event-1',
-    title: 'Shurjan 5.0',
-    month: 'NOV',
-    day: '20',
-    year: '2026',
-    dateDisplay: 'November 20–22, 2026',
-    time: '9:00 AM – 9:00 PM Daily (Nov 20–22, 2026)',
-    location: 'GIET University Main Campus & Stadium',
-    speaker: 'Organizer: Student Council',
-    description: 'Annual cultural and technical fest with hackathons, stage concerts, and batch reunions.',
-    coverImage: 'eventImages/shurjan1.webp',
-    statusNote: 'Open to All Alumni & Students'
-  },
-  {
-    id: 'upcoming-event-2',
-    title: 'Avyakta 6.0',
-    month: 'JAN',
-    day: '15',
-    year: '2027',
-    dateDisplay: 'January 15–17, 2027',
-    time: '10:00 AM – 6:00 PM (Jan 15–17, 2027)',
-    location: 'GIET Convention Center',
-    speaker: 'Organizer: GIET Alumni Cell & Innovation Cell',
-    description: 'Annual technical and leadership summit bringing alumni, founders, and students together for talks and workshops.',
-    coverImage: 'eventImages/avyakt.webp',
-    statusNote: 'Program Schedule Announced'
-  }
-];
-
-/* --------------------------------------------------------------------------
-   2. STATE MANAGEMENT
-   -------------------------------------------------------------------------- */
+let pastEventsData = [];
+let upcomingEventsData = [];
 let pastEventsCurrentPage = 1;
 let upcomingEventsCurrentPage = 1;
 
-/* --------------------------------------------------------------------------
-   3. DOM ELEMENT REFERENCES
-   -------------------------------------------------------------------------- */
 const pastEventsList = document.getElementById('past-events-list');
 const pastEventsPagination = document.getElementById('past-events-pagination');
 const upcomingEventsList = document.getElementById('upcoming-events-list');
 const upcomingEventsPagination = document.getElementById('upcoming-events-pagination');
 
-// Media Viewer Modal Elements
 const mediaModal = document.getElementById('media-modal');
 const closeMediaModalBtn = document.getElementById('close-media-modal');
 const mediaModalCloseBtn = document.getElementById('media-modal-close-btn');
@@ -185,81 +35,98 @@ const mediaModalTitle = document.getElementById('media-modal-title');
 const mediaModalBadge = document.getElementById('media-modal-badge');
 const mediaExternalLink = document.getElementById('media-external-link');
 
-/* --------------------------------------------------------------------------
-   4. TEMPLATE RENDERING FUNCTIONS
-   -------------------------------------------------------------------------- */
+function normalizeEvent(item) {
+  const meta = item.metadata || {};
+  const parts = String(item.dateLabel || '').trim().split(/[\s,]+/);
+  return {
+    id: item.id,
+    title: item.title,
+    month: meta.month || (parts[0] || 'EVENT').toUpperCase().slice(0, 3),
+    day: meta.day || (parts[1] || '01'),
+    year: meta.year || (parts[2] || ''),
+    dateDisplay: meta.dateDisplay || item.dateLabel || '',
+    time: item.timeLabel || '',
+    location: item.location || '',
+    speaker: item.organizerOrRole || '',
+    description: item.description || item.body || '',
+    coverImage: safeImageURL(item.imageURL, EVENT_FALLBACK_IMG),
+    mediaType: item.category || (String(item.mediaUrl || '').includes('instagram') ? 'Instagram' : 'YouTube'),
+    mediaUrl: item.mediaUrl || '',
+    embedUrl: item.embedId || '',
+    statusNote: item.statusBadge || 'Open to All Alumni & Students'
+  };
+}
 
-/**
- * Creates HTML string for a single Past Event card
- */
 function createPastEventCardHTML(event) {
   return `
     <article class="event-card" data-event-id="${escapeHTML(event.id)}">
       <div class="event-card-img-wrap">
         <img src="${escapeHTML(event.coverImage)}" alt="${escapeHTML(event.title)}" class="event-card-img" loading="lazy" />
-        
-        <div class="event-card-date-floating event-date-badge" aria-label="Date: ${escapeHTML(event.month)} ${escapeHTML(event.day)}, ${escapeHTML(event.year)}">
+        <div class="event-card-date-floating event-date-badge" aria-label="Date: ${escapeHTML(event.month)} ${escapeHTML(event.day)}">
           <span class="event-date-month">${escapeHTML(event.month)}</span>
           <span class="event-date-day">${escapeHTML(event.day)}</span>
         </div>
       </div>
       <div class="event-card-body">
         <h3 class="event-card-title">${escapeHTML(event.title)}</h3>
-        <p class="event-card-desc">${escapeHTML(event.description)}</p>
+        ${event.description ? `<p class="event-card-desc">${escapeHTML(event.description)}</p>` : ''}
         <div class="event-meta-list">
-          <div class="event-meta-item">
-            <svg class="event-meta-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
-            <span>${escapeHTML(event.time)}</span>
-          </div>
-          <div class="event-meta-item">
-            <svg class="event-meta-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
-            <span>${escapeHTML(event.location)}</span>
-          </div>
-          <div class="event-meta-item">
-            <svg class="event-meta-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
-            <span>${escapeHTML(event.speaker)}</span>
-          </div>
+          ${event.time ? `
+            <div class="event-meta-item">
+              <svg class="event-meta-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+              <span>${escapeHTML(event.time)}</span>
+            </div>` : ''}
+          ${event.location ? `
+            <div class="event-meta-item">
+              <svg class="event-meta-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+              <span>${escapeHTML(event.location)}</span>
+            </div>` : ''}
+          ${event.speaker ? `
+            <div class="event-meta-item">
+              <svg class="event-meta-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+              <span>${escapeHTML(event.speaker)}</span>
+            </div>` : ''}
         </div>
       </div>
-      <div class="event-card-actions">
-        <button type="button" class="btn btn-outline btn-sm view-media-btn" data-event-id="${escapeHTML(event.id)}">
-          View Event Media &rarr;
-        </button>
-      </div>
+      ${(event.mediaUrl || event.embedUrl || event.description) ? `
+        <div class="event-card-actions">
+          <button type="button" class="btn btn-outline btn-sm view-media-btn" data-event-id="${escapeHTML(event.id)}">
+            View Event Media &rarr;
+          </button>
+        </div>` : ''}
     </article>
   `;
 }
 
-/**
- * Creates HTML string for a single Upcoming Event card
- */
 function createUpcomingEventCardHTML(event) {
   return `
     <article class="event-card" data-event-id="${escapeHTML(event.id)}">
       <div class="event-card-img-wrap">
         <img src="${escapeHTML(event.coverImage)}" alt="${escapeHTML(event.title)}" class="event-card-img" loading="lazy" />
-       
-        <div class="event-card-date-floating event-date-badge" aria-label="Date: ${escapeHTML(event.month)} ${escapeHTML(event.day)}, ${escapeHTML(event.year)}">
+        <div class="event-card-date-floating event-date-badge" aria-label="Date: ${escapeHTML(event.month)} ${escapeHTML(event.day)}">
           <span class="event-date-month">${escapeHTML(event.month)}</span>
           <span class="event-date-day">${escapeHTML(event.day)}</span>
         </div>
       </div>
       <div class="event-card-body">
         <h3 class="event-card-title">${escapeHTML(event.title)}</h3>
-        <p class="event-card-desc">${escapeHTML(event.description)}</p>
+        ${event.description ? `<p class="event-card-desc">${escapeHTML(event.description)}</p>` : ''}
         <div class="event-meta-list">
-          <div class="event-meta-item">
-            <svg class="event-meta-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
-            <span>${escapeHTML(event.time)}</span>
-          </div>
-          <div class="event-meta-item">
-            <svg class="event-meta-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
-            <span>${escapeHTML(event.location)}</span>
-          </div>
-          <div class="event-meta-item">
-            <svg class="event-meta-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
-            <span>${escapeHTML(event.speaker)}</span>
-          </div>
+          ${event.time ? `
+            <div class="event-meta-item">
+              <svg class="event-meta-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+              <span>${escapeHTML(event.time)}</span>
+            </div>` : ''}
+          ${event.location ? `
+            <div class="event-meta-item">
+              <svg class="event-meta-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+              <span>${escapeHTML(event.location)}</span>
+            </div>` : ''}
+          ${event.speaker ? `
+            <div class="event-meta-item">
+              <svg class="event-meta-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+              <span>${escapeHTML(event.speaker)}</span>
+            </div>` : ''}
         </div>
       </div>
       <div class="event-card-actions">
@@ -272,16 +139,10 @@ function createUpcomingEventCardHTML(event) {
   `;
 }
 
-/**
- * Renders Past Events for the specified page
- */
 function attachCardImageFallbacks(container) {
-  if (!container) return;
-  container.querySelectorAll('.event-card-img').forEach(img => {
+  container?.querySelectorAll('.event-card-img').forEach(img => {
     img.addEventListener('error', () => {
-      if (img.getAttribute('src') !== EVENT_FALLBACK_IMG) {
-        img.src = EVENT_FALLBACK_IMG;
-      }
+      if (!img.src.endsWith(EVENT_FALLBACK_IMG)) img.src = EVENT_FALLBACK_IMG;
     }, { once: true });
   });
 }
@@ -290,34 +151,36 @@ function renderPastEvents(page = 1) {
   if (!pastEventsList) return;
   pastEventsCurrentPage = page;
 
-  const totalItems = PAST_EVENTS_DATA.length;
-  const startIndex = (page - 1) * PAGE_SIZE;
-  const pageItems = PAST_EVENTS_DATA.slice(startIndex, startIndex + PAGE_SIZE);
+  if (!pastEventsData.length) {
+    pastEventsList.innerHTML = '<div class="empty-state" style="grid-column:1/-1; padding: var(--space-8);"><p class="empty-text">No past events recorded yet.</p></div>';
+    renderPaginationControls('past', 0, PAGE_SIZE, 1);
+    return;
+  }
 
+  const startIndex = (page - 1) * PAGE_SIZE;
+  const pageItems = pastEventsData.slice(startIndex, startIndex + PAGE_SIZE);
   pastEventsList.innerHTML = pageItems.map(createPastEventCardHTML).join('');
   attachCardImageFallbacks(pastEventsList);
-  renderPaginationControls('past', totalItems, PAGE_SIZE, page);
+  renderPaginationControls('past', pastEventsData.length, PAGE_SIZE, page);
 }
 
-/**
- * Renders Upcoming Events for the specified page
- */
 function renderUpcomingEvents(page = 1) {
   if (!upcomingEventsList) return;
   upcomingEventsCurrentPage = page;
 
-  const totalItems = UPCOMING_EVENTS_DATA.length;
-  const startIndex = (page - 1) * PAGE_SIZE;
-  const pageItems = UPCOMING_EVENTS_DATA.slice(startIndex, startIndex + PAGE_SIZE);
+  if (!upcomingEventsData.length) {
+    upcomingEventsList.innerHTML = '<div class="empty-state" style="grid-column:1/-1; padding: var(--space-8);"><p class="empty-text">No upcoming events scheduled yet.</p></div>';
+    renderPaginationControls('upcoming', 0, PAGE_SIZE, 1);
+    return;
+  }
 
+  const startIndex = (page - 1) * PAGE_SIZE;
+  const pageItems = upcomingEventsData.slice(startIndex, startIndex + PAGE_SIZE);
   upcomingEventsList.innerHTML = pageItems.map(createUpcomingEventCardHTML).join('');
   attachCardImageFallbacks(upcomingEventsList);
-  renderPaginationControls('upcoming', totalItems, PAGE_SIZE, page);
+  renderPaginationControls('upcoming', upcomingEventsData.length, PAGE_SIZE, page);
 }
 
-/**
- * Builds and mounts pagination controls (hides when <= 1 page)
- */
 function renderPaginationControls(type, totalItems, pageSize, currentPage) {
   const container = type === 'past' ? pastEventsPagination : upcomingEventsPagination;
   if (!container) return;
@@ -333,153 +196,99 @@ function renderPaginationControls(type, totalItems, pageSize, currentPage) {
   let pagesHTML = '';
   for (let i = 1; i <= totalPages; i++) {
     const isActive = i === currentPage;
-    pagesHTML += `
-      <button type="button" class="page-number ${isActive ? 'active' : ''}" data-page="${i}" ${isActive ? 'aria-current="page"' : ''}>
-        ${i}
-      </button>
-    `;
+    pagesHTML += `<button type="button" class="page-number ${isActive ? 'active' : ''}" data-page="${i}" ${isActive ? 'aria-current="page"' : ''}>${i}</button>`;
   }
 
   container.innerHTML = `
     <nav class="pagination-nav" aria-label="${type === 'past' ? 'Past' : 'Upcoming'} events navigation">
-      <button type="button" class="pagination-btn pagination-prev" aria-label="Previous ${type} events page" ${currentPage <= 1 ? 'disabled' : ''}>
-        &larr; Previous
-      </button>
-      <div class="pagination-pages">
-        ${pagesHTML}
-      </div>
-      <button type="button" class="pagination-btn pagination-next" aria-label="Next ${type} events page" ${currentPage >= totalPages ? 'disabled' : ''}>
-        Next &rarr;
-      </button>
+      <button type="button" class="pagination-btn pagination-prev" ${currentPage <= 1 ? 'disabled' : ''}>&larr; Previous</button>
+      <div class="pagination-pages">${pagesHTML}</div>
+      <button type="button" class="pagination-btn pagination-next" ${currentPage >= totalPages ? 'disabled' : ''}>Next &rarr;</button>
     </nav>
   `;
 
-  // Attach Pagination Event Listeners
-  const prevBtn = container.querySelector('.pagination-prev');
-  const nextBtn = container.querySelector('.pagination-next');
-  const pageButtons = container.querySelectorAll('.page-number');
-
-  if (prevBtn) {
-    prevBtn.addEventListener('click', () => {
-      if (currentPage > 1) {
-        if (type === 'past') {
-          renderPastEvents(currentPage - 1);
-          scrollToSection('past-events-section');
-        } else {
-          renderUpcomingEvents(currentPage - 1);
-          scrollToSection('upcoming-events-section');
-        }
-      }
-    });
-  }
-
-  if (nextBtn) {
-    nextBtn.addEventListener('click', () => {
-      if (currentPage < totalPages) {
-        if (type === 'past') {
-          renderPastEvents(currentPage + 1);
-          scrollToSection('past-events-section');
-        } else {
-          renderUpcomingEvents(currentPage + 1);
-          scrollToSection('upcoming-events-section');
-        }
-      }
-    });
-  }
-
-  pageButtons.forEach(btn => {
+  container.querySelector('.pagination-prev')?.addEventListener('click', () => {
+    if (currentPage > 1) {
+      type === 'past' ? renderPastEvents(currentPage - 1) : renderUpcomingEvents(currentPage - 1);
+      document.getElementById(`${type}-events-section`)?.scrollIntoView({ behavior: 'smooth' });
+    }
+  });
+  container.querySelector('.pagination-next')?.addEventListener('click', () => {
+    if (currentPage < totalPages) {
+      type === 'past' ? renderPastEvents(currentPage + 1) : renderUpcomingEvents(currentPage + 1);
+      document.getElementById(`${type}-events-section`)?.scrollIntoView({ behavior: 'smooth' });
+    }
+  });
+  container.querySelectorAll('.page-number').forEach(btn => {
     btn.addEventListener('click', () => {
-      const selectedPage = parseInt(btn.dataset.page, 10);
-      if (selectedPage && selectedPage !== currentPage) {
-        if (type === 'past') {
-          renderPastEvents(selectedPage);
-          scrollToSection('past-events-section');
-        } else {
-          renderUpcomingEvents(selectedPage);
-          scrollToSection('upcoming-events-section');
-        }
+      const p = parseInt(btn.dataset.page, 10);
+      if (p && p !== currentPage) {
+        type === 'past' ? renderPastEvents(p) : renderUpcomingEvents(p);
+        document.getElementById(`${type}-events-section`)?.scrollIntoView({ behavior: 'smooth' });
       }
     });
   });
 }
 
-function scrollToSection(sectionId) {
-  const el = document.getElementById(sectionId);
-  if (el) {
-    el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+function extractYouTubeId(url) {
+  if (!url) return '';
+  const trimmed = String(url).trim();
+  if (!/^https?:\/\//i.test(trimmed)) {
+    return /^[a-zA-Z0-9_-]{6,}$/.test(trimmed) ? trimmed : '';
   }
+  try {
+    const parsed = new URL(trimmed);
+    const host = parsed.hostname.replace(/^www\.|^m\./gi, '');
+    if (host === 'youtu.be') return parsed.pathname.split('/').filter(Boolean)[0] || '';
+    if (host === 'youtube.com' || host === 'youtube-nocookie.com') {
+      if (parsed.pathname === '/watch') return parsed.searchParams.get('v') || '';
+      const match = parsed.pathname.match(/^\/(?:live|shorts|embed)\/([^/?#]+)/);
+      if (match) return match[1];
+    }
+  } catch {}
+  return '';
 }
 
-/* --------------------------------------------------------------------------
-   5. MEDIA VIEWER MODAL LOGIC
-   -------------------------------------------------------------------------- */
+function getYouTubeEmbedSrc(event) {
+  const videoId = extractYouTubeId(event.mediaUrl) || extractYouTubeId(event.embedUrl);
+  return videoId ? `https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&rel=0&modestbranding=1` : '';
+}
+
 function openMediaModal(event, triggerBtn = null) {
   if (!mediaModal || !event) return;
-
-  if (mediaModalTitle) {
-    mediaModalTitle.textContent = `${event.title} — Event Media`;
-  }
-
-  if (mediaModalBadge) {
-    mediaModalBadge.textContent = event.mediaType === 'Instagram' ? 'Instagram Reel' : 'Video Recording';
-  }
+  if (mediaModalTitle) mediaModalTitle.textContent = `${event.title} — Event Media`;
+  if (mediaModalBadge) mediaModalBadge.textContent = event.mediaType === 'Instagram' ? 'Instagram Reel' : 'Event Highlight';
 
   const safeExtUrl = safeExternalURL(event.mediaUrl) || '#';
   if (mediaExternalLink) {
     mediaExternalLink.href = safeExtUrl;
-    mediaExternalLink.textContent = event.mediaType === 'Instagram' ? 'Open Reel on Instagram ↗' : 'Watch on YouTube ↗';
+    mediaExternalLink.textContent = event.mediaType === 'Instagram' ? 'Open Reel on Instagram ↗' : 'Open Link ↗';
     mediaExternalLink.style.display = safeExtUrl === '#' ? 'none' : 'inline-flex';
   }
 
   openAccessibleModal(mediaModal, closeMediaModalBtn, triggerBtn);
 
   if (mediaModalBody) {
-    if (event.mediaType === 'YouTube' && (event.mediaUrl || event.embedUrl)) {
-      const embedSrc = getYouTubeEmbedSrc(event);
+    const embedSrc = getYouTubeEmbedSrc(event);
+    if (embedSrc) {
       mediaModalBody.innerHTML = `
         <div class="media-video-container">
-          <iframe 
-            src="${escapeHTML(embedSrc)}" 
-            title="${escapeHTML(event.title)}" 
-            width="100%"
-            height="100%"
-            frameborder="0"
-            referrerpolicy="strict-origin-when-cross-origin"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
-            allowfullscreen>
-          </iframe>
+          <iframe src="${escapeHTML(embedSrc)}" title="${escapeHTML(event.title)}" width="100%" height="100%" frameborder="0" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
         </div>
         <div class="media-info-block">
-          <p class="media-meta-text"><strong>Date:</strong> ${escapeHTML(event.dateDisplay)} &bull; <strong>Venue:</strong> ${escapeHTML(event.location)}</p>
+          <p class="media-meta-text">${[event.dateDisplay, event.location].filter(Boolean).map(escapeHTML).join(' &bull; ')}</p>
           <p class="media-desc-text">${escapeHTML(event.description)}</p>
         </div>
       `;
     } else {
       mediaModalBody.innerHTML = `
         <div class="media-instagram-card">
-          <div class="media-instagram-header">
-            <svg class="instagram-icon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
-              <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
-              <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
-            </svg>
-            <div>
-              <h4 class="media-instagram-title">Instagram Reel Highlight</h4>
-              <span style="font-size: var(--text-xs); color: var(--color-text-secondary);">Official GIET University Alumni Network</span>
-            </div>
-          </div>
           <div class="media-instagram-preview">
-            <img src="${escapeHTML(safeImageURL(event.coverImage, EVENT_FALLBACK_IMG))}" alt="${escapeHTML(event.title)}" class="media-instagram-thumb" />
-            <div class="media-instagram-overlay">
-              <svg width="44" height="44" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <polygon points="5 3 19 12 5 21 5 3"></polygon>
-              </svg>
-            </div>
+            <img src="${escapeHTML(event.coverImage)}" alt="${escapeHTML(event.title)}" class="media-instagram-thumb" />
           </div>
           <div class="media-info-block">
-            <p class="media-meta-text"><strong>Date:</strong> ${escapeHTML(event.dateDisplay)} &bull; <strong>Venue:</strong> ${escapeHTML(event.location)}</p>
+            <p class="media-meta-text">${[event.dateDisplay, event.location].filter(Boolean).map(escapeHTML).join(' &bull; ')}</p>
             <p class="media-desc-text">${escapeHTML(event.description)}</p>
-            <p class="media-subnote">This highlight was published as an Instagram Reel. Click below to view the original full video and audio on Instagram.</p>
           </div>
         </div>
       `;
@@ -487,23 +296,22 @@ function openMediaModal(event, triggerBtn = null) {
   }
 }
 
-/**
- * Closes the Media Viewer Modal and cleans up iframes to stop playback
- */
 function closeMediaModal() {
   if (!mediaModal) return;
-
-  if (mediaModalBody) {
-    mediaModalBody.innerHTML = '';
-  }
+  if (mediaModalBody) mediaModalBody.innerHTML = '';
   closeAccessibleModal(mediaModal);
 }
 
-/* --------------------------------------------------------------------------
-   6. EVENT LISTENERS & INITIALIZATION
-   -------------------------------------------------------------------------- */
+async function initEventsPage() {
+  try {
+    const res = await getPageContent('events');
+    const bySection = res.bySection || {};
+    pastEventsData = (bySection.event_past || []).map(normalizeEvent);
+    upcomingEventsData = (bySection.event_upcoming || []).map(normalizeEvent);
+  } catch (err) {
+    console.error('Error loading events from Turso:', err);
+  }
 
-function initEventsPage() {
   renderPastEvents(1);
   renderUpcomingEvents(1);
 
@@ -511,104 +319,16 @@ function initEventsPage() {
     const btn = e.target.closest('.view-media-btn');
     if (btn) {
       const eventId = btn.dataset.eventId;
-      const foundEvent = PAST_EVENTS_DATA.find(ev => ev.id === eventId);
-      if (foundEvent) {
-        openMediaModal(foundEvent, btn);
-      }
+      const found = pastEventsData.find(ev => String(ev.id) === String(eventId));
+      if (found) openMediaModal(found, btn);
     }
   });
 
-  if (closeMediaModalBtn) {
-    closeMediaModalBtn.addEventListener('click', closeMediaModal);
-  }
-  if (mediaModalCloseBtn) {
-    mediaModalCloseBtn.addEventListener('click', closeMediaModal);
-  }
-
-  if (mediaModal) {
-    mediaModal.addEventListener('click', (e) => {
-      if (e.target === mediaModal) {
-        closeMediaModal();
-      }
-    });
-  }
-
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && mediaModal && mediaModal.classList.contains('open')) {
-      closeMediaModal();
-    }
-  });
+  closeMediaModalBtn?.addEventListener('click', closeMediaModal);
+  mediaModalCloseBtn?.addEventListener('click', closeMediaModal);
+  mediaModal?.addEventListener('click', (e) => { if (e.target === mediaModal) closeMediaModal(); });
 }
 
-/**
- * Utility: Extracts a clean YouTube video ID from any supported URL shape,
- * or returns a bare ID unchanged.
- *
- * Handles:
- *   https://www.youtube.com/watch?v=ID
- *   https://youtu.be/ID
- *   https://www.youtube.com/live/ID
- *   https://www.youtube.com/shorts/ID
- *   https://www.youtube.com/embed/ID  /  https://www.youtube-nocookie.com/embed/ID
- *   a bare ID with no URL at all (e.g. "kbz_m7rsxtg")
- *
- * Uses real URL parsing (not fragile string concatenation) so every shape
- * — including the "?si=..." tracking params on every URL in this dataset —
- * resolves to the same clean ID.
- */
-function extractYouTubeId(url) {
-  if (!url) return '';
-  const trimmed = String(url).trim();
-
-  // Not an absolute URL at all -> treat as a bare video ID.
-  if (!/^https?:\/\//i.test(trimmed)) {
-    return /^[a-zA-Z0-9_-]{6,}$/.test(trimmed) ? trimmed : '';
-  }
-
-  try {
-    const parsed = new URL(trimmed);
-    const host = parsed.hostname.replace(/^www\.|^m\./gi, '');
-    const path = parsed.pathname;
-
-    if (host === 'youtu.be') {
-      return path.split('/').filter(Boolean)[0] || '';
-    }
-
-    if (host === 'youtube.com' || host === 'youtube-nocookie.com') {
-      if (path === '/watch') {
-        return parsed.searchParams.get('v') || '';
-      }
-      const match = path.match(/^\/(?:live|shorts|embed)\/([^/?#]+)/);
-      if (match) return match[1];
-    }
-  } catch (err) {
-    return '';
-  }
-
-  return '';
-}
-
-/**
- * Utility: Builds the playable youtube-nocookie embed URL for an event.
- *
- * Root cause of the original playback bug: PAST_EVENTS_DATA's `embedUrl`
- * field mixed two shapes — bare IDs and already-complete embed URLs — and
- * the modal code always assumed a bare ID, producing a malformed,
- * double-prefixed src for entries that already held a full URL.
- *
- * This now derives the ID from the authoritative `mediaUrl` field (which
- * consistently holds a real, shareable YouTube URL for every event — watch,
- * youtu.be, live, or shorts) using extractYouTubeId() above, falling back to
- * `embedUrl` only if `mediaUrl` can't be parsed. Either path always yields
- * one clean ID and one correctly-formed embed URL.
- */
-function getYouTubeEmbedSrc(event) {
-  const videoId = extractYouTubeId(event.mediaUrl) || extractYouTubeId(event.embedUrl);
-  if (!videoId) return '';
-  return `https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&rel=0&modestbranding=1`;
-}
-
-// Self-initializing lifecycle
 if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', initEventsPage);
 } else {

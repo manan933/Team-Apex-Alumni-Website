@@ -331,7 +331,7 @@ function initAuthUI() {
             <div class="dropdown-menu" id="user-dropdown-menu" role="menu">
               <div class="dropdown-header">
                 <div class="dropdown-header-name">${escapeHTML(displayName)}</div>
-                <div class="dropdown-header-email">${escapeHTML(user.email || '')}</div>
+                <div class="dropdown-header-email">${escapeHTML(user.email || user.rollNo || '')}</div>
               </div>
               <a href="profile.html" class="dropdown-item" role="menuitem">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
@@ -406,7 +406,7 @@ function bindUserMenuEvents() {
     try {
       await logout();
       showToast('Signed out successfully', 'info');
-      const protectedPages = ['profile.html', 'admin.html'];
+      const protectedPages = ['profile.html'];
       const currentPage = window.location.pathname.split('/').pop();
       if (protectedPages.includes(currentPage)) {
         window.location.href = 'index.html';

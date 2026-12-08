@@ -1,11 +1,11 @@
 /**
  * ==========================================================================
  * PAGE LOGIC: HOMEPAGE (index.html)
- * Animated stats, Generations timeline, Spotlight, Gazette stories, Videos
+ * 100% DB-driven hydration via /api/content?page=home
  * ==========================================================================
  */
 
-import { getAlumni, getSubmissions, getVideos, getStats } from '../storage-service.js';
+import { getPageContent } from '../storage-service.js';
 import { escapeHTML, safeImageURL, safeExternalURL, getFallbackAvatarDataURI } from '../nav.js';
 
 function formatDate(isoString) {
@@ -15,80 +15,82 @@ function formatDate(isoString) {
   return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 }
 
-document.addEventListener('DOMContentLoaded', () => {
-  Promise.all([
-    initStatsCounter(),
-    initSpotlightAndVoices(),
-    initLatestStories(),
-    initFeaturedVideos()
-  ]).catch(err => console.error('Error initializing home page components:', err));
+document.addEventListener('DOMContentLoaded', async () => {
+  try {
+    const data = await getPageContent('home');
+    const bySection = data.bySection || {};
+
+    initStatsCounter(data.stats);
+    renderTicker(bySection.home_ticker || []);
+    initSpotlightAlumni(data.alumniSpotlight || []);
+    renderLatestStories(data.submissions || []);
+    renderFeaturedVideos(bySection.video || []);
+    renderHubs(bySection.home_hub || []);
+    initVoicesCarousel(bySection.home_voice || [], data.alumniSpotlight || []);
+    renderGivingBanner((bySection.home_giving || [])[0]);
+  } catch (err) {
+    console.error('Error initializing home page from Turso:', err);
+  }
 });
 
-/**
- * 1. Stats Counters
- */
-async function initStatsCounter() {
-  try {
-    const stats = await getStats();
-    const runCounter = (id, target) => {
-      const el = document.getElementById(id);
-      if (!el || !target) return;
-
-      let start = 0;
-      const duration = 900;
-      const stepTime = 20;
-      const steps = duration / stepTime;
-      const increment = target / steps;
-
-      const timer = setInterval(() => {
-        start += increment;
-        if (start >= target) {
-          el.textContent = target.toLocaleString();
-          clearInterval(timer);
-        } else {
-          el.textContent = Math.floor(start).toLocaleString();
-        }
-      }, stepTime);
-    };
-
-    const runAll = () => {
-      runCounter('stat-total-alumni', stats.totalAlumni || 9);
-      runCounter('stat-countries', stats.countriesRepresented || 6);
-      runCounter('stat-chapters', stats.activeChapters || 11);
-      runCounter('stat-years', stats.yearsOfExcellence || 29);
-    };
-
-    const section = document.querySelector('.stats-bar');
-    if (section && 'IntersectionObserver' in window) {
-      const rect = section.getBoundingClientRect();
-      if (rect.top < window.innerHeight && rect.bottom > 0) {
-        runAll();
-        return;
-      }
-      const observer = new IntersectionObserver((entries) => {
-        if (entries[0].isIntersecting) {
-          runAll();
-          observer.disconnect();
-        }
-      }, { threshold: 0.05 });
-      observer.observe(section);
-    } else {
-      runAll();
+function initStatsCounter(stats = {}) {
+  const runCounter = (id, target) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const numeric = Number(target || 0);
+    if (numeric <= 0) {
+      el.textContent = '0';
+      return;
     }
-  } catch (error) {
-    console.error('Error loading stats:', error);
+
+    let start = 0;
+    const duration = 750;
+    const stepTime = 20;
+    const steps = duration / stepTime;
+    const increment = numeric / steps;
+
+    const timer = setInterval(() => {
+      start += increment;
+      if (start >= numeric) {
+        el.textContent = numeric.toLocaleString();
+        clearInterval(timer);
+      } else {
+        el.textContent = Math.floor(start).toLocaleString();
+      }
+    }, stepTime);
+  };
+
+  const runAll = () => {
+    runCounter('stat-total-alumni', stats.totalAlumni ?? 0);
+    runCounter('stat-countries', stats.citiesCount ?? 0);
+    runCounter('stat-chapters', stats.donorsCount ?? 0);
+    runCounter('stat-years', stats.yearsCount ?? (new Date().getFullYear() - 1997));
+  };
+
+  const section = document.querySelector('.stats-bar');
+  if (section && 'IntersectionObserver' in window) {
+    const rect = section.getBoundingClientRect();
+    if (rect.top < window.innerHeight && rect.bottom > 0) {
+      runAll();
+      return;
+    }
+    const observer = new IntersectionObserver((entries) => {
+      if (entries[0].isIntersecting) {
+        runAll();
+        observer.disconnect();
+      }
+    }, { threshold: 0.05 });
+    observer.observe(section);
+  } else {
+    runAll();
   }
 }
 
-/**
- * 2. Distinguished Alumni Spotlight (Stitch Bento + Filter Pills) & Voices Carousel
- */
-async function initSpotlightAndVoices() {
-  const alumniList = await getAlumni();
-  if (!alumniList || alumniList.length === 0) return;
-
-  initSpotlightAlumni(alumniList);
-  initVoicesCarousel(alumniList);
+function renderTicker(items) {
+  const track = document.getElementById('home-ticker-track');
+  if (!track || !items.length) return;
+  const once = items.map(it => `<span>${escapeHTML(it.title)}</span><span class="ticker-dot">&bull;</span>`).join('');
+  track.innerHTML = once + once;
 }
 
 function initSpotlightAlumni(alumniList) {
@@ -96,27 +98,37 @@ function initSpotlightAlumni(alumniList) {
   const pillGroup = document.getElementById('spotlight-filter-pills');
   if (!container) return;
 
+  if (!alumniList.length) {
+    container.innerHTML = `
+      <div class="empty-state" style="padding: var(--space-10); text-align:center;">
+        <h3 style="color:var(--color-primary); margin-bottom:var(--space-2);">Alumni Profiles Coming Online</h3>
+        <p style="color:var(--color-text-secondary); margin-bottom:var(--space-4);">Verified graduate records imported via the college spreadsheet will highlight here automatically.</p>
+        <a href="directory.html" class="btn btn-outline btn-sm">Open Alumni Directory &rarr;</a>
+      </div>
+    `;
+    return;
+  }
+
   const DOMAIN_MATCHERS = {
     all: () => true,
-    tech: (a) => /software|it|cloud/i.test(a.industry || ''),
-    business: (a) => /core|manufact|embed/i.test(a.industry || ''),
-    impact: (a) => /telecom|infra|consult|manage/i.test(a.industry || '')
+    tech: (a) => /software|it|cloud|cse|computer/i.test(`${a.industry} ${a.branch} ${a.degree}`),
+    business: (a) => /core|manufact|embed|mech|civil|eee|ece/i.test(`${a.industry} ${a.branch} ${a.degree}`),
+    impact: (a) => /telecom|infra|consult|manage/i.test(`${a.industry} ${a.branch}`)
   };
 
   const renderBento = (domainKey = 'all') => {
     const matcher = DOMAIN_MATCHERS[domainKey] || DOMAIN_MATCHERS.all;
     const filtered = alumniList.filter(matcher);
     const pool = filtered.length ? filtered : alumniList;
-    const featured = domainKey === 'all'
-      ? (pool.find(a => a.uid === 'alumni-001') || pool[0])
-      : pool[0];
+    const featured = pool[0];
     const sideAlumni = pool.filter(a => a.uid !== featured.uid).slice(0, 4);
 
     const featFallback = getFallbackAvatarDataURI(featured.name);
     const featPhoto = safeImageURL(featured.photoURL, featFallback);
     const featLinkedin = safeExternalURL(featured.linkedin, '');
-    const featDomain = (featured.industry || 'Alumni Fellow').split('&')[0].trim();
-    const featYear = featured.gradYear ? `Class of '${String(featured.gradYear).slice(-2)}` : 'Alumni Fellow';
+    const featDomain = ((featured.industry || featured.branch || 'GIET Graduate').split('&')[0]).trim();
+    const featYear = featured.gradYear ? `Class of '${String(featured.gradYear).slice(-2)}` : (featured.batchLabel || '');
+    const featRole = [featured.jobTitle, featured.company].filter(Boolean).join(' • ') || featured.headline || [featured.degree, featured.branch].filter(Boolean).join(' • ');
 
     container.innerHTML = `
       <div class="stitch-bento-grid">
@@ -128,14 +140,12 @@ function initSpotlightAlumni(alumniList) {
           <div class="stitch-featured-body">
             <div class="stitch-featured-head">
               <h3 class="stitch-featured-name">${escapeHTML(featured.name)}</h3>
-              <span class="stitch-featured-class">${escapeHTML(featYear)}</span>
+              ${featYear ? `<span class="stitch-featured-class">${escapeHTML(featYear)}</span>` : ''}
             </div>
-            <div class="stitch-featured-role">${escapeHTML(featured.jobTitle || 'Alumnus')} &bull; ${escapeHTML(featured.company || 'GIET Network')}</div>
-            <p class="stitch-featured-bio">${escapeHTML(featured.bio || 'GIET University alumnus and industry professional.')}</p>
+            ${featRole ? `<div class="stitch-featured-role">${escapeHTML(featRole)}</div>` : ''}
+            ${featured.bio ? `<p class="stitch-featured-bio">${escapeHTML(featured.bio)}</p>` : ''}
             <div class="stitch-featured-actions">
-              ${featLinkedin && featLinkedin !== '#'
-                ? `<a href="${escapeHTML(featLinkedin)}" target="_blank" rel="noopener noreferrer" class="stitch-ext-link">LinkedIn &#8599;</a>`
-                : `<span></span>`}
+              ${featLinkedin ? `<a href="${escapeHTML(featLinkedin)}" target="_blank" rel="noopener noreferrer" class="stitch-ext-link">LinkedIn &#8599;</a>` : '<span></span>'}
               <a href="profile.html?id=${encodeURIComponent(featured.uid)}" class="btn btn-accent btn-sm">View Profile</a>
             </div>
           </div>
@@ -146,8 +156,9 @@ function initSpotlightAlumni(alumniList) {
             const fb = getFallbackAvatarDataURI(alum.name);
             const photo = safeImageURL(alum.photoURL, fb);
             const linkedin = safeExternalURL(alum.linkedin, '');
-            const domain = (alum.industry || 'Alumni').split('&')[0].trim();
-            const yr = alum.gradYear ? `'${String(alum.gradYear).slice(-2)}` : '';
+            const domain = ((alum.industry || alum.branch || alum.degree || 'GIET').split('&')[0]).trim();
+            const yr = alum.gradYear ? `'${String(alum.gradYear).slice(-2)}` : (alum.batchLabel || '');
+            const roleStr = [alum.jobTitle, alum.company].filter(Boolean).join(', ') || alum.headline || '';
             return `
               <article class="stitch-mini-card" data-tint="${idx % 4}">
                 <div>
@@ -156,15 +167,13 @@ function initSpotlightAlumni(alumniList) {
                     <div style="min-width: 0;">
                       <span class="stitch-mini-badge">${escapeHTML(domain)}</span>
                       <h3 class="stitch-mini-name">${escapeHTML(alum.name)}</h3>
-                      <div class="stitch-mini-role">${yr ? `Class of ${escapeHTML(yr)} &bull; ` : ''}${escapeHTML(alum.jobTitle || 'Fellow')}, ${escapeHTML(alum.company || 'GIET')}</div>
+                      ${(yr || roleStr) ? `<div class="stitch-mini-role">${yr ? `Class of ${escapeHTML(yr)}` : ''}${yr && roleStr ? ' &bull; ' : ''}${escapeHTML(roleStr)}</div>` : ''}
                     </div>
                   </div>
-                  <p class="stitch-mini-bio" style="margin-top: 12px;">${escapeHTML(alum.bio || 'GIET University graduate.')}</p>
+                  ${alum.bio ? `<p class="stitch-mini-bio" style="margin-top: 12px;">${escapeHTML(alum.bio)}</p>` : ''}
                 </div>
                 <div class="stitch-mini-footer">
-                  ${linkedin && linkedin !== '#'
-                    ? `<a href="${escapeHTML(linkedin)}" target="_blank" rel="noopener noreferrer" class="stitch-ext-link">LinkedIn &#8599;</a>`
-                    : `<span></span>`}
+                  ${linkedin ? `<a href="${escapeHTML(linkedin)}" target="_blank" rel="noopener noreferrer" class="stitch-ext-link">LinkedIn &#8599;</a>` : '<span></span>'}
                   <a href="profile.html?id=${encodeURIComponent(alum.uid)}" class="btn btn-outline btn-sm">View Profile</a>
                 </div>
               </article>
@@ -200,10 +209,7 @@ function initSpotlightAlumni(alumniList) {
   }
 }
 
-/**
- * 3. Alumni Voices Testimonial Carousel
- */
-function initVoicesCarousel(alumniList) {
+function initVoicesCarousel(voiceItems, alumniList) {
   const quoteEl = document.getElementById('voice-quote-text');
   const pillEl = document.getElementById('voice-chapter-pill');
   const linkEl = document.getElementById('voice-author-link');
@@ -217,20 +223,38 @@ function initVoicesCarousel(alumniList) {
 
   if (!quoteEl || !prevBtn || !nextBtn) return;
 
-  const HIGHLIGHT_SUMMARIES = {
-    'alumni-002': '\u201CA journey of growth, perseverance and continuous learning. From Persistent Systems to Deloitte, and now to Amazon.\u201D'
-  };
+  const voices = (voiceItems && voiceItems.length)
+    ? voiceItems.map(v => ({
+        uid: v.externalUrl || '',
+        name: v.title,
+        role: v.subtitle,
+        chapter: v.location || 'GIET Hub',
+        quote: v.body || v.description,
+        photoURL: v.imageURL
+      }))
+    : alumniList
+        .filter(a => a.bio && a.bio.length > 20)
+        .slice(0, 5)
+        .map(a => ({
+          uid: `profile.html?id=${encodeURIComponent(a.uid)}`,
+          name: a.name,
+          role: [a.gradYear ? `Class of '${String(a.gradYear).slice(-2)}` : '', a.jobTitle, a.company].filter(Boolean).join(' • '),
+          chapter: [a.city, a.country].filter(Boolean)[0] || 'India',
+          quote: a.bio,
+          photoURL: a.photoURL
+        }));
 
-  const voices = alumniList
-    .filter(a => HIGHLIGHT_SUMMARIES[a.uid] || (a.bio && a.bio.length > 20))
-    .slice(0, 5);
-  if (!voices.length) return;
+  if (!voices.length) {
+    quoteEl.textContent = 'Alumni stories and voices will appear here as graduates share their experiences.';
+    if (counterEl) counterEl.textContent = '0 / 0';
+    return;
+  }
 
   let index = 0;
 
   if (dotsEl) {
     dotsEl.innerHTML = voices.map((v, i) => `
-      <button type="button" class="voice-dot-btn${i === 0 ? ' active' : ''}" data-voice-idx="${i}" role="tab" aria-selected="${i === 0}" aria-label="View profile highlight for ${escapeHTML(v.name)}"></button>
+      <button type="button" class="voice-dot-btn${i === 0 ? ' active' : ''}" data-voice-idx="${i}" role="tab" aria-selected="${i === 0}" aria-label="View highlight for ${escapeHTML(v.name)}"></button>
     `).join('');
   }
 
@@ -238,31 +262,24 @@ function initVoicesCarousel(alumniList) {
     const item = voices[idx];
     const fb = getFallbackAvatarDataURI(item.name);
     const photo = safeImageURL(item.photoURL, fb);
-    const yr = item.gradYear ? `Class of '${String(item.gradYear).slice(-2)} \u2022 ` : '';
-    const quoteText = HIGHLIGHT_SUMMARIES[item.uid] || item.bio;
-    const chapterText = [item.city, item.country].filter(Boolean)[0] || 'India';
 
     const applyUpdate = () => {
-      quoteEl.textContent = quoteText;
-      if (pillEl) pillEl.textContent = `${chapterText} \u2022 ${item.verified ? 'Verified Alumnus' : 'Alumni Member'}`;
-      if (linkEl) linkEl.href = `profile.html?id=${encodeURIComponent(item.uid)}`;
+      quoteEl.textContent = item.quote;
+      if (pillEl) pillEl.textContent = item.chapter || 'GIET Alumni Network';
+      if (linkEl) linkEl.href = item.uid || 'directory.html';
       if (nameEl) nameEl.textContent = item.name;
-      if (roleEl) roleEl.textContent = `${yr}${item.jobTitle || 'Alumnus'}, ${item.company || 'GIET University'}`;
+      if (roleEl) roleEl.textContent = item.role || 'GIET University Alumnus';
       if (counterEl) counterEl.textContent = `${idx + 1} / ${voices.length}`;
       if (avatarEl) {
         avatarEl.src = photo;
         avatarEl.alt = item.name;
-        avatarEl.onerror = () => {
-          if (avatarEl.src !== fb) avatarEl.src = fb;
-        };
+        avatarEl.onerror = () => { if (avatarEl.src !== fb) avatarEl.src = fb; };
       }
-      if (dotsEl) {
-        dotsEl.querySelectorAll('.voice-dot-btn').forEach((d, i) => {
-          const active = i === idx;
-          d.classList.toggle('active', active);
-          d.setAttribute('aria-selected', String(active));
-        });
-      }
+      dotsEl?.querySelectorAll('.voice-dot-btn').forEach((d, i) => {
+        const active = i === idx;
+        d.classList.toggle('active', active);
+        d.setAttribute('aria-selected', String(active));
+      });
       quoteEl.classList.remove('is-switching');
     };
 
@@ -276,169 +293,163 @@ function initVoicesCarousel(alumniList) {
 
   renderVoice(0, false);
 
-  if (prevBtn.dataset.bound !== 'true') {
-    prevBtn.dataset.bound = 'true';
-    prevBtn.addEventListener('click', () => {
-      index = (index - 1 + voices.length) % voices.length;
-      renderVoice(index, true);
-    });
-    nextBtn.addEventListener('click', () => {
-      index = (index + 1) % voices.length;
-      renderVoice(index, true);
-    });
-    dotsEl?.addEventListener('click', (e) => {
-      const btn = e.target instanceof Element ? e.target.closest('.voice-dot-btn') : null;
-      if (!btn) return;
-      index = Number(btn.getAttribute('data-voice-idx') || 0);
-      renderVoice(index, true);
-    });
-  }
+  prevBtn.addEventListener('click', () => {
+    index = (index - 1 + voices.length) % voices.length;
+    renderVoice(index, true);
+  });
+  nextBtn.addEventListener('click', () => {
+    index = (index + 1) % voices.length;
+    renderVoice(index, true);
+  });
+  dotsEl?.addEventListener('click', (e) => {
+    const btn = e.target instanceof Element ? e.target.closest('.voice-dot-btn') : null;
+    if (!btn) return;
+    index = Number(btn.getAttribute('data-voice-idx') || 0);
+    renderVoice(index, true);
+  });
 }
 
-/**
- * 4. Gazette Stories (Stitch Split Showcase + 2-Card Strip)
- */
-async function initLatestStories() {
+function renderLatestStories(stories) {
   const container = document.getElementById('home-stories-grid');
   if (!container) return;
 
-  try {
-    const stories = await getSubmissions('approved');
-    if (!stories || stories.length === 0) {
-      container.innerHTML = '<div class="empty-state"><p>No published stories yet.</p></div>';
-      return;
-    }
-
-    const displayStories = stories.slice(0, 3);
-    const lead = displayStories[0];
-    const minis = displayStories.slice(1);
-    const defaultStoryImg = 'images/news/giet-tejas-startup-odisha.webp';
-    const leadImg = safeImageURL(lead.imageURL || lead.image, defaultStoryImg);
-
-    let html = `
-      <a href="news.html#latest-giet" class="stitch-story-lead">
-        <div class="stitch-story-lead-media">
-          <img src="${escapeHTML(leadImg)}" alt="${escapeHTML(lead.title)}" loading="lazy" decoding="async" class="story-home-img" />
-          <span class="stitch-story-pill">Featured &middot; ${escapeHTML(lead.category || 'Gazette')}</span>
-        </div>
-        <div class="stitch-story-lead-body">
-          <div class="stitch-story-quote-mark" aria-hidden="true">
-            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M10 11H6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v7c0 2.2-1.8 4-4 4H5"/>
-              <path d="M20 11h-4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v7c0 2.2-1.8 4-4 4h-1"/>
-            </svg>
-          </div>
-          <h3 class="stitch-story-lead-title">${escapeHTML(lead.title)}</h3>
-          <div class="stitch-story-byline">${escapeHTML(lead.authorName || 'GIET Alumni Contributor')}${lead.createdAt ? ` &bull; ${formatDate(lead.createdAt)}` : ''}</div>
-          <p class="stitch-story-excerpt">${escapeHTML(lead.excerpt || (lead.body ? lead.body.slice(0, 170) + '...' : ''))}</p>
-          <span class="btn btn-primary btn-sm">Read Full Story &rarr;</span>
-        </div>
-      </a>
-    `;
-
-    if (minis.length > 0) {
-      html += `<div class="stitch-stories-row">`;
-      minis.forEach(story => {
-        const sImg = safeImageURL(story.imageURL || story.image, defaultStoryImg);
-        html += `
-          <a href="news.html#latest-giet" class="stitch-story-mini">
-            <div class="stitch-story-mini-media">
-              <img src="${escapeHTML(sImg)}" alt="${escapeHTML(story.title)}" loading="lazy" decoding="async" class="story-home-img" />
-            </div>
-            <div class="stitch-story-mini-body">
-              <span class="stitch-story-mini-kicker">${escapeHTML(story.category || 'Gazette Story')}${story.authorName ? ` &bull; ${escapeHTML(story.authorName)}` : ''}</span>
-              <h4 class="stitch-story-mini-title">${escapeHTML(story.title)}</h4>
-              <p class="stitch-story-mini-excerpt">${escapeHTML(story.excerpt || (story.body ? story.body.slice(0, 110) + '...' : ''))}</p>
-              <span class="stitch-story-read-link">Read Full Story &rarr;</span>
-            </div>
-          </a>
-        `;
-      });
-      html += `</div>`;
-    }
-
-    container.innerHTML = html;
-    container.querySelectorAll('.story-home-img').forEach(img => {
-      img.addEventListener('error', () => {
-        img.src = defaultStoryImg;
-      }, { once: true });
-    });
-  } catch (error) {
-    console.error('Error loading latest stories:', error);
+  if (!stories.length) {
+    container.innerHTML = '<div class="empty-state"><p>No published stories yet.</p></div>';
+    return;
   }
+
+  const displayStories = stories.slice(0, 3);
+  const lead = displayStories[0];
+  const minis = displayStories.slice(1);
+  const defaultStoryImg = 'images/news/giet-tejas-startup-odisha.webp';
+  const leadImg = safeImageURL(lead.imageURL, defaultStoryImg);
+
+  let html = `
+    <a href="news.html#latest-giet" class="stitch-story-lead">
+      <div class="stitch-story-lead-media">
+        <img src="${escapeHTML(leadImg)}" alt="${escapeHTML(lead.title)}" loading="lazy" decoding="async" class="story-home-img" />
+        <span class="stitch-story-pill">Featured &middot; ${escapeHTML(lead.category || 'Gazette')}</span>
+      </div>
+      <div class="stitch-story-lead-body">
+        <div class="stitch-story-quote-mark" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10 11H6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v7c0 2.2-1.8 4-4 4H5"/>
+            <path d="M20 11h-4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v7c0 2.2-1.8 4-4 4h-1"/>
+          </svg>
+        </div>
+        <h3 class="stitch-story-lead-title">${escapeHTML(lead.title)}</h3>
+        <div class="stitch-story-byline">${escapeHTML(lead.authorName || 'GIET Alumni Contributor')}${lead.createdAt ? ` &bull; ${formatDate(lead.createdAt)}` : ''}</div>
+        <p class="stitch-story-excerpt">${escapeHTML(lead.excerpt || (lead.body ? lead.body.slice(0, 170) + '...' : ''))}</p>
+        <span class="btn btn-primary btn-sm">Read Full Story &rarr;</span>
+      </div>
+    </a>
+  `;
+
+  if (minis.length > 0) {
+    html += `<div class="stitch-stories-row">`;
+    minis.forEach(story => {
+      const sImg = safeImageURL(story.imageURL, defaultStoryImg);
+      html += `
+        <a href="news.html#latest-giet" class="stitch-story-mini">
+          <div class="stitch-story-mini-media">
+            <img src="${escapeHTML(sImg)}" alt="${escapeHTML(story.title)}" loading="lazy" decoding="async" class="story-home-img" />
+          </div>
+          <div class="stitch-story-mini-body">
+            <span class="stitch-story-mini-kicker">${escapeHTML(story.category || 'Gazette Story')}${story.authorName ? ` &bull; ${escapeHTML(story.authorName)}` : ''}</span>
+            <h4 class="stitch-story-mini-title">${escapeHTML(story.title)}</h4>
+            <p class="stitch-story-mini-excerpt">${escapeHTML(story.excerpt || (story.body ? story.body.slice(0, 110) + '...' : ''))}</p>
+            <span class="stitch-story-read-link">Read Full Story &rarr;</span>
+          </div>
+        </a>
+      `;
+    });
+    html += `</div>`;
+  }
+
+  container.innerHTML = html;
+  container.querySelectorAll('.story-home-img').forEach(img => {
+    img.addEventListener('error', () => { img.src = defaultStoryImg; }, { once: true });
+  });
 }
 
-/**
- * 5. Featured Talks & Multimedia
- */
-async function initFeaturedVideos() {
+function renderFeaturedVideos(videos) {
   const container = document.getElementById('home-videos-grid');
   if (!container) return;
 
-  try {
-    const videos = await getVideos();
-    if (!videos || videos.length === 0) return;
+  if (!videos.length) {
+    container.innerHTML = '<div class="empty-state"><p>No video highlights published yet.</p></div>';
+    return;
+  }
 
-    const displayVideos = videos.slice(0, 3);
-    const localVideoThumbs = {
-      'video-001': 'videos images/reunioun2.webp',
-      'video-002': 'videos images/interview 2.webp',
-      'video-003': 'videos images/campus1.webp',
-      'video-004': 'videos images/event2.webp'
-    };
-    const resolveVideoThumb = (vid, idx) => {
-      const localList = ['videos images/reunioun2.webp', 'videos images/interview 2.webp', 'videos images/campus1.webp', 'videos images/event2.webp'];
-      return safeImageURL(
-        vid.thumb || vid.imageOverride || localVideoThumbs[vid.id] || localList[idx % localList.length],
-        'videos images/campus1.webp'
-      );
-    };
+  const displayVideos = videos.slice(0, 3);
+  const lead = displayVideos[0];
+  const sidebars = displayVideos.slice(1);
+  const leadThumb = safeImageURL(lead.imageURL, 'videos images/campus1.webp');
 
-    const lead = displayVideos[0];
-    const sidebars = displayVideos.slice(1);
-    const leadThumb = resolveVideoThumb(lead, 0);
-
-    let html = `
-      <a href="videos.html" class="video-lead" style="text-decoration:none; color:inherit; display:block;">
-        <div style="position: relative; overflow: hidden; border-radius: var(--radius-sm); aspect-ratio: 16/9; background: #0B192C;">
-          <img src="${escapeHTML(leadThumb)}" alt="${escapeHTML(lead.title)}" style="width: 100%; height: 100%; object-fit: cover;" loading="lazy" decoding="async" class="home-video-img" />
-          <div style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(11,25,44,0.35);">
-            <div style="width: 52px; height: 52px; border-radius: 50%; background: var(--color-accent); display: flex; align-items: center; justify-content: center; color: var(--color-primary);">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
-            </div>
+  let html = `
+    <a href="videos.html" class="video-lead" style="text-decoration:none; color:inherit; display:block;">
+      <div style="position: relative; overflow: hidden; border-radius: var(--radius-sm); aspect-ratio: 16/9; background: #0B192C;">
+        <img src="${escapeHTML(leadThumb)}" alt="${escapeHTML(lead.title)}" style="width: 100%; height: 100%; object-fit: cover;" loading="lazy" decoding="async" class="home-video-img" />
+        <div style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(11,25,44,0.35);">
+          <div style="width: 52px; height: 52px; border-radius: 50%; background: var(--color-accent); display: flex; align-items: center; justify-content: center; color: var(--color-primary);">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
           </div>
         </div>
-        <h3 style="margin-top: var(--space-4); font-family: var(--font-heading); font-size: var(--text-xl); color: var(--color-primary);">${escapeHTML(lead.title)}</h3>
-        <p style="font-size: var(--text-sm); color: var(--color-text-secondary); margin-top: var(--space-1);">${escapeHTML(lead.description || '')}</p>
-      </a>
-    `;
+      </div>
+      <h3 style="margin-top: var(--space-4); font-family: var(--font-heading); font-size: var(--text-xl); color: var(--color-primary);">${escapeHTML(lead.title)}</h3>
+      <p style="font-size: var(--text-sm); color: var(--color-text-secondary); margin-top: var(--space-1);">${escapeHTML(lead.description || '')}</p>
+    </a>
+  `;
 
-    if (sidebars.length > 0) {
-      html += `<div class="video-sidebar">`;
-      sidebars.forEach((video, i) => {
-        const thumb = resolveVideoThumb(video, i + 1);
-        html += `
-          <a href="videos.html" class="video-sidebar-item" style="text-decoration:none; color:inherit;">
-            <div style="position: relative; border-radius: var(--radius-xs); overflow: hidden; width: 120px; aspect-ratio: 16/9; flex-shrink: 0; background: #0B192C;">
-              <img src="${escapeHTML(thumb)}" alt="${escapeHTML(video.title)}" style="width: 100%; height: 100%; object-fit: cover;" loading="lazy" decoding="async" class="home-video-img" />
-            </div>
-            <div>
-              <span class="badge badge-subtle" style="font-size: 0.65rem;">${escapeHTML(video.category || 'Feature')}</span>
-              <h4 style="font-size: var(--text-sm); margin-top: 2px; color: var(--color-primary);">${escapeHTML(video.title)}</h4>
-            </div>
-          </a>
-        `;
-      });
-      html += `</div>`;
-    }
-
-    container.innerHTML = html;
-    container.querySelectorAll('.home-video-img').forEach(img => {
-      img.addEventListener('error', () => {
-        img.src = 'videos images/campus1.webp';
-      }, { once: true });
+  if (sidebars.length > 0) {
+    html += `<div class="video-sidebar">`;
+    sidebars.forEach(video => {
+      const thumb = safeImageURL(video.imageURL, 'videos images/campus1.webp');
+      html += `
+        <a href="videos.html" class="video-sidebar-item" style="text-decoration:none; color:inherit;">
+          <div style="position: relative; border-radius: var(--radius-xs); overflow: hidden; width: 120px; aspect-ratio: 16/9; flex-shrink: 0; background: #0B192C;">
+            <img src="${escapeHTML(thumb)}" alt="${escapeHTML(video.title)}" style="width: 100%; height: 100%; object-fit: cover;" loading="lazy" decoding="async" class="home-video-img" />
+          </div>
+          <div>
+            <span class="badge badge-subtle" style="font-size: 0.65rem;">${escapeHTML(video.category || 'Feature')}</span>
+            <h4 style="font-size: var(--text-sm); margin-top: 2px; color: var(--color-primary);">${escapeHTML(video.title)}</h4>
+          </div>
+        </a>
+      `;
     });
-  } catch (error) {
-    console.error('Error loading featured videos:', error);
+    html += `</div>`;
+  }
+
+  container.innerHTML = html;
+  container.querySelectorAll('.home-video-img').forEach(img => {
+    img.addEventListener('error', () => { img.src = 'videos images/campus1.webp'; }, { once: true });
+  });
+}
+
+function renderHubs(hubs) {
+  const grid = document.getElementById('home-hubs-grid');
+  if (!grid || !hubs.length) return;
+
+  grid.innerHTML = hubs.map(h => `
+    <a href="${escapeHTML(h.externalUrl || 'directory.html')}" class="chapter-stat-card">
+      <div class="chapter-card-top">
+        <span class="chapter-country" style="color: ${escapeHTML(h.description || '#FCD34D')};">${escapeHTML(h.subtitle || 'Alumni Hub')}</span>
+        <span class="chapter-dot" style="background: ${escapeHTML(h.badgeText || '#D4AF37')};"></span>
+      </div>
+      <div class="chapter-hub">${escapeHTML(h.title)}</div>
+    </a>
+  `).join('');
+}
+
+function renderGivingBanner(item) {
+  if (!item) return;
+  const titleEl = document.getElementById('home-giving-title');
+  const descEl = document.getElementById('home-giving-desc');
+  const ctaEl = document.getElementById('home-giving-cta');
+  if (titleEl && item.title) titleEl.textContent = item.title;
+  if (descEl && item.description) descEl.textContent = item.description;
+  if (ctaEl) {
+    if (item.badgeText) ctaEl.textContent = item.badgeText;
+    if (item.externalUrl) ctaEl.href = item.externalUrl;
   }
 }

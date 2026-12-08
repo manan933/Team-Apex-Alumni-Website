@@ -189,44 +189,8 @@
 
       <!-- Continuous Subtle Alumni Ticker -->
       <div class="alumni-ticker-strip hero-ticker-track" aria-label="Alumni Ticker">
-        <div class="ticker-track">
-          <span>Mr. Pramod Kumar Bag ('19) &bull; ArcelorMittal Nippon Steel India</span>
-          <span class="ticker-dot">&bull;</span>
-          <span>Shakti Prasad Pattnaik ('18) &bull; Amazon</span>
-          <span class="ticker-dot">&bull;</span>
-          <span>Nagendra Kumar Subudhi ('22) &bull; ZTE Telecom India</span>
-          <span class="ticker-dot">&bull;</span>
-          <span>Rajesh Pattnaik ('16) &bull; Tata Consultancy Services</span>
-          <span class="ticker-dot">&bull;</span>
-          <span>Soumya Ranjan Tripathy ('14) &bull; Infosys Ltd.</span>
-          <span class="ticker-dot">&bull;</span>
-          <span>Amit Kumar Panda ('17) &bull; Wipro Technologies</span>
-          <span class="ticker-dot">&bull;</span>
-          <span>Subham Mohanty ('12) &bull; Cognizant</span>
-          <span class="ticker-dot">&bull;</span>
-          <span>Deepak Rath ('10) &bull; Accenture India</span>
-          <span class="ticker-dot">&bull;</span>
-          <span>Ananya Senapati ('18) &bull; Tech Mahindra</span>
-          <span class="ticker-dot">&bull;</span>
-          <!-- Duplicate set for seamless loop -->
-          <span>Mr. Pramod Kumar Bag ('19) &bull; ArcelorMittal Nippon Steel India</span>
-          <span class="ticker-dot">&bull;</span>
-          <span>Shakti Prasad Pattnaik ('18) &bull; Amazon</span>
-          <span class="ticker-dot">&bull;</span>
-          <span>Nagendra Kumar Subudhi ('22) &bull; ZTE Telecom India</span>
-          <span class="ticker-dot">&bull;</span>
-          <span>Rajesh Pattnaik ('16) &bull; Tata Consultancy Services</span>
-          <span class="ticker-dot">&bull;</span>
-          <span>Soumya Ranjan Tripathy ('14) &bull; Infosys Ltd.</span>
-          <span class="ticker-dot">&bull;</span>
-          <span>Amit Kumar Panda ('17) &bull; Wipro Technologies</span>
-          <span class="ticker-dot">&bull;</span>
-          <span>Subham Mohanty ('12) &bull; Cognizant</span>
-          <span class="ticker-dot">&bull;</span>
-          <span>Deepak Rath ('10) &bull; Accenture India</span>
-          <span class="ticker-dot">&bull;</span>
-          <span>Ananya Senapati ('18) &bull; Tech Mahindra</span>
-          <span class="ticker-dot">&bull;</span>
+        <div class="ticker-track" id="home-ticker-track">
+          <span>GIET University Alumni Network &bull; Gunupur, Odisha &bull; Est. 1997</span>
         </div>
       </div>
     </section>
@@ -380,42 +344,8 @@
             </svg>
           </div>
 
-          <div class="chapters-grid">
-            <a href="directory.html" class="chapter-stat-card">
-              <div class="chapter-card-top">
-                <span class="chapter-country" style="color: #FCD34D;">Home Campus</span>
-                <span class="chapter-dot" style="background: #D4AF37;"></span>
-              </div>
-              <div class="chapter-hub">Gunupur &middot; Angul</div>
-            </a>
-            <a href="directory.html?q=Bhubaneswar" class="chapter-stat-card">
-              <div class="chapter-card-top">
-                <span class="chapter-country" style="color: #FDE68A;">Odisha Hub</span>
-                <span class="chapter-dot" style="background: #F59E0B;"></span>
-              </div>
-              <div class="chapter-hub">Bhubaneswar</div>
-            </a>
-            <a href="directory.html?q=Hyderabad" class="chapter-stat-card">
-              <div class="chapter-card-top">
-                <span class="chapter-country" style="color: #6EE7B7;">Telangana Hub</span>
-                <span class="chapter-dot" style="background: #10B981;"></span>
-              </div>
-              <div class="chapter-hub">Hyderabad</div>
-            </a>
-            <a href="directory.html?q=Bengaluru" class="chapter-stat-card">
-              <div class="chapter-card-top">
-                <span class="chapter-country" style="color: #93C5FD;">Karnataka Hub</span>
-                <span class="chapter-dot" style="background: #3B82F6;"></span>
-              </div>
-              <div class="chapter-hub">Bengaluru</div>
-            </a>
-            <a href="directory.html?q=Pune" class="chapter-stat-card">
-              <div class="chapter-card-top">
-                <span class="chapter-country" style="color: #C4B5FD;">West &amp; South</span>
-                <span class="chapter-dot" style="background: #8B5CF6;"></span>
-              </div>
-              <div class="chapter-hub">Pune &middot; Chennai</div>
-            </a>
+          <div class="chapters-grid" id="home-hubs-grid">
+            <!-- Populated dynamically from Turso home_hub -->
           </div>
         </div>
       </div>
@@ -474,12 +404,12 @@
          ====================================================================== -->
     <section class="section-dark giving-statement-section">
       <div class="container text-center reveal">
-        <h2 class="giving-statement-heading">Help GIET students go further.</h2>
-        <p class="giving-statement-desc">
+        <h2 class="giving-statement-heading" id="home-giving-title">Help GIET students go further.</h2>
+        <p class="giving-statement-desc" id="home-giving-desc">
           Alumni contributions fund scholarships, classroom equipment, and campus student facilities.
         </p>
         <div style="margin-top:var(--space-8); display:flex; justify-content:center; gap:var(--space-4); flex-wrap:wrap;">
-          <a href="donate.html" class="btn btn-accent btn-lg">Support GIET Students &rarr;</a>
+          <a href="donate.html" class="btn btn-accent btn-lg" id="home-giving-cta">Support GIET Students &rarr;</a>
         </div>
       </div>
     </section>

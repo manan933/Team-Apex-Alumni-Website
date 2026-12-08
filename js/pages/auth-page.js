@@ -1,15 +1,14 @@
 /**
  * ==========================================================================
  * PAGE LOGIC: AUTH (login.html, signup.html)
- * Form validation, error display, redirection to profile, forgot password
+ * Accepts Email OR Roll / Registration No. + Password via /api/auth
  * ==========================================================================
  */
 
-import { login, signup, resetPassword, onAuthStateChange } from '../auth.js';
+import { login, signup, onAuthStateChange } from '../auth.js';
 import { showToast, openAccessibleModal, closeAccessibleModal } from '../nav.js';
 
 document.addEventListener('DOMContentLoaded', () => {
-  // If already logged in before visiting login/signup from elsewhere, go to profile
   onAuthStateChange((user) => {
     if (user && !window.location.search.includes('redirect=false')) {
       let safeRef = '';
@@ -38,14 +37,14 @@ function initLoginForm() {
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
-    const email = document.getElementById('login-email').value.trim();
+    const identifier = document.getElementById('login-email').value.trim();
     const password = document.getElementById('login-password').value;
     const submitBtn = form.querySelector('button[type="submit"]');
 
-    if (!email || !password) {
-      if (!email) document.getElementById('login-email')?.setAttribute('aria-invalid', 'true');
+    if (!identifier || !password) {
+      if (!identifier) document.getElementById('login-email')?.setAttribute('aria-invalid', 'true');
       if (!password) document.getElementById('login-password')?.setAttribute('aria-invalid', 'true');
-      showAlert(alertBox, 'Please provide both email and password.', 'error');
+      showAlert(alertBox, 'Please provide your Email or Roll No. and password.', 'error');
       return;
     }
     document.getElementById('login-email')?.removeAttribute('aria-invalid');
@@ -53,18 +52,18 @@ function initLoginForm() {
 
     try {
       submitBtn.disabled = true;
-      submitBtn.textContent = 'Authenticating...';
+      submitBtn.textContent = 'Signing in...';
       showAlert(alertBox, '', 'hidden');
 
-      const user = await login(email, password);
-      showToast(`Welcome back, ${user.name || 'Alum'}!`, 'success');
-      
+      const user = await login(identifier, password);
+      showToast(`Welcome, ${user.name || 'GIET Alumnus'}!`, 'success');
+
       setTimeout(() => {
         window.location.href = 'profile.html';
-      }, 600);
+      }, 450);
     } catch (err) {
       console.error(err);
-      showAlert(alertBox, err.message || 'Invalid email or password. Please try again.', 'error');
+      showAlert(alertBox, err.message || 'Invalid login ID or password.', 'error');
     } finally {
       submitBtn.disabled = false;
       submitBtn.textContent = 'Sign In to Network';
@@ -82,13 +81,15 @@ function initSignupForm() {
     e.preventDefault();
     const name = document.getElementById('signup-name').value.trim();
     const email = document.getElementById('signup-email').value.trim();
+    const rollNo = document.getElementById('signup-rollno')?.value.trim() || '';
     const gradYear = document.getElementById('signup-gradyear').value;
-    const degree = document.getElementById('signup-degree')?.value || 'B.Tech';
+    const degree = document.getElementById('signup-degree')?.value.trim() || 'B.Tech';
+    const branch = document.getElementById('signup-branch')?.value.trim() || '';
     const password = document.getElementById('signup-password').value;
     const confirmPassword = document.getElementById('signup-confirm-password')?.value;
     const submitBtn = form.querySelector('button[type="submit"]');
 
-    if (!name || !email || !gradYear || !password) {
+    if (!name || (!email && !rollNo) || !gradYear || !password) {
       showAlert(alertBox, 'Please complete all required fields.', 'error');
       return;
     }
@@ -112,15 +113,15 @@ function initSignupForm() {
       submitBtn.textContent = 'Creating Account...';
       showAlert(alertBox, '', 'hidden');
 
-      await signup(email, password, { name, gradYear, degree });
-      showToast('Account created successfully! Welcome to the network.', 'success');
+      await signup(email, password, { name, rollNo, gradYear, degree, branch });
+      showToast('Account created! You can now complete your profile.', 'success');
 
       setTimeout(() => {
         window.location.href = 'profile.html';
-      }, 600);
+      }, 450);
     } catch (err) {
       console.error(err);
-      showAlert(alertBox, err.message || 'Could not register account. Email may already be in use.', 'error');
+      showAlert(alertBox, err.message || 'Could not register account.', 'error');
     } finally {
       submitBtn.disabled = false;
       submitBtn.textContent = 'Create Alumni Profile';
@@ -133,13 +134,12 @@ function initForgotPasswordModal() {
   const modal = document.getElementById('forgot-password-modal');
   const closeBtn = document.getElementById('close-forgot-modal');
   const form = document.getElementById('forgot-password-form');
-  const emailInput = document.getElementById('forgot-email');
 
   if (!trigger || !modal) return;
 
   trigger.addEventListener('click', (e) => {
     e.preventDefault();
-    openAccessibleModal(modal, emailInput || closeBtn);
+    openAccessibleModal(modal, closeBtn);
   });
 
   closeBtn?.addEventListener('click', () => closeAccessibleModal(modal));
@@ -147,18 +147,10 @@ function initForgotPasswordModal() {
     if (e.target === modal) closeAccessibleModal(modal);
   });
 
-  form?.addEventListener('submit', async (e) => {
+  form?.addEventListener('submit', (e) => {
     e.preventDefault();
-    const email = emailInput?.value.trim() || '';
-    if (!email) return;
-
-    try {
-      await resetPassword(email);
-      closeAccessibleModal(modal);
-      showToast('Password reset instructions sent to your email.', 'info');
-    } catch (err) {
-      showToast(err.message || 'Error sending reset email.', 'danger');
-    }
+    closeAccessibleModal(modal);
+    showToast('Please contact the GIET Alumni Cell if you need your default spreadsheet password reset.', 'info');
   });
 }
 

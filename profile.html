@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Alumni Profile — GIET University Global Network</title>
-  <meta name="description" content="View the distinguished academic and professional record, career trajectory, and mentorship profile of GIET University alumni." />
+  <title>Alumni Profile — GIET University Alumni Network</title>
+  <meta name="description" content="View verified academic and career records or update your GIET University alumni profile and dossier." />
   <meta name="robots" content="noindex, follow" />
   <link rel="canonical" href="https://apexalumni.vercel.app/profile.html" />
   <meta property="og:type" content="profile" />
   <meta property="og:site_name" content="GIET University Alumni Network" />
-  <meta property="og:title" content="Alumni Profile — GIET University Global Network" />
+  <meta property="og:title" content="Alumni Profile — GIET University Alumni Network" />
   <meta property="og:description" content="Verified academic credential and career record in the GIET University Alumni Network." />
 
   <!-- Non-Blocking Google Fonts -->
@@ -40,7 +40,7 @@
   <!-- Persistent Site Header -->
   <header class="site-header">
     <div class="container header-inner">
-      <a href="index.html" class="brand">
+      <a href="index.html" class="brand" aria-label="GIET University Alumni Network Home">
         <div class="brand-crest"><img src="giet-logo.webp" alt="GIET University Crest" class="brand-logo-img" /></div>
         <div class="brand-info">
           <span class="brand-title">GIET University</span>
@@ -58,7 +58,9 @@
       </nav>
 
       <div class="header-actions">
-        <div id="nav-auth-container"></div>
+        <div id="nav-auth-container">
+          <a href="login.html" class="btn btn-outline btn-sm">Alumni Login</a>
+        </div>
         <button type="button" class="mobile-toggle" aria-label="Open navigation menu" aria-expanded="false" aria-controls="mobile-nav-drawer">
           <span></span><span></span><span></span>
         </button>
@@ -99,130 +101,85 @@
           <div class="card" style="max-width: 620px; margin: 0 auto; text-align: center; padding: var(--space-10);">
             <h1 style="font-family: var(--font-display); font-size: var(--text-3xl); color: var(--color-primary); margin-bottom: var(--space-3);">Alumni Record Not Found</h1>
             <p style="color: var(--color-text-secondary); margin-bottom: var(--space-6);">
-              No matching alumni record was found. Return to the Alumni Directory to search graduates.
+              Sign in with your GIET credentials to view and edit your profile, or search graduates in the Alumni Directory.
             </p>
-            <a href="directory.html" class="btn btn-primary btn-sm">&larr; Browse Alumni Directory</a>
+            <div style="display: flex; gap: var(--space-3); justify-content: center; flex-wrap: wrap;">
+              <a href="directory.html" class="btn btn-primary btn-sm">&larr; Browse Alumni Directory</a>
+              <a href="login.html" class="btn btn-outline btn-sm">Alumni Sign In</a>
+            </div>
           </div>
         </div>
       </section>
     </div>
 
     <!-- ======================================================================
-         MODE A: PUBLIC EDITORIAL PROFILE FEATURE VIEW
+         MODE A: PUBLIC CONDITIONAL EDITORIAL PROFILE VIEW
          ====================================================================== -->
     <div id="public-profile-view" style="display: block;">
-      
-      <!-- Profile Hero Banner -->
+
       <section class="profile-hero-section section-cream">
         <div class="container">
-          
-          <!-- Back Link & Action Row -->
           <div class="profile-top-actions">
-            <a href="directory.html" class="profile-back-link">
-              &larr; Return to Alumni Directory
-            </a>
+            <a href="directory.html" class="profile-back-link">&larr; Return to Alumni Directory</a>
             <div id="owner-toggle-actions" style="display: none;">
-              <button type="button" id="switch-to-edit-btn" class="btn btn-outline btn-sm">
+              <button type="button" id="switch-to-edit-btn" class="btn btn-accent btn-sm">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
-                Edit My Profile Record
+                Add / Edit My Profile Info &amp; Photo
               </button>
             </div>
           </div>
 
           <div class="profile-hero-grid">
             <div class="profile-portrait-wrap">
-              <img id="pub-avatar" src="assets/logos/academic-beacon-laurel.webp" alt="Alumni Portrait" class="profile-portrait-img" />
-              <div id="pub-verified-badge" class="profile-verified-badge" title="Verified University Alumnus">
+              <img id="pub-avatar" src="giet-logo.webp" alt="Alumni Portrait" class="profile-portrait-img" />
+              <div id="pub-verified-badge" class="profile-verified-badge" title="Verified University Alumnus" style="display: none;">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
               </div>
             </div>
 
             <div class="profile-hero-info">
-              <div class="profile-badge-row">
-                <span class="badge badge-accent" id="pub-badge-industry">Industry Domain</span>
-                <span class="badge badge-subtle" id="pub-badge-batch">Alumni Cohort</span>
-              </div>
+              <div class="profile-badge-row" id="pub-badge-row"></div>
 
               <h1 class="profile-display-name" id="pub-name">Loading Alumni Profile...</h1>
-              
-              <div class="profile-display-headline" id="pub-headline">
-                Retrieving alumni credentials...
-              </div>
 
-              <div class="profile-meta-tags">
-                <span class="profile-meta-item">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
-                  <span id="pub-location">Location</span>
-                </span>
-                <span class="profile-meta-item">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12v5c3 3 9 3 12 0v-5"></path></svg>
-                  <span id="pub-degree">Academic Program</span>
-                </span>
-              </div>
+              <div class="profile-display-headline" id="pub-headline" style="display: none;"></div>
 
-              <div class="profile-actions-bar">
-                <a id="pub-linkedin-link" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm" style="display: none;">
-                  Connect on LinkedIn &rarr;
-                </a>
-                <a href="directory.html" class="btn btn-outline btn-sm">
-                  Explore Directory &rarr;
-                </a>
+              <div class="profile-meta-tags" id="pub-meta-tags"></div>
+
+              <div class="profile-actions-bar" id="pub-actions-bar">
+                <a href="directory.html" class="btn btn-outline btn-sm">Explore Directory &rarr;</a>
               </div>
             </div>
           </div>
-
         </div>
       </section>
 
-      <!-- Main Profile Editorial Sections -->
+      <!-- Main Profile Conditional Sections -->
       <section class="section">
         <div class="container profile-columns-grid">
-          
-          <!-- Left Column: Biography, Career Journey & Gazette Stories -->
+
+          <!-- Left Column: Conditional Rich Details -->
           <div class="profile-left-col">
-            
-            <!-- Narrative Statement / Philosophy -->
-            <div class="profile-narrative-card">
-              <blockquote class="profile-quote" id="pub-bio">
-                &ldquo;Loading alumni narrative...&rdquo;
-              </blockquote>
+
+            <div class="profile-narrative-card" id="pub-bio-wrap" style="display: none;">
+              <blockquote class="profile-quote" id="pub-bio"></blockquote>
             </div>
 
-            <!-- Visual Career Trajectory Timeline -->
-            <div class="profile-timeline-card">
-              <h2 class="profile-subheading">Milestones &amp; Appointments</h2>
-
-              <div class="career-timeline">
-                <div class="timeline-step">
-                  <div class="timeline-marker"></div>
-                  <div class="timeline-step-content">
-                    <span class="timeline-step-date">Current Position</span>
-                    <h3 class="timeline-step-title" id="timeline-current-title">Current Role</h3>
-                    <p class="timeline-step-desc" id="timeline-current-company">Current organization and role details.</p>
-                  </div>
-                </div>
-
-                <div class="timeline-step">
-                  <div class="timeline-marker"></div>
-                  <div class="timeline-step-content">
-                    <span class="timeline-step-date">GIET University</span>
-                    <h3 class="timeline-step-title" id="timeline-edu-degree">Academic Degree</h3>
-                    <p class="timeline-step-desc" id="timeline-edu-desc">Graduated from GIET University, Gunupur.</p>
-                  </div>
-                </div>
-
-                <div class="timeline-step">
-                  <div class="timeline-marker"></div>
-                  <div class="timeline-step-content">
-                    <span class="timeline-step-date">Alumni Network</span>
-                    <h3 class="timeline-step-title" id="timeline-foundation-title">Alumni Hub</h3>
-                    <p class="timeline-step-desc" id="timeline-foundation-desc">Connected with GIET University graduates.</p>
-                  </div>
-                </div>
-              </div>
+            <div class="profile-detail-card" id="pub-skills-wrap" style="display: none;">
+              <h2 class="profile-subheading">Skills &amp; Expertise</h2>
+              <div id="pub-skills-list" class="profile-chips-list"></div>
             </div>
 
-            <!-- Published Gazette Articles by this Alumnus -->
+            <div class="profile-timeline-card" id="pub-timeline-wrap">
+              <h2 class="profile-subheading">Academic &amp; Career Record</h2>
+              <div class="career-timeline" id="pub-timeline-list"></div>
+            </div>
+
+            <div class="profile-detail-card" id="pub-achievements-wrap" style="display: none;">
+              <h2 class="profile-subheading">Achievements, Awards &amp; Highlights</h2>
+              <ul id="pub-achievements-list" class="profile-bullets-list"></ul>
+            </div>
+
             <div class="profile-gazette-card" id="pub-author-stories-wrap" style="display: none;">
               <h2 class="profile-subheading">Articles &amp; Reflections</h2>
               <div id="pub-author-stories-list" class="author-stories-list"></div>
@@ -230,47 +187,26 @@
 
           </div>
 
-          <!-- Right Column: Institutional Credentials & Related Alumni -->
+          <!-- Right Column: Institutional Record & Related Alumni -->
           <div class="profile-right-col">
-            
-            <!-- Institutional Record Badge -->
+
             <div class="institutional-record-card">
               <div class="crest-seal"><img src="giet-logo.webp" alt="GIET Seal" style="width:36px;height:36px;object-fit:contain;" /></div>
               <h3 class="record-title">Official Alumni Record</h3>
               <p class="record-sub">GIET University Academic Registry</p>
-              
-              <div class="record-details-list">
-                <div class="record-detail-row">
-                  <span>Conferral Class</span>
-                  <strong id="rec-batch">Alumni Cohort</strong>
-                </div>
-                <div class="record-detail-row">
-                  <span>Program</span>
-                  <strong id="rec-degree">Degree Record</strong>
-                </div>
-                <div class="record-detail-row">
-                  <span>Chapter Affiliation</span>
-                  <strong id="rec-chapter">Global Network</strong>
-                </div>
-                <div class="record-detail-row">
-                  <span>Verification Status</span>
-                  <strong id="rec-verified-status" style="color: var(--color-accent);">Registered Alumnus</strong>
-                </div>
-              </div>
+              <div class="record-details-list" id="pub-record-details"></div>
             </div>
 
-            <!-- Same Batch & Industry Connections -->
+            <div class="related-alumni-card" id="pub-contact-card" style="display: none; margin-bottom: var(--space-6);">
+              <h3 class="related-title">Links &amp; Direct Contact</h3>
+              <div id="pub-contact-list" class="profile-contact-list"></div>
+            </div>
+
             <div class="related-alumni-card">
               <h3 class="related-title">Related Alumni Network</h3>
-              <p class="related-desc">Graduates sharing overlapping academic cohorts or industry domains.</p>
-              
-              <div id="related-alumni-list" class="related-alumni-list">
-                <!-- Populated dynamically from js/pages/profile.js -->
-              </div>
-
-              <a href="directory.html" class="related-more-link">
-                Browse Full Alumni Directory &rarr;
-              </a>
+              <p class="related-desc">Graduates from overlapping cohorts or industries.</p>
+              <div id="related-alumni-list" class="related-alumni-list"></div>
+              <a href="directory.html" class="related-more-link">Browse Full Alumni Directory &rarr;</a>
             </div>
 
           </div>
@@ -281,89 +217,125 @@
     </div>
 
     <!-- ======================================================================
-         MODE B: SELF-SERVICE PROFILE EDITOR VIEW (For Owner)
+         MODE B: SELF-SERVICE OPTIONAL PROFILE EDITOR
          ====================================================================== -->
     <div id="edit-profile-view" style="display: none;">
       <section class="section" style="padding-top: var(--space-8);">
         <div class="container">
-          
+
           <div class="profile-editor-header">
             <div>
-              <h1 style="font-family: var(--font-display); font-size: var(--text-3xl); color: var(--color-primary); margin-bottom: 2px;">Manage Alumni Profile</h1>
+              <h1 style="font-family: var(--font-display); font-size: var(--text-3xl); color: var(--color-primary); margin-bottom: 4px;">Edit My Alumni Dossier</h1>
+              <p style="font-size: var(--text-sm); color: var(--color-text-secondary); margin: 0;">
+                Everything below is optional. Only the fields you fill in will be displayed on your Directory Card and Dossier.
+              </p>
             </div>
             <button type="button" id="switch-to-public-btn" class="btn btn-outline btn-sm">
-              &larr; Back to Editorial Profile View
+              &larr; Back to Public Dossier View
             </button>
           </div>
 
           <div class="profile-layout">
-            <!-- Edit Form -->
             <div class="profile-form-card card">
               <form id="profile-form">
-                
-                <!-- Avatar Upload Row -->
+
+                <!-- 1. Profile Picture -->
                 <div class="avatar-upload-row">
                   <div class="avatar-preview-wrap">
-                    <img id="avatar-preview-img" src="" alt="Avatar Preview" class="avatar-preview-img" />
+                    <img id="avatar-preview-img" src="" alt="Profile Photo Preview" class="avatar-preview-img" />
                   </div>
                   <div class="avatar-upload-info">
-                    <button type="button" id="upload-photo-btn" class="btn btn-outline btn-sm">
-                      Upload Portrait Image
-                    </button>
+                    <div style="display: flex; gap: var(--space-2); flex-wrap: wrap;">
+                      <button type="button" id="upload-photo-btn" class="btn btn-primary btn-sm">
+                        Add Profile Picture
+                      </button>
+                      <button type="button" id="remove-photo-btn" class="btn btn-outline btn-sm" style="display: none;">
+                        Remove Photo
+                      </button>
+                    </div>
                     <input type="file" id="avatar-file-input" class="avatar-file-input" accept="image/*" />
-                    <span class="form-hint">Recommended: Portrait photo (WebP, JPG, or PNG, max 2 MB).</span>
+                    <span class="form-hint">Optional portrait photo (WebP, JPG, or PNG, max 2 MB — automatically resized cleanly).</span>
                   </div>
                 </div>
 
+                <!-- 2. Basic Identity -->
+                <h2 class="editor-section-heading">Basic Academic Identity</h2>
                 <div class="form-row-2">
                   <div class="form-group">
                     <label for="profile-name" class="form-label">Full Name <span class="required">*</span></label>
                     <input type="text" id="profile-name" class="form-control" required />
                   </div>
                   <div class="form-group">
-                    <label for="profile-email" class="form-label">Institutional Email</label>
-                    <input type="email" id="profile-email" class="form-control" disabled />
+                    <label for="profile-rollno" class="form-label">Roll / Registration No.</label>
+                    <input type="text" id="profile-rollno" class="form-control" disabled />
                   </div>
                 </div>
 
                 <div class="form-row-2">
                   <div class="form-group">
-                    <label for="profile-gradyear" class="form-label">Graduation Year <span class="required">*</span></label>
-                    <input type="number" id="profile-gradyear" class="form-control" min="1950" max="2030" required />
+                    <label for="profile-gradyear" class="form-label">Graduation Year</label>
+                    <input type="number" id="profile-gradyear" class="form-control" min="1997" max="2035" placeholder="e.g. 2022" />
                   </div>
                   <div class="form-group">
-                    <label for="profile-degree" class="form-label">Degree &amp; Program <span class="required">*</span></label>
-                    <input type="text" id="profile-degree" class="form-control" placeholder="e.g. B.Tech Computer Science" required />
+                    <label for="profile-degree" class="form-label">Degree / Program</label>
+                    <input type="text" id="profile-degree" class="form-control" placeholder="e.g. B.Tech, M.Tech, MBA" />
                   </div>
                 </div>
 
+                <div class="form-row-2">
+                  <div class="form-group">
+                    <label for="profile-branch" class="form-label">Branch / Department</label>
+                    <input type="text" id="profile-branch" class="form-control" placeholder="e.g. Computer Science & Engineering" />
+                  </div>
+                  <div class="form-group">
+                    <label for="profile-clubs" class="form-label">Campus Clubs / Hostel / Societies</label>
+                    <input type="text" id="profile-clubs" class="form-control" placeholder="e.g. Robotics Club, NSS, Hostel 2" />
+                  </div>
+                </div>
+
+                <!-- 3. Current Role & Location -->
+                <h2 class="editor-section-heading">Career &amp; Location (Optional)</h2>
                 <div class="form-group">
-                  <label for="profile-industry" class="form-label">Primary Industry</label>
-                  <select id="profile-industry" class="form-control">
-                    <option value="Software &amp; IT">Software &amp; IT</option>
-                    <option value="Core &amp; Manufacturing">Core &amp; Manufacturing</option>
-                    <option value="Telecom &amp; Infrastructure">Telecom &amp; Infrastructure</option>
-                    <option value="Consulting &amp; Management">Consulting &amp; Management</option>
-                    <option value="Higher Education">Higher Education</option>
-                    <option value="Entrepreneurship &amp; Startups">Entrepreneurship &amp; Startups</option>
-                  </select>
+                  <label for="profile-headline" class="form-label">Profile Headline</label>
+                  <input type="text" id="profile-headline" class="form-control" placeholder="e.g. Backend Engineer building cloud systems | Ex-TCS | GIET '19" />
                 </div>
 
                 <div class="form-row-2">
                   <div class="form-group">
-                    <label for="profile-company" class="form-label">Company / Institution</label>
-                    <input type="text" id="profile-company" class="form-control" placeholder="e.g. Tata Consultancy Services" />
-                  </div>
-                  <div class="form-group">
-                    <label for="profile-jobtitle" class="form-label">Current Job Title</label>
+                    <label for="profile-jobtitle" class="form-label">Current Job Title / Role</label>
                     <input type="text" id="profile-jobtitle" class="form-control" placeholder="e.g. Software Engineer" />
                   </div>
+                  <div class="form-group">
+                    <label for="profile-company" class="form-label">Current Company / Organization</label>
+                    <input type="text" id="profile-company" class="form-control" placeholder="e.g. Amazon / Infosys / Own Startup" />
+                  </div>
                 </div>
 
                 <div class="form-row-2">
                   <div class="form-group">
-                    <label for="profile-city" class="form-label">City</label>
-                    <input type="text" id="profile-city" class="form-control" placeholder="e.g. Bengaluru, India" />
+                    <label for="profile-industry" class="form-label">Industry Domain</label>
+                    <select id="profile-industry" class="form-control">
+                      <option value="">Not specified (keep hidden)</option>
+                      <option value="Software &amp; IT">Software &amp; IT</option>
+                      <option value="Core &amp; Manufacturing">Core &amp; Manufacturing</option>
+                      <option value="Telecom &amp; Infrastructure">Telecom &amp; Infrastructure</option>
+                      <option value="Consulting &amp; Management">Consulting &amp; Management</option>
+                      <option value="Higher Education">Higher Education</option>
+                      <option value="Entrepreneurship &amp; Startups">Entrepreneurship &amp; Startups</option>
+                      <option value="Government &amp; PSU">Government &amp; PSU</option>
+                      <option value="Healthcare &amp; Pharma">Healthcare &amp; Pharma</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label for="profile-experience" class="form-label">Years of Experience</label>
+                    <input type="text" id="profile-experience" class="form-control" placeholder="e.g. 4+ Years" />
+                  </div>
+                </div>
+
+                <div class="form-row-2">
+                  <div class="form-group">
+                    <label for="profile-city" class="form-label">Current City</label>
+                    <input type="text" id="profile-city" class="form-control" placeholder="e.g. Bengaluru, Karnataka" />
                   </div>
                   <div class="form-group">
                     <label for="profile-country" class="form-label">Country</label>
@@ -371,44 +343,160 @@
                   </div>
                 </div>
 
+                <!-- 4. Skills, Bio & Achievements -->
+                <h2 class="editor-section-heading">Skills, Bio &amp; Achievements (Optional)</h2>
                 <div class="form-group">
-                  <label for="profile-linkedin" class="form-label">LinkedIn Profile URL</label>
-                  <input type="url" id="profile-linkedin" class="form-control" placeholder="https://linkedin.com/in/username" />
+                  <label for="profile-skills" class="form-label">Skills / Tech Stack (comma-separated)</label>
+                  <input type="text" id="profile-skills" class="form-control" placeholder="e.g. Python, Cloud Architecture, React, CAD, Project Management" />
                 </div>
 
                 <div class="form-group">
-                  <label for="profile-bio" class="form-label">Short Bio</label>
-                  <textarea id="profile-bio" class="form-control" rows="4" placeholder="Write a short summary of your current work and batch details..."></textarea>
+                  <label for="profile-achievements" class="form-label">Notable Achievements, Awards or Patents (comma-separated)</label>
+                  <input type="text" id="profile-achievements" class="form-control" placeholder="e.g. Smart India Hackathon Winner, IEEE Paper Author" />
                 </div>
 
-                <div style="display: flex; justify-content: flex-end; margin-top: var(--space-6);">
+                <div class="form-group">
+                  <label for="profile-bio" class="form-label">About / Bio</label>
+                  <textarea id="profile-bio" class="form-control" rows="4" placeholder="Write about your career journey, campus memories, or areas where students can connect with you..."></textarea>
+                </div>
+
+                <!-- 5. Past Roles & Higher Education Repeaters -->
+                <h2 class="editor-section-heading">Past Career &amp; Higher Education (Optional)</h2>
+                <div class="form-group">
+                  <div class="repeater-head">
+                    <label class="form-label" style="margin-bottom:0;">Previous Roles / Companies</label>
+                    <button type="button" id="add-career-btn" class="btn btn-outline btn-sm">+ Add Past Role</button>
+                  </div>
+                  <div id="career-repeater-list" class="repeater-list"></div>
+                </div>
+
+                <div class="form-group">
+                  <div class="repeater-head">
+                    <label class="form-label" style="margin-bottom:0;">Higher Studies / Certifications</label>
+                    <button type="button" id="add-study-btn" class="btn btn-outline btn-sm">+ Add Degree / Cert</button>
+                  </div>
+                  <div id="study-repeater-list" class="repeater-list"></div>
+                </div>
+
+                <!-- 6. Community Availability -->
+                <h2 class="editor-section-heading">Alumni Community Availability (Optional)</h2>
+                <div class="checkbox-grid-row">
+                  <label class="profile-check-pill">
+                    <input type="checkbox" id="profile-mentor" />
+                    <span>Open to Mentor Students</span>
+                  </label>
+                  <label class="profile-check-pill">
+                    <input type="checkbox" id="profile-hire" />
+                    <span>Open to Hiring / Referrals</span>
+                  </label>
+                  <label class="profile-check-pill">
+                    <input type="checkbox" id="profile-speak" />
+                    <span>Available for Guest Talks</span>
+                  </label>
+                </div>
+
+                <!-- 7. Social Links & Opt-In Contact -->
+                <h2 class="editor-section-heading">Links &amp; Optional Public Contact</h2>
+                <div class="form-row-2">
+                  <div class="form-group">
+                    <label for="profile-linkedin" class="form-label">LinkedIn Profile URL</label>
+                    <input type="url" id="profile-linkedin" class="form-control" placeholder="https://linkedin.com/in/username" />
+                  </div>
+                  <div class="form-group">
+                    <label for="profile-github" class="form-label">GitHub Profile URL</label>
+                    <input type="url" id="profile-github" class="form-control" placeholder="https://github.com/username" />
+                  </div>
+                </div>
+
+                <div class="form-row-2">
+                  <div class="form-group">
+                    <label for="profile-website" class="form-label">Personal Website / Portfolio</label>
+                    <input type="url" id="profile-website" class="form-control" placeholder="https://yoursite.com" />
+                  </div>
+                  <div class="form-group">
+                    <label for="profile-twitter" class="form-label">X (Twitter) / Instagram URL</label>
+                    <input type="url" id="profile-twitter" class="form-control" placeholder="https://x.com/username" />
+                  </div>
+                </div>
+
+                <div class="form-row-2">
+                  <div class="form-group">
+                    <label for="profile-phone" class="form-label">Phone / WhatsApp</label>
+                    <input type="text" id="profile-phone" class="form-control" placeholder="+91 98..." />
+                    <label class="privacy-opt-in">
+                      <input type="checkbox" id="profile-show-phone" />
+                      <span>Show phone on public Directory Dossier</span>
+                    </label>
+                  </div>
+                  <div class="form-group">
+                    <label for="profile-email" class="form-label">Account / Contact Email</label>
+                    <input type="email" id="profile-email" class="form-control" disabled />
+                    <label class="privacy-opt-in">
+                      <input type="checkbox" id="profile-show-email" />
+                      <span>Show email on public Directory Dossier</span>
+                    </label>
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label for="profile-personal-email" class="form-label">Alternate / Work Contact Email (only shown if "Show email" is checked above)</label>
+                  <input type="email" id="profile-personal-email" class="form-control" placeholder="work@company.com" />
+                </div>
+
+                <div style="display: flex; justify-content: flex-end; gap: var(--space-3); margin-top: var(--space-6);">
                   <button type="submit" id="save-profile-btn" class="btn btn-primary btn-lg">
-                    Save Profile Changes
+                    Save Profile &amp; Update Directory
                   </button>
                 </div>
               </form>
+
+              <!-- Optional Password Update Form -->
+              <div class="password-update-box">
+                <h2 class="editor-section-heading" style="margin-top: 0;">Change Login Password (Optional)</h2>
+                <form id="change-password-form" class="form-row-2" style="align-items: end;">
+                  <div class="form-group" style="margin-bottom: 0;">
+                    <label for="pwd-current" class="form-label">Current Password</label>
+                    <input type="password" id="pwd-current" class="form-control" placeholder="Spreadsheet or current password" required />
+                  </div>
+                  <div class="form-group" style="margin-bottom: 0;">
+                    <label for="pwd-new" class="form-label">New Password (min 6 chars)</label>
+                    <input type="password" id="pwd-new" class="form-control" minlength="6" placeholder="Choose new password" required />
+                  </div>
+                  <button type="submit" id="change-password-btn" class="btn btn-outline btn-sm" style="height: 44px;">
+                    Update Password
+                  </button>
+                </form>
+              </div>
             </div>
 
-            <!-- Live Card Preview Sidebar -->
+            <!-- Live Lanyard ID Card Preview -->
             <div class="profile-preview-sticky">
               <div class="preview-badge-header">
-                <span>Directory Card Preview</span>
+                <span>Live Directory Card Preview</span>
               </div>
 
-              <div class="alumni-card" style="cursor: default;">
-                <div class="alumni-card-photo-wrapper">
-                  <img id="preview-avatar" src="assets/logos/academic-beacon-laurel.webp" alt="Preview Avatar" class="alumni-card-photo" />
-                  <div class="profile-verified-badge" id="preview-verified-badge" title="Verified Alumni" style="width: 26px; height: 26px;">
-                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                  </div>
+              <div class="alumni-card id-badge-card" style="cursor: default;">
+                <div class="id-lanyard-clip" aria-hidden="true">
+                  <div class="id-lanyard-strap"></div>
+                  <div class="id-lanyard-ring"></div>
                 </div>
-                <div class="alumni-card-body">
-                  <h3 class="alumni-name" id="preview-name">Your Name</h3>
-                  <div class="alumni-role" id="preview-role">Job Title at Company</div>
-                  <div class="alumni-card-meta-row">
-                    <span class="alumni-meta-item" id="preview-meta">Class of 2024</span>
-                    <span class="alumni-meta-divider">&bull;</span>
-                    <span class="alumni-meta-item" id="preview-location">City, Country</span>
+                <div class="id-badge-inner">
+                  <div class="id-badge-main">
+                    <div class="alumni-card-photo-wrapper">
+                      <img id="preview-avatar" src="giet-logo.webp" alt="Preview Avatar" class="alumni-card-photo" />
+                    </div>
+                    <div class="alumni-card-body">
+                      <div class="id-badge-credential">
+                        <span class="id-badge-degree" id="preview-degree">GIET ALUMNI</span>
+                        <span class="id-badge-year" id="preview-year"></span>
+                      </div>
+                      <h3 class="alumni-name" id="preview-name">Your Name</h3>
+                      <div class="alumni-role" id="preview-role"></div>
+                    </div>
+                  </div>
+                  <div class="id-badge-footer">
+                    <span class="id-location-fallback" id="preview-location"></span>
+                    <span class="id-view-profile-btn">View Profile</span>
                   </div>
                 </div>
               </div>
@@ -424,10 +512,7 @@
               </div>
               <a href="news.html#submit" class="btn btn-outline btn-sm">Submit New Article +</a>
             </div>
-
-            <div id="my-submissions-list" class="submission-card-list">
-              <!-- Populated dynamically -->
-            </div>
+            <div id="my-submissions-list" class="submission-card-list"></div>
           </section>
 
         </div>
@@ -458,9 +543,9 @@
           <ul class="footer-links">
             <li><a href="directory.html" class="footer-link">Alumni Directory</a></li>
             <li><a href="news.html" class="footer-link">News &amp; Stories</a></li>
-            <li><a href="videos.html" class="footer-link">Video Highlights</a></li>
-            <li><a href="events.html" class="footer-link">Upcoming Events</a></li>
-            <li><a href="donate.html" class="footer-link">Ways to Give</a></li>
+            <li><a href="videos.html" class="footer-link">Videos</a></li>
+            <li><a href="events.html" class="footer-link">Events</a></li>
+            <li><a href="donate.html" class="footer-link">Donate</a></li>
           </ul>
         </div>
 
@@ -478,7 +563,7 @@
         <div>
           <h4 class="footer-heading">Stay Connected</h4>
           <p style="font-size: var(--text-sm); color: var(--color-text-inverse-muted); margin-bottom: var(--space-3);">
-            Receive our quarterly alumni bulletin and regional chapter invitations.
+            Get campus updates, event notices, and alumni stories.
           </p>
           <form class="newsletter-form">
             <div class="newsletter-input-group">
@@ -490,12 +575,12 @@
       </div>
 
       <div class="footer-bottom">
-        <div>&copy; 2026 GIET University Alumni Association &bull; Gunupur, Odisha &bull; All rights reserved.</div>
+        <div class="footer-copyright">&copy; 2026 GIET University Alumni Association &bull; Gunupur, Odisha &bull; All rights reserved.</div>
         <div class="social-links">
-          <a href="https://www.giet.edu/" target="_blank" rel="noopener noreferrer" class="social-link" aria-label="GIET University Official Website">GIET.edu</a>
-          <a href="directory.html" class="social-link">Alumni Directory</a>
-          <a href="events.html" class="social-link">Alumni Events</a>
-          <a href="donate.html" class="social-link">Giving &amp; Endowment</a>
+          <a href="https://www.giet.edu/" target="_blank" rel="noopener noreferrer" class="social-link" aria-label="GIET University Official Website">GIET University</a>
+          <a href="directory.html" class="social-link">Directory</a>
+          <a href="events.html" class="social-link">Events</a>
+          <a href="donate.html" class="social-link">Giving</a>
         </div>
       </div>
     </div>
