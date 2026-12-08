@@ -7,7 +7,7 @@
  * ==========================================================================
  */
 
-import { getAlumni } from '../storage-service.js';
+import { getAlumniPage } from '../storage-service.js';
 import {
   escapeHTML,
   safeImageURL,
@@ -17,8 +17,12 @@ import {
   closeAccessibleModal
 } from '../nav.js';
 
-let allAlumni = [];
-let filteredAlumni = [];
+let pageAlumni = [];
+let totalMatched = 0;
+let totalPagesGlobal = 1;
+let totalNetworkAlumni = 0;
+let facetsLoaded = false;
+let activeRequestSeq = 0;
 let currentViewMode = 'grid';
 let searchDebounceTimer = null;
 let currentPage = 1;
@@ -34,16 +38,12 @@ let filterState = {
 
 document.addEventListener('DOMContentLoaded', async () => {
   try {
-    allAlumni = await getAlumni();
-    filteredAlumni = [...allAlumni];
-
     checkURLParams();
-    populateFilterDropdowns();
     bindFilterEvents();
     bindViewModeSwitcher();
     bindPaginationEvents();
     initDetailModal();
-    applyFilters();
+    await applyFilters(true);
   } catch (err) {
     console.error('Error loading alumni directory:', err);
     const countSpan = document.getElementById('results-count');
@@ -66,7 +66,7 @@ function checkURLParams() {
   const urlParams = new URLSearchParams(window.location.search);
   const rawSearch = urlParams.get('search') || urlParams.get('q') || '';
   if (rawSearch.trim()) {
-    filterState.search = rawSearch.toLowerCase().trim();
+    filterState.search = rawSearch.trim();
     const searchInput = document.getElementById('search-name');
     if (searchInput) searchInput.value = rawSearch.trim();
     toggleClearSearchBtn(true);
@@ -76,16 +76,26 @@ function checkURLParams() {
   });
 }
 
-function populateFilterDropdowns() {
-  const batches = [...new Set(allAlumni.map(a => a.gradYear).filter(Boolean))].sort((a, b) => b - a);
-  const companies = [...new Set(allAlumni.map(a => a.company).filter(Boolean))].sort();
-  const industries = [...new Set(allAlumni.map(a => a.industry).filter(Boolean))].sort();
-  const degrees = [...new Set(allAlumni.map(a => a.branch || a.degree).filter(Boolean))].sort();
+function populateFilterDropdowns(facets = {}) {
+  if (facetsLoaded) return;
+  facetsLoaded = true;
+
+  const batches = facets.batches || [];
+  const companies = facets.companies || [];
+  const industries = facets.industries || [];
+  const degrees = facets.degrees || [];
 
   const populate = (id, items, labelFn, selectedVal) => {
     const sel = document.getElementById(id);
     if (!sel) return;
-    items.forEach(val => {
+    while (sel.options.length > 1) sel.remove(1);
+
+    const list = [...items];
+    if (selectedVal && !list.map(String).includes(String(selectedVal))) {
+      list.unshift(selectedVal);
+    }
+
+    list.forEach(val => {
       const opt = document.createElement('option');
       opt.value = String(val);
       opt.textContent = labelFn ? labelFn(val) : String(val);
@@ -176,7 +186,7 @@ function bindViewModeSwitcher() {
     tableBtn.setAttribute('aria-pressed', 'false');
     if (gridContainer) gridContainer.style.display = 'grid';
     if (tableContainer) tableContainer.style.display = 'none';
-    applyFilters();
+    renderCurrentView();
   });
 
   tableBtn.addEventListener('click', () => {
@@ -187,42 +197,11 @@ function bindViewModeSwitcher() {
     gridBtn.setAttribute('aria-pressed', 'false');
     if (gridContainer) gridContainer.style.display = 'none';
     if (tableContainer) tableContainer.style.display = 'block';
-    applyFilters();
+    renderCurrentView();
   });
 }
 
-function applyFilters() {
-  filteredAlumni = allAlumni.filter(a => {
-    const matchesSearch = !filterState.search || [
-      a.name,
-      a.rollNo,
-      a.headline,
-      a.jobTitle,
-      a.company,
-      a.degree,
-      a.branch,
-      a.city,
-      a.country,
-      a.bio,
-      a.industry,
-      ...(a.skills || []),
-      ...(a.achievements || [])
-    ].filter(Boolean).join(' ').toLowerCase().includes(filterState.search);
-
-    const matchesBatch = !filterState.batch || String(a.gradYear || '') === filterState.batch;
-    const matchesCompany = !filterState.company || a.company === filterState.company;
-    const matchesIndustry = !filterState.industry || a.industry === filterState.industry;
-    const matchesDegree = !filterState.degree || (a.branch || a.degree) === filterState.degree;
-
-    return matchesSearch && matchesBatch && matchesCompany && matchesIndustry && matchesDegree;
-  });
-
-  const totalPages = Math.ceil(filteredAlumni.length / itemsPerPage) || 1;
-  if (currentPage > totalPages) currentPage = 1;
-
-  const startIndex = (currentPage - 1) * itemsPerPage;
-  const endIndex = startIndex + itemsPerPage;
-  const pageAlumni = filteredAlumni.slice(startIndex, endIndex);
+function renderCurrentView() {
 
   if (currentViewMode === 'grid') {
     renderAlumniGrid(pageAlumni);
@@ -230,22 +209,62 @@ function applyFilters() {
     renderAlumniTable(pageAlumni);
   }
 
+  const hasFilters = Object.values(filterState).some(val => val !== '');
+  if (!hasFilters) totalNetworkAlumni = totalMatched;
+
+  const startIndex = (currentPage - 1) * itemsPerPage;
+  const endIndex = startIndex + pageAlumni.length;
   renderResultsCounter(startIndex, endIndex);
   renderActiveFilterTags();
-  renderPagination(totalPages);
+  renderPagination(totalPagesGlobal);
+}
+
+async function applyFilters(forceFacets = false) {
+  const reqSeq = ++activeRequestSeq;
+  const countSpan = document.getElementById('results-count');
+  if (countSpan && !facetsLoaded) countSpan.textContent = 'Loading alumni directory...';
+
+  const res = await getAlumniPage({
+    q: filterState.search,
+    batch: filterState.batch,
+    company: filterState.company,
+    industry: filterState.industry,
+    degree: filterState.degree,
+    page: currentPage,
+    limit: itemsPerPage,
+    includeFacets: (!facetsLoaded || forceFacets) ? '1' : ''
+  });
+
+  if (reqSeq !== activeRequestSeq) return;
+
+  pageAlumni = res.alumni || [];
+  totalMatched = Number(res.total || 0);
+  totalPagesGlobal = Number(res.totalPages || 1);
+  if (currentPage > totalPagesGlobal) {
+    currentPage = totalPagesGlobal;
+  }
+
+  if (res.facets) {
+    populateFilterDropdowns(res.facets);
+    if (!totalNetworkAlumni && !Object.values(filterState).some(v => v !== '')) {
+      totalNetworkAlumni = totalMatched;
+    }
+  }
+
+  renderCurrentView();
 }
 
 function renderResultsCounter(startIndex = 0, endIndex = 0) {
   const countSpan = document.getElementById('results-count');
   if (countSpan) {
-    if (filteredAlumni.length === 0) {
-      countSpan.textContent = allAlumni.length === 0
+    if (totalMatched === 0) {
+      countSpan.textContent = totalNetworkAlumni === 0 && !Object.values(filterState).some(v => v !== '')
         ? 'No verified alumni imported yet'
         : 'No alumni match your criteria';
     } else {
       const from = startIndex + 1;
-      const to = Math.min(endIndex, filteredAlumni.length);
-      countSpan.textContent = `Showing ${from}–${to} of ${filteredAlumni.length} alumni`;
+      const to = Math.min(endIndex, totalMatched);
+      countSpan.textContent = `Showing ${from.toLocaleString()}–${to.toLocaleString()} of ${totalMatched.toLocaleString()} alumni`;
     }
   }
 
@@ -297,10 +316,10 @@ function renderAlumniGrid(alumniList = null) {
   if (!grid) return;
   grid.innerHTML = '';
 
-  const listToRender = alumniList !== null ? alumniList : filteredAlumni;
+  const listToRender = alumniList !== null ? alumniList : pageAlumni;
 
-  if (filteredAlumni.length === 0) {
-    grid.innerHTML = allAlumni.length === 0
+  if (!listToRender.length) {
+    grid.innerHTML = (totalNetworkAlumni === 0 && !Object.values(filterState).some(v => v !== ''))
       ? `
         <div class="directory-empty-state">
           <h3 class="directory-empty-title">Alumni Directory Ready for Real Data</h3>
@@ -416,14 +435,14 @@ function renderAlumniTable(alumniList = null) {
   if (!tbody) return;
   tbody.innerHTML = '';
 
-  const listToRender = alumniList !== null ? alumniList : filteredAlumni;
+  const listToRender = alumniList !== null ? alumniList : pageAlumni;
 
-  if (filteredAlumni.length === 0) {
+  if (!listToRender.length) {
     tbody.innerHTML = `
       <tr>
         <td colspan="7" style="text-align: center; padding: var(--space-12) var(--space-4);">
           <div style="font-weight: var(--font-bold); color: var(--color-primary); margin-bottom: var(--space-2);">No alumni records found</div>
-          ${allAlumni.length ? '<button type="button" class="btn btn-outline btn-sm" id="table-empty-reset-btn">Reset Filters</button>' : ''}
+          ${Object.values(filterState).some(v => v !== '') ? '<button type="button" class="btn btn-outline btn-sm" id="table-empty-reset-btn">Reset Filters</button>' : ''}
         </td>
       </tr>
     `;
@@ -545,17 +564,12 @@ function bindPaginationEvents() {
     if (currentPage > 1) goToPage(currentPage - 1);
   });
   document.getElementById('pagination-next')?.addEventListener('click', () => {
-    const totalPages = Math.ceil(filteredAlumni.length / itemsPerPage);
-    if (currentPage < totalPages) goToPage(currentPage + 1);
+    if (currentPage < totalPagesGlobal) goToPage(currentPage + 1);
   });
 }
 
-/**
- * Open Conditional Alumni Quick Dossier Modal
- * Strictly hides empty optional fields; displays EVERY optional field populated by the alumnus.
- */
 window.openAlumniModal = function(uid, triggerEl = null) {
-  const a = allAlumni.find(item => item.uid === uid);
+  const a = pageAlumni.find(item => item.uid === uid);
   if (!a) return;
 
   const body = document.getElementById('alumni-modal-content-body');

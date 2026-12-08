@@ -26,7 +26,7 @@ async function apiJson(url, options = {}) {
    ALUMNI PROFILES & PHOTO UPLOAD
    -------------------------------------------------------------------------- */
 
-export async function getAlumni(filters = {}) {
+export async function getAlumniPage(filters = {}) {
   const params = new URLSearchParams();
   Object.entries(filters || {}).forEach(([k, v]) => {
     if (v !== undefined && v !== null && String(v).trim() !== '') {
@@ -34,7 +34,11 @@ export async function getAlumni(filters = {}) {
     }
   });
   const qs = params.toString() ? `?${params.toString()}` : '';
-  const data = await apiJson(`/api/alumni${qs}`);
+  return apiJson(`/api/alumni${qs}`);
+}
+
+export async function getAlumni(filters = {}) {
+  const data = await getAlumniPage(filters);
   return data.alumni || [];
 }
 

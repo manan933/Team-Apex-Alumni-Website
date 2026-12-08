@@ -39,7 +39,7 @@ document.addEventListener('DOMContentLoaded', () => {
     } else if (user) {
       await loadPublicProfile(user.uid, false);
     } else {
-      const all = await getAlumni();
+      const all = await getAlumni({ limit: 1 });
       if (all && all.length > 0) {
         await loadPublicProfile(all[0].uid, false);
       } else {
@@ -70,7 +70,7 @@ async function loadPublicProfile(uid, isExplicitLookup = false) {
   try {
     activeAlumnus = await getAlumniById(uid);
     if (!activeAlumnus && !isExplicitLookup) {
-      const all = await getAlumni();
+      const all = await getAlumni({ limit: 1 });
       activeAlumnus = all[0] || null;
     }
 
@@ -418,14 +418,26 @@ async function loadRelatedAlumni(target) {
   const container = document.getElementById('related-alumni-list');
   if (!container) return;
 
-  const all = await getAlumni();
-  const related = all
-    .filter(a => a.uid !== target.uid && (
-      (target.gradYear && a.gradYear === target.gradYear) ||
-      (target.branch && a.branch === target.branch) ||
-      (target.industry && a.industry === target.industry)
-    ))
-    .slice(0, 4);
+  let related = await getAlumni({
+    batch: target.gradYear || '',
+    excludeUid: target.uid,
+    limit: 4
+  });
+  if (related.length < 4 && (target.branch || target.industry)) {
+    const extra = await getAlumni({
+      branch: target.branch || '',
+      industry: target.branch ? '' : (target.industry || ''),
+      excludeUid: target.uid,
+      limit: 6
+    });
+    const seen = new Set(related.map(r => r.uid));
+    extra.forEach(item => {
+      if (!seen.has(item.uid) && related.length < 4) {
+        seen.add(item.uid);
+        related.push(item);
+      }
+    });
+  }
 
   if (!related.length) {
     container.innerHTML = '<p style="font-size: var(--text-xs); color: var(--color-text-secondary);">No overlapping batch or industry profiles yet.</p>';

@@ -111,9 +111,9 @@ function initSpotlightAlumni(alumniList) {
 
   const DOMAIN_MATCHERS = {
     all: () => true,
-    tech: (a) => /software|it|cloud|cse|computer/i.test(`${a.industry} ${a.branch} ${a.degree}`),
-    business: (a) => /core|manufact|embed|mech|civil|eee|ece/i.test(`${a.industry} ${a.branch} ${a.degree}`),
-    impact: (a) => /telecom|infra|consult|manage/i.test(`${a.industry} ${a.branch}`)
+    tech: (a) => /software|it|cloud|cse|computer|developer|analyst|tcs|tech/i.test(`${a.industry} ${a.branch} ${a.degree} ${a.jobTitle} ${a.company}`),
+    business: (a) => /core|manufact|embed|mech|civil|eee|ece|ee|chem|energy|metal/i.test(`${a.industry} ${a.branch} ${a.degree} ${a.jobTitle} ${a.company}`),
+    impact: (a) => /telecom|infra|consult|manage|deloitte|bank|finance|mba/i.test(`${a.industry} ${a.branch} ${a.degree} ${a.jobTitle} ${a.company}`)
   };
 
   const renderBento = (domainKey = 'all') => {

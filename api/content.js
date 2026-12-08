@@ -102,19 +102,16 @@ export default async function handler(req, res) {
       }
 
       if (!page || page === 'all' || page === 'home') {
-        const [alumniRs, donorCountRs] = await db.batch([
-          { sql: 'SELECT * FROM alumni ORDER BY featured DESC, profile_complete DESC, grad_year DESC, name ASC LIMIT 25', args: [] },
-          { sql: "SELECT COUNT(*) AS cnt FROM content_items WHERE section = 'donor'", args: [] }
+        const [alumniRs, donorCountRs, countRs, cityCountRs] = await db.batch([
+          { sql: "SELECT * FROM alumni ORDER BY featured DESC, profile_complete DESC, (photo_url != '') DESC, grad_year DESC, name ASC LIMIT 25", args: [] },
+          { sql: "SELECT COUNT(*) AS cnt FROM content_items WHERE section = 'donor'", args: [] },
+          { sql: 'SELECT COUNT(*) AS total FROM alumni', args: [] },
+          { sql: "SELECT COUNT(DISTINCT LOWER(TRIM(city))) AS cnt FROM alumni WHERE city != ''", args: [] }
         ], 'read');
-
-        const countRs = await db.execute({ sql: 'SELECT COUNT(*) AS total FROM alumni', args: [] });
-        const cityRs = await db.execute({ sql: "SELECT DISTINCT city FROM alumni WHERE city != ''", args: [] });
 
         const alumni = alumniRs.rows.map(r => serializeAlumnus(r, { includePrivate: false }));
         const totalAlumni = Number(countRs.rows[0]?.total || 0);
-        const hubsCount = new Set(
-          cityRs.rows.map(r => String(r.city || '').split(',')[0].trim()).filter(Boolean)
-        ).size || (bySection.home_hub?.length || 0);
+        const hubsCount = Number(cityCountRs.rows[0]?.cnt || 0) || (bySection.home_hub?.length || 0);
         const donorsCount = Number(donorCountRs.rows[0]?.cnt || 0);
 
         const overrideMap = {};

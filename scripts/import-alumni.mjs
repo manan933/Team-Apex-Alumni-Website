@@ -14,7 +14,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import * as XLSX from 'xlsx';
 import { getDb, ensureSchema } from '../lib/db.mjs';
-import { hashPassword, sanitizeText, sanitizeExternalUrl, sanitizeImageUrl } from '../lib/security.mjs';
+import { hashPasswordAsync, sanitizeText, sanitizeExternalUrl, sanitizeImageUrl } from '../lib/security.mjs';
 import { normalizeSpreadsheetRows } from '../lib/spreadsheet-mapper.mjs';
 
 function parseCliArgs(argv) {
@@ -79,7 +79,8 @@ async function readWorkbook(opts) {
 async function main() {
   const opts = parseCliArgs(process.argv);
   const workbook = await readWorkbook(opts);
-  const sheetName = opts.sheet || workbook.SheetNames[0];
+  const sheetName = opts.sheet ||
+    (workbook.SheetNames.includes('ALUMNI_MASTER') ? 'ALUMNI_MASTER' : workbook.SheetNames[0]);
   const sheet = workbook.Sheets[sheetName];
   if (!sheet) {
     throw new Error(`Worksheet "${sheetName}" not found. Available: ${workbook.SheetNames.join(', ')}`);
@@ -122,89 +123,149 @@ async function main() {
   }
 
   const now = new Date().toISOString();
-  const stmts = [];
   const usedEmails = new Set();
-  const usedRolls = new Set();
+  const byRoll = new Map();
+  const records = [];
 
   for (let i = 0; i < rows.length; i++) {
     const r = rows[i];
-    let email = sanitizeText(r.email, 200).toLowerCase() || null;
-    let rollNo = sanitizeText(r.rollNo, 80).toUpperCase() || null;
+    const rollNo = sanitizeText(r.rollNo, 80).toUpperCase() || null;
 
+    if (rollNo && byRoll.has(rollNo)) {
+      const prev = byRoll.get(rollNo);
+      for (const k of ['email', 'gradYear', 'batchLabel', 'degree', 'branch', 'company', 'jobTitle', 'industry', 'city', 'country', 'phone', 'linkedin', 'photoURL', 'bio', 'headline']) {
+        if (!prev.r[k] && r[k]) prev.r[k] = r[k];
+      }
+      continue;
+    }
+
+    let email = sanitizeText(r.email, 200).toLowerCase() || null;
     if (email && usedEmails.has(email)) email = null;
     if (email) usedEmails.add(email);
 
-    if (rollNo && usedRolls.has(rollNo)) rollNo = null;
-    if (rollNo) usedRolls.add(rollNo);
+    const nameSlug = sanitizeText(r.name, 60).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'alumni';
+    const uid = rollNo
+      ? `giet-${rollNo.toLowerCase().replace(/[^a-z0-9]/g, '')}`.slice(0, 100)
+      : `giet-${nameSlug}-${i + 1}`.slice(0, 100);
 
-    const uidBase = rollNo
-      ? `giet-${rollNo.toLowerCase().replace(/[^a-z0-9]/g, '')}`
-      : (email ? `giet-${email.split('@')[0].replace(/[^a-z0-9]/g, '')}` : `giet-row-${i + 1}`);
-    const uid = `${uidBase}`.slice(0, 100);
-
-    const rawPwd = String(r.password || rollNo || 'giet@alumni123');
-    const pwdHash = hashPassword(rawPwd);
-
-    stmts.push({
-      sql: `INSERT INTO alumni (
-        uid, roll_no, email, password_hash, name, grad_year, batch_label,
-        degree, branch, verified, featured, is_admin, profile_complete,
-        photo_url, headline, job_title, company, industry, city, country,
-        bio, skills_json, achievements_json, linkedin, github, website,
-        campus_clubs, phone, personal_email, extra_json, created_at, updated_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1, 0, 0, 0, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-      ON CONFLICT(uid) DO UPDATE SET
-        roll_no = COALESCE(excluded.roll_no, alumni.roll_no),
-        email = COALESCE(excluded.email, alumni.email),
-        password_hash = CASE
-          WHEN ? = 1 THEN excluded.password_hash
-          ELSE COALESCE(NULLIF(alumni.password_hash, ''), excluded.password_hash)
-        END,
-        name = excluded.name,
-        grad_year = COALESCE(excluded.grad_year, alumni.grad_year),
-        batch_label = COALESCE(NULLIF(excluded.batch_label, ''), alumni.batch_label),
-        degree = COALESCE(NULLIF(excluded.degree, ''), alumni.degree),
-        branch = COALESCE(NULLIF(excluded.branch, ''), alumni.branch),
-        company = COALESCE(NULLIF(excluded.company, ''), alumni.company),
-        job_title = COALESCE(NULLIF(excluded.job_title, ''), alumni.job_title),
-        industry = COALESCE(NULLIF(excluded.industry, ''), alumni.industry),
-        city = COALESCE(NULLIF(excluded.city, ''), alumni.city),
-        country = COALESCE(NULLIF(excluded.country, ''), alumni.country),
-        phone = COALESCE(NULLIF(excluded.phone, ''), alumni.phone),
-        extra_json = excluded.extra_json,
-        updated_at = excluded.updated_at`,
-      args: [
-        uid, rollNo, email, pwdHash, sanitizeText(r.name, 160), r.gradYear,
-        sanitizeText(r.batchLabel || (r.gradYear ? String(r.gradYear) : ''), 40),
-        sanitizeText(r.degree, 120),
-        sanitizeText(r.branch, 120),
-        sanitizeImageUrl(r.photoURL || ''),
-        sanitizeText(r.headline, 240),
-        sanitizeText(r.jobTitle, 160),
-        sanitizeText(r.company, 160),
-        sanitizeText(r.industry, 120),
-        sanitizeText(r.city, 120),
-        sanitizeText(r.country, 120),
-        sanitizeText(r.bio, 2000),
-        JSON.stringify(r.skills || []),
-        JSON.stringify(r.achievements || []),
-        sanitizeExternalUrl(r.linkedin || ''),
-        sanitizeExternalUrl(r.github || ''),
-        sanitizeExternalUrl(r.website || ''),
-        sanitizeText(r.campusClubs || '', 400),
-        sanitizeText(r.phone || '', 40),
-        sanitizeText(r.personalEmail || '', 200),
-        JSON.stringify(r.extra || {}),
-        now,
-        now,
-        Number(Boolean(opts.overwritePasswords))
-      ]
-    });
+    const entry = { r: { ...r }, rollNo, email, uid };
+    if (rollNo) byRoll.set(rollNo, entry);
+    records.push(entry);
   }
 
-  for (let start = 0; start < stmts.length; start += 40) {
-    await db.batch(stmts.slice(start, start + 40), 'write');
-    console.log(`Inserted/updated ${Math.min(start + 40, stmts.length)} / ${stmts.length}...`);
+  // Auto-select up to 8 richly populated alumni with real portraits for Homepage Spotlight
+  let featuredCount = 0;
+  const featuredBranches = new Set();
+  for (const entry of records) {
+    if (featuredCount >= 8) break;
+    const { r } = entry;
+    const photoOk = Boolean(sanitizeImageUrl(r.photoURL || ''));
+    const hasCareer = Boolean(r.company && r.jobTitle);
+    const branchKey = (r.branch || r.degree || 'GEN').toUpperCase();
+    if (photoOk && hasCareer && (!featuredBranches.has(branchKey) || featuredCount < 4)) {
+      entry.featured = 1;
+      featuredBranches.add(branchKey);
+      featuredCount++;
+    }
+  }
+
+  const stmts = [];
+  for (let start = 0; start < records.length; start += 32) {
+    const chunk = records.slice(start, start + 32);
+    const hashes = await Promise.all(
+      chunk.map(entry => {
+        const rawPwd = String(entry.r.password || entry.rollNo || 'giet@alumni123');
+        return hashPasswordAsync(rawPwd);
+      })
+    );
+
+    chunk.forEach((entry, idx) => {
+      const { r, rollNo, email, uid } = entry;
+      const pwdHash = hashes[idx];
+      const photoUrl = sanitizeImageUrl(r.photoURL || '');
+      const headline = sanitizeText(r.headline, 240);
+      const jobTitle = sanitizeText(r.jobTitle, 160);
+      const company = sanitizeText(r.company, 160);
+      const bio = sanitizeText(r.bio, 2000);
+      const linkedin = sanitizeExternalUrl(r.linkedin || '');
+      const github = sanitizeExternalUrl(r.github || '');
+      const website = sanitizeExternalUrl(r.website || '');
+      const profileComplete = Number(Boolean(photoUrl || (company && jobTitle) || bio || linkedin));
+      const featured = Number(Boolean(entry.featured));
+
+      stmts.push({
+        sql: `INSERT INTO alumni (
+          uid, roll_no, email, password_hash, name, grad_year, batch_label,
+          degree, branch, verified, featured, is_admin, profile_complete,
+          photo_url, headline, job_title, company, industry, city, country,
+          bio, skills_json, achievements_json, linkedin, github, website,
+          campus_clubs, phone, personal_email, extra_json, created_at, updated_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, 0, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        ON CONFLICT(uid) DO UPDATE SET
+          roll_no = COALESCE(excluded.roll_no, alumni.roll_no),
+          email = COALESCE(excluded.email, alumni.email),
+          password_hash = CASE
+            WHEN ? = 1 THEN excluded.password_hash
+            ELSE COALESCE(NULLIF(alumni.password_hash, ''), excluded.password_hash)
+          END,
+          name = excluded.name,
+          grad_year = COALESCE(excluded.grad_year, alumni.grad_year),
+          batch_label = COALESCE(NULLIF(excluded.batch_label, ''), alumni.batch_label),
+          degree = COALESCE(NULLIF(excluded.degree, ''), alumni.degree),
+          branch = COALESCE(NULLIF(excluded.branch, ''), alumni.branch),
+          featured = MAX(alumni.featured, excluded.featured),
+          profile_complete = MAX(alumni.profile_complete, excluded.profile_complete),
+          photo_url = COALESCE(NULLIF(excluded.photo_url, ''), alumni.photo_url),
+          company = COALESCE(NULLIF(excluded.company, ''), alumni.company),
+          job_title = COALESCE(NULLIF(excluded.job_title, ''), alumni.job_title),
+          industry = COALESCE(NULLIF(excluded.industry, ''), alumni.industry),
+          city = COALESCE(NULLIF(excluded.city, ''), alumni.city),
+          country = COALESCE(NULLIF(excluded.country, ''), alumni.country),
+          phone = COALESCE(NULLIF(excluded.phone, ''), alumni.phone),
+          linkedin = COALESCE(NULLIF(excluded.linkedin, ''), alumni.linkedin),
+          extra_json = excluded.extra_json,
+          updated_at = excluded.updated_at`,
+        args: [
+          uid, rollNo, email, pwdHash, sanitizeText(r.name, 160), r.gradYear,
+          sanitizeText(r.batchLabel || (r.gradYear ? String(r.gradYear) : ''), 40),
+          sanitizeText(r.degree, 120),
+          sanitizeText(r.branch, 120),
+          featured,
+          profileComplete,
+          photoUrl,
+          headline,
+          jobTitle,
+          company,
+          sanitizeText(r.industry, 120),
+          sanitizeText(r.city, 120),
+          sanitizeText(r.country, 120),
+          bio,
+          JSON.stringify(r.skills || []),
+          JSON.stringify(r.achievements || []),
+          linkedin,
+          github,
+          website,
+          sanitizeText(r.campusClubs || '', 400),
+          sanitizeText(r.phone || '', 40),
+          sanitizeText(r.personalEmail || '', 200),
+          JSON.stringify(r.extra || {}),
+          now,
+          now,
+          Number(Boolean(opts.overwritePasswords))
+        ]
+      });
+    });
+
+    if ((start + chunk.length) % 2000 < 32 || start + chunk.length === records.length) {
+      console.log(`Prepared & hashed ${start + chunk.length} / ${records.length}...`);
+    }
+  }
+
+  for (let start = 0; start < stmts.length; start += 250) {
+    await db.batch(stmts.slice(start, start + 250), 'write');
+    if ((start + 250) % 2000 < 250 || start + 250 >= stmts.length) {
+      console.log(`Uploaded ${Math.min(start + 250, stmts.length)} / ${stmts.length} to Turso...`);
+    }
   }
 
   console.log(`\nImport complete! Total alumni imported into Turso: ${stmts.length}`);

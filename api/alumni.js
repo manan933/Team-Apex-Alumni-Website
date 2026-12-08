@@ -69,62 +69,99 @@ export default async function handler(req, res) {
         });
       }
 
-      const rs = await db.execute({
-        sql: 'SELECT * FROM alumni ORDER BY featured DESC, profile_complete DESC, grad_year DESC, name ASC',
-        args: []
-      });
-
       const q = (url.searchParams.get('q') || '').trim().toLowerCase();
       const batch = (url.searchParams.get('batch') || '').trim();
       const company = (url.searchParams.get('company') || '').trim();
       const industry = (url.searchParams.get('industry') || '').trim();
       const degree = (url.searchParams.get('degree') || '').trim();
       const branch = (url.searchParams.get('branch') || '').trim();
+      const excludeUid = sanitizeText(url.searchParams.get('excludeUid'), 120);
       const featuredOnly = url.searchParams.get('featured') === '1';
+      const includeFacets = url.searchParams.get('includeFacets') === '1';
 
-      let list = rs.rows.map(r => serializeAlumnus(r, { includePrivate: false }));
+      const page = Math.max(1, parseInt(url.searchParams.get('page') || '1', 10) || 1);
+      const limit = Math.min(100, Math.max(1, parseInt(url.searchParams.get('limit') || '24', 10) || 24));
+      const offset = (page - 1) * limit;
+
+      const conditions = [];
+      const args = [];
 
       if (featuredOnly) {
-        list = list.filter(a => a.featured);
+        conditions.push('featured = 1');
+      }
+      if (excludeUid) {
+        conditions.push('uid != ?');
+        args.push(excludeUid);
       }
       if (batch) {
-        list = list.filter(a => String(a.gradYear || '') === batch || a.batchLabel === batch);
+        conditions.push('(CAST(grad_year AS TEXT) = ? OR batch_label = ?)');
+        args.push(batch, batch);
       }
       if (company) {
-        list = list.filter(a => a.company === company);
+        conditions.push('company = ?');
+        args.push(company);
       }
       if (industry) {
-        list = list.filter(a => a.industry === industry);
+        conditions.push('industry = ?');
+        args.push(industry);
       }
       if (degree) {
-        list = list.filter(a => a.degree === degree);
+        conditions.push('(branch = ? OR degree = ?)');
+        args.push(degree, degree);
       }
       if (branch) {
-        list = list.filter(a => a.branch === branch);
+        conditions.push('branch = ?');
+        args.push(branch);
       }
       if (q) {
-        list = list.filter(a => {
-          const hay = [
-            a.name,
-            a.rollNo,
-            a.headline,
-            a.jobTitle,
-            a.company,
-            a.degree,
-            a.branch,
-            a.city,
-            a.country,
-            a.industry,
-            a.bio,
-            a.campusClubs,
-            ...(a.skills || []),
-            ...(a.achievements || [])
-          ].filter(Boolean).join(' ').toLowerCase();
-          return hay.includes(q);
-        });
+        const pattern = `%${q}%`;
+        const searchCols = [
+          'name', 'roll_no', 'headline', 'job_title', 'company',
+          'degree', 'branch', 'city', 'country', 'industry',
+          'bio', 'skills_json', 'achievements_json'
+        ];
+        conditions.push(`(${searchCols.map(c => `LOWER(COALESCE(${c}, '')) LIKE ?`).join(' OR ')})`);
+        searchCols.forEach(() => args.push(pattern));
       }
 
-      return sendJson(res, 200, { alumni: list, total: list.length });
+      const whereSql = conditions.length ? `WHERE ${conditions.join(' AND ')}` : '';
+      const countSql = `SELECT COUNT(*) AS total FROM alumni ${whereSql}`;
+      const listSql = `
+        SELECT * FROM alumni ${whereSql}
+        ORDER BY featured DESC, profile_complete DESC, (photo_url != '') DESC, grad_year DESC, name ASC
+        LIMIT ? OFFSET ?
+      `;
+
+      const queries = [
+        { sql: countSql, args },
+        { sql: listSql, args: [...args, limit, offset] }
+      ];
+
+      if (includeFacets) {
+        queries.push(
+          { sql: 'SELECT DISTINCT grad_year FROM alumni WHERE grad_year IS NOT NULL ORDER BY grad_year DESC', args: [] },
+          { sql: "SELECT COALESCE(NULLIF(branch, ''), degree) AS val, COUNT(*) AS cnt FROM alumni WHERE COALESCE(NULLIF(branch, ''), degree) != '' GROUP BY val ORDER BY cnt DESC, val ASC LIMIT 80", args: [] },
+          { sql: "SELECT industry AS val, COUNT(*) AS cnt FROM alumni WHERE industry != '' GROUP BY industry ORDER BY cnt DESC, val ASC LIMIT 80", args: [] },
+          { sql: "SELECT company AS val, COUNT(*) AS cnt FROM alumni WHERE company != '' GROUP BY company ORDER BY cnt DESC, val ASC LIMIT 120", args: [] }
+        );
+      }
+
+      const results = await db.batch(queries, 'read');
+      const total = Number(results[0].rows[0]?.total || 0);
+      const totalPages = Math.max(1, Math.ceil(total / limit));
+      const alumni = results[1].rows.map(r => serializeAlumnus(r, { includePrivate: false }));
+
+      const payload = { alumni, total, page, limit, totalPages };
+      if (includeFacets) {
+        payload.facets = {
+          batches: results[2].rows.map(r => Number(r.grad_year)).filter(Boolean),
+          degrees: results[3].rows.map(r => String(r.val || '')).filter(Boolean).sort(),
+          industries: results[4].rows.map(r => String(r.val || '')).filter(Boolean).sort(),
+          companies: results[5].rows.map(r => String(r.val || '')).filter(Boolean).sort()
+        };
+      }
+
+      return sendJson(res, 200, payload);
     }
 
     if (req.method === 'PUT') {

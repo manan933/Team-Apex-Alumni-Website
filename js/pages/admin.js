@@ -316,6 +316,10 @@ const SECTION_SCHEMAS = {
 
 let currentSection = 'alumni';
 let currentItems = [];
+let currentTotalItems = 0;
+let currentPage = 1;
+let currentTotalPages = 1;
+let adminSearchTimer = null;
 let editingItemId = null;
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -363,6 +367,14 @@ function initSectionPicker() {
   });
 
   document.getElementById('admin-list-search')?.addEventListener('input', () => {
+    if (currentSection === 'alumni') {
+      clearTimeout(adminSearchTimer);
+      adminSearchTimer = setTimeout(() => {
+        currentPage = 1;
+        loadSectionItems();
+      }, 220);
+      return;
+    }
     renderItemsList();
   });
 }
@@ -410,6 +422,7 @@ async function refreshOverview() {
 async function switchSection(sectionKey) {
   if (!SECTION_SCHEMAS[sectionKey]) return;
   currentSection = sectionKey;
+  currentPage = 1;
   editingItemId = null;
 
   const selectEl = document.getElementById('admin-section-select');
@@ -563,8 +576,17 @@ async function loadSectionItems() {
   const listEl = document.getElementById('admin-items-list');
   if (listEl) listEl.innerHTML = '<div class="empty-state" style="padding:var(--space-6);"><p class="empty-text">Loading...</p></div>';
   try {
-    const data = await adminGetSection(currentSection);
+    const query = currentSection === 'alumni'
+      ? {
+          q: (document.getElementById('admin-list-search')?.value || '').trim(),
+          page: currentPage,
+          limit: 40
+        }
+      : {};
+    const data = await adminGetSection(currentSection, query);
     currentItems = data.items || [];
+    currentTotalItems = Number(data.total ?? currentItems.length);
+    currentTotalPages = Number(data.totalPages ?? 1);
     renderItemsList();
   } catch (err) {
     if (listEl) listEl.innerHTML = `<div class="empty-state"><p>${escapeHTML(err.message || 'Unable to load records.')}</p></div>`;
@@ -577,17 +599,29 @@ function renderItemsList() {
   const q = (document.getElementById('admin-list-search')?.value || '').trim().toLowerCase();
   const cfg = SECTION_SCHEMAS[currentSection];
 
-  const filtered = !q ? currentItems : currentItems.filter(it =>
-    JSON.stringify(it).toLowerCase().includes(q)
-  );
+  const filtered = (currentSection === 'alumni' || !q)
+    ? currentItems
+    : currentItems.filter(it => JSON.stringify(it).toLowerCase().includes(q));
 
-  if (titleEl) titleEl.textContent = `Existing Records (${filtered.length})`;
+  if (titleEl) {
+    titleEl.textContent = currentSection === 'alumni'
+      ? `Existing Records (${currentTotalItems.toLocaleString()} total • Page ${currentPage}/${currentTotalPages})`
+      : `Existing Records (${filtered.length})`;
+  }
   if (!listEl) return;
 
   if (!filtered.length) {
     listEl.innerHTML = '<div class="empty-state" style="padding:var(--space-8);"><p class="empty-text">No entries found in this section.</p></div>';
     return;
   }
+
+  const pagerHtml = (currentSection === 'alumni' && currentTotalPages > 1) ? `
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; padding-top:var(--space-4); border-top:1px solid var(--color-border-light); margin-top:var(--space-3);">
+      <button type="button" id="admin-page-prev" class="btn btn-outline btn-sm" ${currentPage <= 1 ? 'disabled' : ''}>&larr; Prev</button>
+      <span style="font-size:var(--text-xs); color:var(--color-text-secondary);">Page ${currentPage} of ${currentTotalPages}</span>
+      <button type="button" id="admin-page-next" class="btn btn-outline btn-sm" ${currentPage >= currentTotalPages ? 'disabled' : ''}>Next &rarr;</button>
+    </div>
+  ` : '';
 
   listEl.innerHTML = filtered.map(item => {
     const id = item[cfg.idKey] || item.id || item.uid;
@@ -622,7 +656,20 @@ function renderItemsList() {
         </div>
       </div>
     `;
-  }).join('');
+  }).join('') + pagerHtml;
+
+  document.getElementById('admin-page-prev')?.addEventListener('click', () => {
+    if (currentPage > 1) {
+      currentPage--;
+      loadSectionItems();
+    }
+  });
+  document.getElementById('admin-page-next')?.addEventListener('click', () => {
+    if (currentPage < currentTotalPages) {
+      currentPage++;
+      loadSectionItems();
+    }
+  });
 
   listEl.querySelectorAll('.admin-edit-btn').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -764,9 +811,15 @@ function initBulkImporter() {
         const replaceAll = Boolean(document.getElementById('bulk-replace-all')?.checked);
         try {
           btn.disabled = true;
-          btn.textContent = 'Hashing Passwords & Importing...';
-          const result = await adminBulkImportAlumni(rows, { replaceAll });
-          showToast(`Successfully imported ${result.imported} alumni into Turso DB!`, 'success');
+          let importedTotal = 0;
+          const chunkSize = 400;
+          for (let i = 0; i < rows.length; i += chunkSize) {
+            const slice = rows.slice(i, i + chunkSize);
+            btn.textContent = `Importing ${Math.min(i + slice.length, rows.length)} / ${rows.length}...`;
+            const result = await adminBulkImportAlumni(slice, { replaceAll: replaceAll && i === 0 });
+            importedTotal += Number(result.imported || 0);
+          }
+          showToast(`Successfully imported ${importedTotal} alumni into Turso DB!`, 'success');
           previewBox.style.display = 'none';
           previewBox.innerHTML = '';
           fileInput.value = '';
