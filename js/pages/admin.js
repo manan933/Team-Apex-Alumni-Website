@@ -25,8 +25,8 @@ const SECTION_SCHEMAS = {
     showBulkImport: true,
     fields: [
       { key: 'name', label: 'Full Name *', type: 'text', required: true },
-      { key: 'email', label: 'Email ID', type: 'email' },
-      { key: 'rollNo', label: 'Roll / Regd. No.', type: 'text' },
+      { key: 'rollNo', label: 'Alumni ID *', type: 'text', required: true, placeholder: 'Used for alumnus login' },
+      { key: 'email', label: 'Email ID (Optional)', type: 'email' },
       { key: 'password', label: 'Login Password (set/reset)', type: 'text', placeholder: 'Leave blank to keep existing' },
       { key: 'gradYear', label: 'Graduation Year', type: 'number', placeholder: 'e.g. 2022' },
       { key: 'degree', label: 'Degree', type: 'text', placeholder: 'e.g. B.Tech' },

@@ -332,7 +332,7 @@ function renderInstitutionalRecord(a) {
   if (!list) return;
 
   const rows = [];
-  if (a.rollNo) rows.push(['Roll / Regd. No.', a.rollNo]);
+  if (a.rollNo) rows.push(['Alumni ID', a.rollNo]);
   if (a.gradYear || a.batchLabel) rows.push(['Batch / Class', a.gradYear ? `Class of ${a.gradYear}` : a.batchLabel]);
   if (a.degree) rows.push(['Degree', a.degree]);
   if (a.branch) rows.push(['Branch / Dept', a.branch]);

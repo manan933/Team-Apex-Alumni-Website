@@ -577,7 +577,7 @@ window.openAlumniModal = function(uid, triggerEl = null) {
   if (a.degree) credCells.push(['Degree', a.degree]);
   if (a.branch) credCells.push(['Branch / Dept', a.branch]);
   if (a.gradYear || a.batchLabel) credCells.push(['Academic Batch', a.gradYear ? `Class of ${a.gradYear}` : a.batchLabel]);
-  if (a.rollNo) credCells.push(['Roll / Regd. No.', a.rollNo]);
+  if (a.rollNo) credCells.push(['Alumni ID', a.rollNo]);
   const loc = [a.city, a.country].filter(Boolean).join(', ');
   if (loc) credCells.push(['Location', loc]);
   if (a.industry) credCells.push(['Industry Domain', a.industry]);

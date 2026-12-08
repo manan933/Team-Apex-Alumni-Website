@@ -6,7 +6,7 @@ Official alumni website for GIET University, Gunupur (Odisha), built with vanill
 
 - **Frontend:** Static multi-page HTML/CSS/JS with PWA offline shell (`sw.js`, `manifest.json`)
 - **Backend API (`/api/*`):**
-  - `api/auth.js`: Sign in (Email or Roll/Regd. No. + `scrypt`-hashed password), sign up, session cookie (`HttpOnly`), password updates
+  - `api/auth.js`: Sign in (Alumni ID + `scrypt`-hashed password only), sign up, session cookie (`HttpOnly`), password updates
   - `api/alumni.js`: Directory listing/filtering, conditional dossier endpoint, and self-service profile updates (all optional fields + portrait photo)
   - `api/content.js`: Unified DB-driven feed for Home, News & Gazette, Events, Videos, Donate, and community story/donation/subscriber endpoints
   - `api/upload.js` + `api/media.js`: Image uploader (Vercel Blob primary, Turso `media_blobs` fallback)

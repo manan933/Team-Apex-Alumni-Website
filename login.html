@@ -101,12 +101,12 @@
 
         <form id="login-form">
           <div class="form-group">
-            <label for="login-email" class="form-label">Email or Roll / Registration No. <span class="required">*</span></label>
+            <label for="login-alumni-id" class="form-label">Alumni ID <span class="required">*</span></label>
             <input 
               type="text" 
-              id="login-email" 
+              id="login-alumni-id" 
               class="form-control" 
-              placeholder="alumni@giet.edu or Roll No." 
+              placeholder="Enter your Alumni ID" 
               required 
               autocomplete="username"
             />
@@ -133,7 +133,7 @@
         </form>
 
         <div style="margin-top: var(--space-6); padding: var(--space-3); background-color: var(--color-bg-alt); border-radius: var(--radius-sm); font-size: var(--text-xs); color: var(--color-text-secondary);">
-          Use the Email ID or Roll / Registration No. and password provided in your GIET Alumni record. After signing in, you can add optional profile details, upload your photo, or update your password.
+          Sign in with your GIET Alumni ID and the password provided in your college record. After signing in, you can add optional profile details, upload a photo, or update your password.
         </div>
 
         <div class="auth-footer">
@@ -153,15 +153,15 @@
       <form id="forgot-password-form">
         <div class="modal-body">
           <p style="font-size: var(--text-sm); color: var(--color-text-secondary); margin-bottom: var(--space-4);">
-            Enter the email address associated with your alumni account. We will dispatch a secure link to reset your credentials.
+            Enter your Alumni ID or contact the GIET Alumni Cell to recover your password. Once signed in, you can update your password anytime from your Profile page.
           </p>
           <div class="form-group">
-            <label for="forgot-email" class="form-label">Email Address</label>
-            <input type="email" id="forgot-email" class="form-control" placeholder="yourname@alumni.giet.edu" required />
+            <label for="forgot-alumni-id" class="form-label">Alumni ID</label>
+            <input type="text" id="forgot-alumni-id" class="form-control" placeholder="Enter your Alumni ID" required />
           </div>
         </div>
         <div class="modal-footer">
-          <button type="submit" class="btn btn-primary btn-sm">Send Reset Email</button>
+          <button type="submit" class="btn btn-primary btn-sm">Request Help</button>
         </div>
       </form>
     </div>

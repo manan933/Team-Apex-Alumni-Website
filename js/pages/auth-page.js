@@ -1,7 +1,7 @@
 /**
  * ==========================================================================
  * PAGE LOGIC: AUTH (login.html, signup.html)
- * Accepts Email OR Roll / Registration No. + Password via /api/auth
+ * Signs in strictly with Alumni ID and Password via /api/auth
  * ==========================================================================
  */
 
@@ -37,25 +37,27 @@ function initLoginForm() {
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
-    const identifier = document.getElementById('login-email').value.trim();
-    const password = document.getElementById('login-password').value;
+    const idInput = document.getElementById('login-alumni-id');
+    const pwdInput = document.getElementById('login-password');
+    const alumniId = idInput?.value.trim() || '';
+    const password = pwdInput?.value || '';
     const submitBtn = form.querySelector('button[type="submit"]');
 
-    if (!identifier || !password) {
-      if (!identifier) document.getElementById('login-email')?.setAttribute('aria-invalid', 'true');
-      if (!password) document.getElementById('login-password')?.setAttribute('aria-invalid', 'true');
-      showAlert(alertBox, 'Please provide your Email or Roll No. and password.', 'error');
+    if (!alumniId || !password) {
+      if (!alumniId) idInput?.setAttribute('aria-invalid', 'true');
+      if (!password) pwdInput?.setAttribute('aria-invalid', 'true');
+      showAlert(alertBox, 'Please provide both your Alumni ID and password.', 'error');
       return;
     }
-    document.getElementById('login-email')?.removeAttribute('aria-invalid');
-    document.getElementById('login-password')?.removeAttribute('aria-invalid');
+    idInput?.removeAttribute('aria-invalid');
+    pwdInput?.removeAttribute('aria-invalid');
 
     try {
       submitBtn.disabled = true;
       submitBtn.textContent = 'Signing in...';
       showAlert(alertBox, '', 'hidden');
 
-      const user = await login(identifier, password);
+      const user = await login(alumniId, password);
       showToast(`Welcome, ${user.name || 'GIET Alumnus'}!`, 'success');
 
       setTimeout(() => {
@@ -63,7 +65,7 @@ function initLoginForm() {
       }, 450);
     } catch (err) {
       console.error(err);
-      showAlert(alertBox, err.message || 'Invalid login ID or password.', 'error');
+      showAlert(alertBox, err.message || 'Invalid Alumni ID or password.', 'error');
     } finally {
       submitBtn.disabled = false;
       submitBtn.textContent = 'Sign In to Network';
@@ -80,8 +82,8 @@ function initSignupForm() {
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const name = document.getElementById('signup-name').value.trim();
-    const email = document.getElementById('signup-email').value.trim();
-    const rollNo = document.getElementById('signup-rollno')?.value.trim() || '';
+    const alumniId = document.getElementById('signup-rollno')?.value.trim() || '';
+    const email = document.getElementById('signup-email')?.value.trim() || '';
     const gradYear = document.getElementById('signup-gradyear').value;
     const degree = document.getElementById('signup-degree')?.value.trim() || 'B.Tech';
     const branch = document.getElementById('signup-branch')?.value.trim() || '';
@@ -89,8 +91,8 @@ function initSignupForm() {
     const confirmPassword = document.getElementById('signup-confirm-password')?.value;
     const submitBtn = form.querySelector('button[type="submit"]');
 
-    if (!name || (!email && !rollNo) || !gradYear || !password) {
-      showAlert(alertBox, 'Please complete all required fields.', 'error');
+    if (!name || !alumniId || !gradYear || !password) {
+      showAlert(alertBox, 'Please complete Name, Alumni ID, Class Year, and Password.', 'error');
       return;
     }
 
@@ -113,8 +115,8 @@ function initSignupForm() {
       submitBtn.textContent = 'Creating Account...';
       showAlert(alertBox, '', 'hidden');
 
-      await signup(email, password, { name, rollNo, gradYear, degree, branch });
-      showToast('Account created! You can now complete your profile.', 'success');
+      await signup(email, password, { name, alumniId, rollNo: alumniId, gradYear, degree, branch });
+      showToast('Account created! Sign in anytime with your Alumni ID.', 'success');
 
       setTimeout(() => {
         window.location.href = 'profile.html';
@@ -139,7 +141,7 @@ function initForgotPasswordModal() {
 
   trigger.addEventListener('click', (e) => {
     e.preventDefault();
-    openAccessibleModal(modal, closeBtn);
+    openAccessibleModal(modal, document.getElementById('forgot-alumni-id') || closeBtn);
   });
 
   closeBtn?.addEventListener('click', () => closeAccessibleModal(modal));
@@ -150,7 +152,7 @@ function initForgotPasswordModal() {
   form?.addEventListener('submit', (e) => {
     e.preventDefault();
     closeAccessibleModal(modal);
-    showToast('Please contact the GIET Alumni Cell if you need your default spreadsheet password reset.', 'info');
+    showToast('Please contact the GIET Alumni Cell with your Alumni ID to reset your password.', 'info');
   });
 }
 

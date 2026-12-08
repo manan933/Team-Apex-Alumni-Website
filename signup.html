@@ -111,26 +111,16 @@
             />
           </div>
 
-          <div class="form-group">
-            <label for="signup-email" class="form-label">Email Address <span class="required">*</span></label>
-            <input 
-              type="email" 
-              id="signup-email" 
-              class="form-control" 
-              placeholder="name@example.com" 
-              required 
-              autocomplete="email"
-            />
-          </div>
-
           <div class="auth-form-row">
             <div class="form-group">
-              <label for="signup-rollno" class="form-label">Roll / Regd. No. (Optional)</label>
+              <label for="signup-rollno" class="form-label">Alumni ID <span class="required">*</span></label>
               <input 
                 type="text" 
                 id="signup-rollno" 
                 class="form-control" 
-                placeholder="e.g. 19CSE001" 
+                placeholder="e.g. 19CSE001 or GIET-001" 
+                required 
+                autocomplete="username"
               />
             </div>
             <div class="form-group">
@@ -142,6 +132,17 @@
                 placeholder="e.g. CSE / ECE / Mechanical" 
               />
             </div>
+          </div>
+
+          <div class="form-group">
+            <label for="signup-email" class="form-label">Email Address (Optional)</label>
+            <input 
+              type="email" 
+              id="signup-email" 
+              class="form-control" 
+              placeholder="name@example.com" 
+              autocomplete="email"
+            />
           </div>
 
           <div class="auth-form-row">

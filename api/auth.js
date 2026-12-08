@@ -55,20 +55,20 @@ export default async function handler(req, res) {
     const body = await readJsonBody(req);
 
     if (action === 'login') {
-      const identifier = sanitizeText(body.identifier || body.email || body.rollNo, 200).toLowerCase();
+      const alumniId = sanitizeText(body.alumniId || body.rollNo || body.identifier, 120).toLowerCase();
       const password = String(body.password || '');
 
-      if (!identifier || !password) {
-        return sendJson(res, 400, { error: 'Please enter your Email or Roll/Registration No. and password.' });
+      if (!alumniId || !password) {
+        return sendJson(res, 400, { error: 'Please enter your Alumni ID and password.' });
       }
 
       const rs = await db.execute({
-        sql: 'SELECT * FROM alumni WHERE LOWER(email) = ? OR LOWER(roll_no) = ? LIMIT 1',
-        args: [identifier, identifier]
+        sql: 'SELECT * FROM alumni WHERE LOWER(roll_no) = ? OR LOWER(uid) = ? LIMIT 1',
+        args: [alumniId, alumniId]
       });
 
       if (!rs.rows.length || !verifyPassword(password, rs.rows[0].password_hash)) {
-        return sendJson(res, 401, { error: 'Invalid login ID or password. Check your college credentials and try again.' });
+        return sendJson(res, 401, { error: 'Invalid Alumni ID or password. Check your credentials and try again.' });
       }
 
       const row = rs.rows[0];
@@ -80,14 +80,14 @@ export default async function handler(req, res) {
     if (action === 'signup') {
       const name = sanitizeText(body.name, 160);
       const email = sanitizeText(body.email, 200).toLowerCase();
-      const rollNo = sanitizeText(body.rollNo, 80).toUpperCase();
+      const rollNo = sanitizeText(body.alumniId || body.rollNo, 80).toUpperCase();
       const gradYear = parseInt(body.gradYear, 10) || null;
       const degree = sanitizeText(body.degree, 120) || 'B.Tech';
       const branch = sanitizeText(body.branch, 120);
       const password = String(body.password || '');
 
-      if (!name || (!email && !rollNo) || !password) {
-        return sendJson(res, 400, { error: 'Full name, Email or Roll No., and password are required.' });
+      if (!name || !rollNo || !password) {
+        return sendJson(res, 400, { error: 'Full name, Alumni ID, and password are required.' });
       }
       if (password.length < 6) {
         return sendJson(res, 400, { error: 'Password must be at least 6 characters.' });
@@ -96,14 +96,15 @@ export default async function handler(req, res) {
       if (email) {
         const dupEmail = await db.execute({ sql: 'SELECT uid FROM alumni WHERE LOWER(email) = ? LIMIT 1', args: [email] });
         if (dupEmail.rows.length) {
-          return sendJson(res, 409, { error: 'An account with this email already exists. Try signing in.' });
+          return sendJson(res, 409, { error: 'An account with this email already exists.' });
         }
       }
-      if (rollNo) {
-        const dupRoll = await db.execute({ sql: 'SELECT uid FROM alumni WHERE LOWER(roll_no) = ? LIMIT 1', args: [rollNo.toLowerCase()] });
-        if (dupRoll.rows.length) {
-          return sendJson(res, 409, { error: 'An account with this Roll / Registration No. already exists.' });
-        }
+      const dupRoll = await db.execute({
+        sql: 'SELECT uid FROM alumni WHERE LOWER(roll_no) = ? OR LOWER(uid) = ? LIMIT 1',
+        args: [rollNo.toLowerCase(), rollNo.toLowerCase()]
+      });
+      if (dupRoll.rows.length) {
+        return sendJson(res, 409, { error: 'This Alumni ID is already registered. Try signing in.' });
       }
 
       const uid = `alumni-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;

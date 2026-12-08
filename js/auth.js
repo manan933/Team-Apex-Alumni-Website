@@ -82,28 +82,28 @@ export function onAuthStateChange(callback) {
   };
 }
 
-export async function login(identifier, password) {
+export async function login(alumniId, password) {
   const res = await fetch('/api/auth?action=login', {
     method: 'POST',
     credentials: 'same-origin',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ identifier, password })
+    body: JSON.stringify({ alumniId, password })
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
-    throw new Error(data.error || 'Invalid login ID or password.');
+    throw new Error(data.error || 'Invalid Alumni ID or password.');
   }
   localStorage.setItem(AUTH_USER_KEY, JSON.stringify(data.user));
   notifyAuthListeners(data.user);
   return data.user;
 }
 
-export async function signup(email, password, { name, gradYear, degree, rollNo, branch } = {}) {
+export async function signup(email, password, { name, gradYear, degree, rollNo, alumniId, branch } = {}) {
   const res = await fetch('/api/auth?action=signup', {
     method: 'POST',
     credentials: 'same-origin',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ name, email, rollNo, gradYear, degree, branch, password })
+    body: JSON.stringify({ name, email, alumniId: alumniId || rollNo, rollNo: rollNo || alumniId, gradYear, degree, branch, password })
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
