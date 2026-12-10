@@ -41,123 +41,35 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  justify-content: flex-end;
   padding: 40px 36px;
   color: #FFFFFF;
   background:
-    linear-gradient(170deg, rgba(7, 17, 32, 0.78) 0%, rgba(11, 25, 44, 0.91) 52%, rgba(7, 15, 28, 0.97) 100%),
+    linear-gradient(175deg, rgba(7, 17, 32, 0.45) 0%, rgba(11, 25, 44, 0.84) 58%, rgba(7, 15, 28, 0.96) 100%),
     url('../../hero-bg.webp') center / cover no-repeat;
   overflow: hidden;
 }
 
-.auth-visual-panel::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(circle at 85% 15%, rgba(212, 175, 55, 0.18), transparent 45%);
-  pointer-events: none;
-}
-
-.auth-visual-top,
-.auth-visual-bottom {
+.auth-visual-copy {
   position: relative;
   z-index: 1;
 }
 
-.auth-portal-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 14px;
-  border-radius: 9999px;
-  background: rgba(255, 255, 255, 0.1);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  backdrop-filter: blur(8px);
-  font-family: var(--font-heading);
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  color: #F8FAFC;
-}
-
-.auth-pill-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #F3C84B;
-  box-shadow: 0 0 0 3px rgba(243, 200, 75, 0.25);
-}
-
-.auth-visual-copy {
-  margin-top: auto;
-  padding-top: 48px;
-}
-
-.auth-visual-eyebrow {
-  font-family: var(--font-heading);
-  font-size: 0.75rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.14em;
-  color: #F3C84B;
-  margin-bottom: 12px;
-}
-
 .auth-visual-heading {
   font-family: var(--font-display);
-  font-size: clamp(1.75rem, 2.5vw, 2.35rem);
-  line-height: 1.12;
+  font-size: clamp(1.625rem, 2.3vw, 2.125rem);
+  line-height: 1.15;
   font-weight: 800;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.02em;
   color: #FFFFFF;
-  margin-bottom: 14px;
+  margin-bottom: 8px;
 }
 
 .auth-visual-desc {
   font-size: 0.9375rem;
-  line-height: 1.55;
+  line-height: 1.5;
   color: #CBD5E1;
-  max-width: 34ch;
-  margin-bottom: 28px;
-}
-
-/* Minimal Stitch-Inspired Mini ID / Stat Strip */
-.auth-mini-pass {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  padding: 14px 16px;
-  border-radius: 16px;
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  backdrop-filter: blur(10px);
-}
-
-.auth-pass-stat {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.auth-pass-val {
-  font-family: var(--font-display);
-  font-size: 1.125rem;
-  font-weight: 800;
-  color: #FFFFFF;
-  line-height: 1.1;
-}
-
-.auth-pass-lbl {
-  font-size: 0.72rem;
-  color: #CBD5E1;
-  font-weight: 500;
-}
-
-.auth-pass-divider {
-  width: 1px;
-  height: 28px;
-  background: rgba(255, 255, 255, 0.16);
+  margin: 0;
 }
 
 /* --- Right Form Workspace Column --- */
@@ -479,22 +391,13 @@
     padding: 24px 24px 22px;
   }
 
-  .auth-visual-copy {
-    padding-top: 20px;
-  }
-
   .auth-visual-heading {
-    font-size: 1.5rem;
-    margin-bottom: 6px;
+    font-size: 1.375rem;
+    margin-bottom: 4px;
   }
 
   .auth-visual-desc {
     font-size: 0.85rem;
-    margin-bottom: 0;
-  }
-
-  .auth-mini-pass {
-    display: none;
   }
 }
 
