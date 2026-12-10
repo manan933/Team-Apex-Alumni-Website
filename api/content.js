@@ -29,11 +29,11 @@ const PAGE_SECTIONS = {
 };
 
 export default async function handler(req, res) {
-  const db = getDb();
-  await ensureSchema(db);
   const url = new URL(req.url, 'http://localhost');
 
   try {
+    const db = getDb();
+    await ensureSchema(db);
     if (req.method === 'GET') {
       const section = sanitizeText(url.searchParams.get('section'), 80);
       const page = sanitizeText(url.searchParams.get('page'), 40).toLowerCase();

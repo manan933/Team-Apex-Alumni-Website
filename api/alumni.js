@@ -49,12 +49,12 @@ function cleanTimelineArray(val, keys, maxItems = 15) {
 }
 
 export default async function handler(req, res) {
-  const db = getDb();
-  await ensureSchema(db);
   const url = new URL(req.url, 'http://localhost');
   const session = getSession(req);
 
   try {
+    const db = getDb();
+    await ensureSchema(db);
     if (req.method === 'GET') {
       const uid = sanitizeText(url.searchParams.get('uid'), 120);
 

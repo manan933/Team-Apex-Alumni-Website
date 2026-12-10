@@ -18,13 +18,12 @@ import {
 } from '../lib/security.mjs';
 
 export default async function handler(req, res) {
-  const db = getDb();
-  await ensureSchema(db);
-
   const url = new URL(req.url, 'http://localhost');
   const action = (url.searchParams.get('action') || '').toLowerCase();
 
   try {
+    const db = getDb();
+    await ensureSchema(db);
     if (req.method === 'GET' && (action === 'me' || !action)) {
       const session = getSession(req);
       if (!session?.uid) {

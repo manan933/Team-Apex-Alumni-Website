@@ -36,12 +36,12 @@ export default async function handler(req, res) {
     return sendJson(res, guard.status || 401, { error: guard.error || 'Unauthorized' });
   }
 
-  const db = getDb();
-  await ensureSchema(db);
   const url = new URL(req.url, 'http://localhost');
   const section = sanitizeText(url.searchParams.get('section') || 'overview', 80);
 
   try {
+    const db = getDb();
+    await ensureSchema(db);
     if (req.method === 'GET') {
       if (section === 'overview') {
         const [alumCnt, pendingCnt, approvedCnt, contentCounts, pledgeCnt, subCnt] = await db.batch([
