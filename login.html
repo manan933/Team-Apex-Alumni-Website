@@ -85,60 +85,126 @@
 
   <main class="main-content">
     <div class="auth-wrapper">
-      <div class="auth-card">
-        <div class="auth-header">
-          <div class="brand-crest auth-brand-crest"><img src="giet-logo.webp" alt="GIET University Logo" class="brand-logo-img" /></div>
-          <h1 class="auth-title">Welcome Back</h1>
-        </div>
-
-        <div class="auth-tabs">
-          <a href="login.html" class="auth-tab active">Sign In</a>
-          <a href="signup.html" class="auth-tab">New Registration</a>
-        </div>
-
-        <!-- Alert box for errors -->
-        <div id="auth-alert" class="auth-alert"></div>
-
-        <form id="login-form">
-          <div class="form-group">
-            <label for="login-alumni-id" class="form-label">Alumni ID <span class="required">*</span></label>
-            <input 
-              type="text" 
-              id="login-alumni-id" 
-              class="form-control" 
-              placeholder="Enter your Alumni ID" 
-              required 
-              autocomplete="username"
-            />
+      <div class="auth-stage">
+        <aside class="auth-visual-panel" aria-hidden="true">
+          <div class="auth-visual-top">
+            <span class="auth-portal-pill">
+              <span class="auth-pill-dot"></span>
+              GIET University Official Portal
+            </span>
           </div>
 
-          <div class="form-group">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-2);">
-              <label for="login-password" class="form-label" style="margin-bottom: 0;">Password <span class="required">*</span></label>
-              <button type="button" id="forgot-password-trigger" class="auth-link" style="background: none; border: none; padding: 0; cursor: pointer;">Forgot password?</button>
+          <div class="auth-visual-copy">
+            <div class="auth-visual-eyebrow">Alumni Network</div>
+            <h2 class="auth-visual-heading">Stay connected with every GIET batch.</h2>
+            <p class="auth-visual-desc">
+              Access your verified alumni record, upload your photo, and update career details anytime.
+            </p>
+
+            <div class="auth-mini-pass">
+              <div class="auth-pass-stat">
+                <span class="auth-pass-val">19,240+</span>
+                <span class="auth-pass-lbl">Alumni Records</span>
+              </div>
+              <div class="auth-pass-divider"></div>
+              <div class="auth-pass-stat">
+                <span class="auth-pass-val">1997&ndash;2026</span>
+                <span class="auth-pass-lbl">Graduating Batches</span>
+              </div>
+              <div class="auth-pass-divider"></div>
+              <div class="auth-pass-stat">
+                <span class="auth-pass-val">Alumni ID</span>
+                <span class="auth-pass-lbl">Direct Login</span>
+              </div>
             </div>
-            <input 
-              type="password" 
-              id="login-password" 
-              class="form-control" 
-              placeholder="Enter your password" 
-              required 
-              autocomplete="current-password"
-            />
+          </div>
+        </aside>
+
+        <section class="auth-card" aria-labelledby="login-heading">
+          <div class="auth-header">
+            <div class="brand-crest auth-brand-crest">
+              <img src="giet-logo.webp" alt="GIET University Logo" class="brand-logo-img" />
+            </div>
+            <div class="auth-header-text">
+              <h1 id="login-heading" class="auth-title">Welcome Back</h1>
+              <p class="auth-subtitle">Sign in with your Alumni ID and password.</p>
+            </div>
           </div>
 
-          <button type="submit" class="btn btn-primary btn-block btn-lg" style="margin-top: var(--space-4);">
-            Sign In to Network
-          </button>
-        </form>
+          <div class="auth-tabs" role="tablist" aria-label="Authentication mode">
+            <a href="login.html" class="auth-tab active" aria-current="page">Sign In</a>
+            <a href="signup.html" class="auth-tab">New Registration</a>
+          </div>
 
-        <div style="margin-top: var(--space-6); padding: var(--space-3); background-color: var(--color-bg-alt); border-radius: var(--radius-sm); font-size: var(--text-xs); color: var(--color-text-secondary);">
-          Sign in with your GIET Alumni ID and the password provided in your college record. After signing in, you can add optional profile details, upload a photo, or update your password.
-        </div>
+          <div id="auth-alert" class="auth-alert" role="alert" aria-live="polite"></div>
 
-        <div class="auth-footer">
-          Don't have an alumni profile yet? <a href="signup.html" class="auth-link">Join the network</a>
-        </div>
+          <form id="login-form" novalidate>
+            <div class="form-group">
+              <label for="login-alumni-id" class="form-label">Alumni ID <span class="required">*</span></label>
+              <div class="auth-input-wrap">
+                <svg class="auth-input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+                  <circle cx="9" cy="10" r="2"></circle>
+                  <path d="M15 8h2"></path>
+                  <path d="M15 12h2"></path>
+                  <path d="M7 16c1-1.5 3-1.5 4 0"></path>
+                </svg>
+                <input 
+                  type="text" 
+                  id="login-alumni-id" 
+                  class="form-control" 
+                  placeholder="Enter your Alumni ID (e.g. 13EE007)" 
+                  required 
+                  autocomplete="username"
+                />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <div class="auth-label-row">
+                <label for="login-password" class="form-label">Password <span class="required">*</span></label>
+                <button type="button" id="forgot-password-trigger" class="auth-link" style="background: none; border: none; padding: 0; cursor: pointer;">Forgot password?</button>
+              </div>
+              <div class="auth-input-wrap has-toggle">
+                <svg class="auth-input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                </svg>
+                <input 
+                  type="password" 
+                  id="login-password" 
+                  class="form-control" 
+                  placeholder="Enter your password" 
+                  required 
+                  autocomplete="current-password"
+                />
+                <button type="button" class="pwd-toggle-btn" data-toggle-pwd="login-password" aria-label="Show password" aria-pressed="false">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                    <circle cx="12" cy="12" r="3"></circle>
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary auth-submit-btn">
+              Sign In to Network
+            </button>
+          </form>
+
+          <div class="auth-help-note">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="12" y1="16" x2="12" y2="12"></line>
+              <line x1="12" y1="8" x2="12.01" y2="8"></line>
+            </svg>
+            <span>Use your college Alumni ID and password. After signing in, you can upload your photo or update your password.</span>
+          </div>
+
+          <div class="auth-footer">
+            Not listed yet? <a href="signup.html" class="auth-link">Create your alumni profile</a>
+          </div>
+        </section>
       </div>
     </div>
   </main>
