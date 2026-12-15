@@ -36,6 +36,10 @@
   grid-template-columns: 0.84fr 1.16fr;
 }
 
+.auth-stage.auth-stage-signup .auth-visual-panel {
+  background-position: center 22%;
+}
+
 /* --- Left Visual / Editorial Identity Column --- */
 .auth-visual-panel {
   position: relative;

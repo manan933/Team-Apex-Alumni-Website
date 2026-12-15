@@ -111,9 +111,9 @@ function initSpotlightAlumni(alumniList) {
 
   const DOMAIN_MATCHERS = {
     all: () => true,
-    tech: (a) => /software|it|cloud|cse|computer|developer|analyst|tcs|tech/i.test(`${a.industry} ${a.branch} ${a.degree} ${a.jobTitle} ${a.company}`),
-    business: (a) => /core|manufact|embed|mech|civil|eee|ece|ee|chem|energy|metal/i.test(`${a.industry} ${a.branch} ${a.degree} ${a.jobTitle} ${a.company}`),
-    impact: (a) => /telecom|infra|consult|manage|deloitte|bank|finance|mba/i.test(`${a.industry} ${a.branch} ${a.degree} ${a.jobTitle} ${a.company}`)
+    tech: (a) => /\b(software|it|cloud|cse|developer|tester|qa|aws|tcs|tata consultancy|infosys|wipro|accenture|cognizant|chatbot|genpact|sap|oracle)\b/i.test(`${a.industry} ${a.branch} ${a.jobTitle} ${a.company}`),
+    business: (a) => /\b(core|manufact\w*|embed\w*|mech\w*|civil|chem\w*|energy|siemens|power|metal\w*|arcelormittal|qualitek|biotech)\b/i.test(`${a.industry} ${a.branch} ${a.jobTitle} ${a.company}`),
+    impact: (a) => /\b(telecom|infra\w*|consult\w*|deloitte|ey|bank\w*|finance|icici|state bank|sbi|manage\w*|director|mba|founder|zte)\b/i.test(`${a.industry} ${a.branch} ${a.jobTitle} ${a.company}`)
   };
 
   const renderBento = (domainKey = 'all') => {

@@ -102,11 +102,11 @@ export default async function handler(req, res) {
         args.push(company);
       }
       if (industry) {
-        conditions.push('industry = ?');
+        conditions.push('LOWER(industry) = LOWER(?)');
         args.push(industry);
       }
       if (degree) {
-        conditions.push('(branch = ? OR degree = ?)');
+        conditions.push('(LOWER(branch) = LOWER(?) OR LOWER(degree) = LOWER(?))');
         args.push(degree, degree);
       }
       if (branch) {
@@ -153,10 +153,24 @@ export default async function handler(req, res) {
 
       const payload = { alumni, total, page, limit, totalPages };
       if (includeFacets) {
+        const normalizeFacetList = (rows, upperShort = false) => {
+          const map = new Map();
+          rows.forEach(r => {
+            const raw = String(r.val || '').trim();
+            if (!raw) return;
+            const key = raw.toLowerCase();
+            if (!map.has(key)) {
+              const formatted = (upperShort && raw.length <= 6) ? raw.toUpperCase() : raw;
+              map.set(key, formatted);
+            }
+          });
+          return Array.from(map.values()).sort((a, b) => a.localeCompare(b));
+        };
+
         payload.facets = {
           batches: results[2].rows.map(r => Number(r.grad_year)).filter(Boolean),
-          degrees: results[3].rows.map(r => String(r.val || '')).filter(Boolean).sort(),
-          industries: results[4].rows.map(r => String(r.val || '')).filter(Boolean).sort(),
+          degrees: normalizeFacetList(results[3].rows, true),
+          industries: normalizeFacetList(results[4].rows, true),
           companies: results[5].rows.map(r => String(r.val || '')).filter(Boolean).sort()
         };
       }

@@ -13,6 +13,7 @@ import {
   safeImageURL,
   safeExternalURL,
   getFallbackAvatarDataURI,
+  formatRoleCompanyHtml,
   openAccessibleModal,
   closeAccessibleModal
 } from '../nav.js';
@@ -578,9 +579,7 @@ window.openAlumniModal = function(uid, triggerEl = null) {
   const fallbackSrc = getFallbackAvatarDataURI(a.name || 'GIET');
   const photoSrc = safeImageURL(a.photoURL, fallbackSrc);
 
-  const roleText = (a.jobTitle && a.company)
-    ? `${escapeHTML(a.jobTitle)} at <strong>${escapeHTML(a.company)}</strong>`
-    : escapeHTML(a.jobTitle || a.company || '');
+  const roleText = formatRoleCompanyHtml(a.jobTitle, a.company, true);
 
   const availBadges = [];
   if (a.openToMentor) availBadges.push('<span class="dossier-avail-badge">Open to Mentor</span>');
@@ -614,10 +613,13 @@ window.openAlumniModal = function(uid, triggerEl = null) {
 
   body.innerHTML = `
     <div class="dossier-hero-banner">
-      <img src="${escapeHTML(photoSrc)}" alt="${escapeHTML(a.name || 'Alumnus')}" class="dossier-hero-photo" />
+      <div class="dossier-hero-pattern" aria-hidden="true"></div>
+      <div class="dossier-hero-portrait-frame">
+        <img src="${escapeHTML(photoSrc)}" alt="${escapeHTML(a.name || 'Alumnus')}" class="dossier-hero-photo" />
+      </div>
     </div>
 
-    <div class="dossier-body">
+    <div class="dossier-body dossier-body-with-avatar">
       ${availBadges.length ? `<div class="dossier-availability-row">${availBadges.join('')}</div>` : ''}
       <h2 id="dossier-modal-title" class="dossier-name">${escapeHTML(a.name)}</h2>
       ${a.headline ? `<div class="dossier-role-title" style="color:var(--color-primary);font-weight:600;margin-bottom:4px;">${escapeHTML(a.headline)}</div>` : ''}

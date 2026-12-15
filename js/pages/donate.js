@@ -118,7 +118,8 @@ function renderDonorCards() {
     const roleOrg = d.organization || d.currentRole || d.department || '';
     const locationStr = d.location || '';
 
-    const initialAmountDisplay = hasAnimatedInitialAmounts ? formatINR(d.amount || 0) : '₹0';
+    const targetAmount = Number(d.amount || 0);
+    const initialAmountDisplay = targetAmount > 0 ? formatINR(targetAmount) : escapeHTML(purpose);
 
     return `
       <div class="giet-donor-card" tabindex="0" role="button" aria-haspopup="dialog" aria-label="View donation details for ${escapeHTML(displayName)}" data-donor-id="${escapeHTML(String(d.id))}" data-index="${index}">
@@ -127,7 +128,7 @@ function renderDonorCards() {
           ${isVerified ? '<span class="giet-donor-badge" title="Verified Contribution" aria-label="Verified Contribution">✓</span>' : ''}
         </div>
         <h3 class="giet-donor-name">${escapeHTML(displayName)}</h3>
-        <div class="giet-donor-amount-pill" data-target-amount="${d.amount || 0}">${initialAmountDisplay}</div>
+        <div class="giet-donor-amount-pill" data-target-amount="${targetAmount}">${initialAmountDisplay}</div>
         <div class="giet-donor-item-box">${escapeHTML(purpose)}</div>
         <div class="giet-donor-divider"></div>
         <div class="giet-donor-meta-info">
@@ -174,16 +175,14 @@ function setupAmountCountupAnimations() {
       entries.forEach(entry => {
         if (entry.isIntersecting) {
           const targetVal = parseInt(entry.target.getAttribute('data-target-amount') || '0', 10);
-          animateCountup(entry.target, 0, targetVal, 800);
+          if (targetVal > 0) {
+            animateCountup(entry.target, Math.floor(targetVal * 0.55), targetVal, 450);
+          }
           observer.unobserve(entry.target);
         }
       });
-    }, { threshold: 0.15 });
+    }, { threshold: 0.1 });
     amountEls.forEach(el => observer.observe(el));
-  } else {
-    amountEls.forEach(el => {
-      el.textContent = formatINR(parseInt(el.getAttribute('data-target-amount') || '0', 10));
-    });
   }
 }
 

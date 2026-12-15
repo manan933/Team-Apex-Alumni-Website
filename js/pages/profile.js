@@ -14,6 +14,7 @@ import {
   safeImageURL,
   safeExternalURL,
   getFallbackAvatarDataURI,
+  formatRoleCompanyHtml,
   initGlobalNavUI
 } from '../nav.js';
 
@@ -128,11 +129,11 @@ async function loadPublicProfile(uid, isExplicitLookup = false) {
 
     // Conditional Headline / Job Role
     if (headlineEl) {
-      const line = activeAlumnus.headline || (activeAlumnus.jobTitle && activeAlumnus.company
-        ? `${escapeHTML(activeAlumnus.jobTitle)} at <strong>${escapeHTML(activeAlumnus.company)}</strong>`
-        : escapeHTML(activeAlumnus.jobTitle || activeAlumnus.company || ''));
+      const line = activeAlumnus.headline
+        ? escapeHTML(activeAlumnus.headline)
+        : formatRoleCompanyHtml(activeAlumnus.jobTitle, activeAlumnus.company, true);
       if (line) {
-        headlineEl.innerHTML = activeAlumnus.headline ? escapeHTML(activeAlumnus.headline) : line;
+        headlineEl.innerHTML = line;
         headlineEl.style.display = 'block';
       } else {
         headlineEl.style.display = 'none';

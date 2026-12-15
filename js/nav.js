@@ -29,19 +29,28 @@ export function escapeHTML(str) {
 }
 
 /**
- * Generates an instant offline-ready monogram SVG data URI for alumni without photos
+ * Generates a clean neutral portrait silhouette SVG data URI for alumni without photos
  */
-export function getFallbackAvatarDataURI(name = 'GIET Alumni') {
-  const initials = String(name || 'GA')
-    .trim()
-    .split(/\s+/)
-    .map(part => part[0] || '')
-    .slice(0, 2)
-    .join('')
-    .toUpperCase() || 'GA';
-
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160"><rect width="160" height="160" fill="#0B192C"/><circle cx="80" cy="80" r="74" fill="none" stroke="#D4AF37" stroke-width="2" stroke-opacity="0.45"/><text x="80" y="92" text-anchor="middle" font-family="Georgia, serif" font-size="50" font-weight="700" fill="#D4AF37">${escapeHTML(initials)}</text></svg>`;
+export function getFallbackAvatarDataURI(_name = '') {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160" role="img" aria-label="Portrait placeholder"><defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#F1F5F9"/><stop offset="100%" stop-color="#E2E8F0"/></linearGradient></defs><rect width="160" height="160" fill="url(#bg)"/><circle cx="80" cy="60" r="27" fill="#94A3B8"/><path d="M32 146c0-26.5 21.5-44 48-44s48 17.5 48 44" fill="#94A3B8"/></svg>`;
   return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
+}
+
+/**
+ * Formats Job Title + Company cleanly without duplicating prepositions like "at ... at ..."
+ */
+export function formatRoleCompanyHtml(jobTitle = '', company = '', strongCompany = false) {
+  const role = escapeHTML(String(jobTitle || '').trim());
+  const comp = String(company || '').trim();
+  if (role && comp) {
+    const compHtml = strongCompany ? `<strong>${escapeHTML(comp)}</strong>` : escapeHTML(comp);
+    if (/\bat\b/i.test(comp) || String(jobTitle || '').trim().toLowerCase() === comp.toLowerCase()) {
+      return `${role} &middot; ${compHtml}`;
+    }
+    return `${role} at ${compHtml}`;
+  }
+  if (role) return role;
+  return comp ? (strongCompany ? `<strong>${escapeHTML(comp)}</strong>` : escapeHTML(comp)) : '';
 }
 
 /**
@@ -315,15 +324,14 @@ function initAuthUI() {
         .join('')
         .toUpperCase();
       const photo = safeImageURL(user.photoURL, '');
+      const fallbackAvatar = getFallbackAvatarDataURI(displayName);
+      const navAvatarSrc = photo || fallbackAvatar;
 
       if (navAuthContainer) {
         navAuthContainer.innerHTML = `
           <div class="user-dropdown">
             <button type="button" class="user-avatar-btn" id="user-menu-btn" aria-label="User account menu" aria-expanded="false">
-              ${photo
-                ? `<img src="${escapeHTML(photo)}" alt="${escapeHTML(displayName)}" class="user-avatar-img" />`
-                : `<div class="user-avatar-img">${escapeHTML(initials)}</div>`
-              }
+              <img src="${escapeHTML(navAvatarSrc)}" data-fallback="${escapeHTML(fallbackAvatar)}" alt="${escapeHTML(displayName)}" class="user-avatar-img" />
               <span class="user-name-short">${escapeHTML(displayName)}</span>
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
             </button>
@@ -355,6 +363,11 @@ function initAuthUI() {
             </div>
           </div>
         `;
+        const navAvatarImg = navAuthContainer.querySelector('.user-avatar-img');
+        navAvatarImg?.addEventListener('error', () => {
+          const fb = navAvatarImg.getAttribute('data-fallback');
+          if (fb && navAvatarImg.src !== fb) navAvatarImg.src = fb;
+        }, { once: true });
       }
 
       if (mobileAuthContainer) {
@@ -368,6 +381,11 @@ function initAuthUI() {
             </div>
           </div>
         `;
+        const navAvatarImg = navAuthContainer.querySelector('.user-avatar-img');
+        navAvatarImg?.addEventListener('error', () => {
+          const fb = navAvatarImg.getAttribute('data-fallback');
+          if (fb && navAvatarImg.src !== fb) navAvatarImg.src = fb;
+        }, { once: true });
       }
 
       bindUserMenuEvents();
@@ -382,6 +400,11 @@ function initAuthUI() {
             <a href="signup.html" class="btn btn-accent btn-block">Join Network</a>
           </div>
         `;
+        const navAvatarImg = navAuthContainer.querySelector('.user-avatar-img');
+        navAvatarImg?.addEventListener('error', () => {
+          const fb = navAvatarImg.getAttribute('data-fallback');
+          if (fb && navAvatarImg.src !== fb) navAvatarImg.src = fb;
+        }, { once: true });
       }
     }
   });
