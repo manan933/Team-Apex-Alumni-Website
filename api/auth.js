@@ -10,6 +10,7 @@
 import crypto from 'node:crypto';
 import { getDb, ensureSchema, serializeAlumnus } from '../lib/db.mjs';
 import { extractGradYear } from '../lib/spreadsheet-mapper.mjs';
+import { normalizeAcademicProgram } from '../lib/academic.mjs';
 import {
   hashPasswordAsync,
   verifyPassword,
@@ -222,8 +223,11 @@ export default async function handler(req, res) {
       const email = sanitizeText(body.email, 200).toLowerCase();
       const rollNo = sanitizeText(body.alumniId || body.rollNo, 80).toUpperCase();
       const gradYear = parseInt(body.gradYear, 10) || null;
-      const degree = sanitizeText(body.degree, 120) || 'B.Tech';
-      const branch = sanitizeText(body.branch, 120);
+      const rawDegree = sanitizeText(body.degree, 120) || '';
+      const rawBranch = sanitizeText(body.branch, 120);
+      const acad = normalizeAcademicProgram(rawDegree, rawBranch, rollNo);
+      const degree = acad.programme || rawDegree || 'BTECH';
+      const branch = acad.programme ? acad.course : rawBranch;
       const password = String(body.password || '');
 
       if (!name || !rollNo || !password) {

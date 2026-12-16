@@ -15,6 +15,7 @@ import path from 'node:path';
 import * as XLSX from 'xlsx';
 import { getDb, ensureSchema } from '../lib/db.mjs';
 import { hashPasswordAsync, sanitizeText, sanitizeExternalUrl, sanitizeImageUrl } from '../lib/security.mjs';
+import { normalizeAcademicProgram } from '../lib/academic.mjs';
 import { normalizeSpreadsheetRows } from '../lib/spreadsheet-mapper.mjs';
 
 function parseCliArgs(argv) {
@@ -193,6 +194,8 @@ async function main() {
       const profileComplete = Number(Boolean(photoUrl || (company && jobTitle) || bio || linkedin));
       const featured = Number(Boolean(entry.featured));
 
+      const acad = normalizeAcademicProgram(sanitizeText(r.degree, 120), sanitizeText(r.branch, 120), rollNo);
+
       stmts.push({
         sql: `INSERT INTO alumni (
           uid, roll_no, email, password_hash, name, grad_year, batch_label,
@@ -228,8 +231,8 @@ async function main() {
         args: [
           uid, rollNo, email, pwdHash, sanitizeText(r.name, 160), r.gradYear,
           sanitizeText(r.batchLabel || (r.gradYear ? String(r.gradYear) : ''), 40),
-          sanitizeText(r.degree, 120),
-          sanitizeText(r.branch, 120),
+          acad.programme || sanitizeText(r.degree, 120),
+          acad.programme ? acad.course : sanitizeText(r.branch, 120),
           featured,
           profileComplete,
           photoUrl,

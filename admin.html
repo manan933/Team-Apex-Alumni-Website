@@ -138,20 +138,24 @@
         <!-- Main Workspace -->
         <section class="admin-main-panel">
 
-          <!-- Optional Spreadsheet Bulk Import Box (Shown only on Alumni Directory) -->
+          <!-- Optional Spreadsheet Sync & Bulk Import Box (Shown only on Alumni Directory) -->
           <div class="admin-bulk-card" id="admin-bulk-import-card" style="display: none;">
             <div class="admin-bulk-head">
               <div>
-                <h3 style="margin: 0 0 4px;">Bulk Import College Spreadsheet (.xlsx / .csv)</h3>
+                <h3 style="margin: 0 0 4px;">College Spreadsheet Auto-Sync &amp; Import (.xlsx / .csv)</h3>
                 <p style="font-size: var(--text-xs); color: var(--color-text-secondary); margin: 0;">
-                  Reads a local downloaded copy strictly read-only. Passwords are hashed automatically with <code>scrypt</code> before saving to Turso.
+                  Strictly read-only on your college sheet. Adds new alumni and fills missing fields while preserving existing user edits &amp; passwords.
                 </p>
               </div>
-              <label class="btn btn-primary btn-sm" style="cursor: pointer;">
-                Select .xlsx / .csv File
-                <input type="file" id="bulk-sheet-input" accept=".xlsx,.xls,.csv" style="display: none;" />
-              </label>
+              <div class="admin-bulk-actions">
+                <button type="button" id="sync-gsheet-btn" class="btn btn-primary btn-sm">Sync Google Sheet Now</button>
+                <label class="btn btn-outline btn-sm" style="cursor: pointer;">
+                  Select .xlsx / .csv File
+                  <input type="file" id="bulk-sheet-input" accept=".xlsx,.xls,.csv" style="display: none;" />
+                </label>
+              </div>
             </div>
+            <div id="gsheet-sync-status" class="admin-sync-status" role="status" aria-live="polite" style="display: none;"></div>
             <div id="bulk-import-preview" style="display: none;"></div>
           </div>
 

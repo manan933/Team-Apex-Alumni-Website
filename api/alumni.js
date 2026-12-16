@@ -8,6 +8,7 @@
  */
 
 import { getDb, ensureSchema, safeJsonParse, serializeAlumnus } from '../lib/db.mjs';
+import { normalizeAcademicProgram } from '../lib/academic.mjs';
 import {
   getSession,
   getVerifiedSession,
@@ -109,8 +110,18 @@ export default async function handler(req, res) {
         args.push(industry);
       }
       if (degree) {
-        conditions.push('(LOWER(branch) = LOWER(?) OR LOWER(degree) = LOWER(?))');
-        args.push(degree, degree);
+        const acadFilter = normalizeAcademicProgram('', degree);
+        if (acadFilter.programme && acadFilter.course) {
+          conditions.push(
+            `(LOWER(TRIM(COALESCE(degree, '') || ' ' || COALESCE(branch, ''))) = LOWER(?) OR LOWER(COALESCE(branch, '')) = LOWER(?))`
+          );
+          args.push(acadFilter.badge, acadFilter.course);
+        } else {
+          conditions.push(
+            `(LOWER(TRIM(COALESCE(degree, '') || CASE WHEN COALESCE(branch, '') != '' AND UPPER(COALESCE(branch, '')) != UPPER(COALESCE(degree, '')) THEN ' ' || branch ELSE '' END)) = LOWER(?) OR LOWER(COALESCE(branch, '')) = LOWER(?) OR LOWER(COALESCE(degree, '')) = LOWER(?))`
+          );
+          args.push(degree, degree, degree);
+        }
       }
       if (branch) {
         conditions.push('branch = ?');
@@ -123,8 +134,10 @@ export default async function handler(req, res) {
           'degree', 'branch', 'city', 'country', 'industry',
           'bio', 'skills_json', 'achievements_json'
         ];
-        conditions.push(`(${searchCols.map(c => `LOWER(COALESCE(${c}, '')) LIKE ?`).join(' OR ')})`);
-        searchCols.forEach(() => args.push(pattern));
+        const colChecks = searchCols.map(c => `LOWER(COALESCE(${c}, '')) LIKE ?`);
+        colChecks.push("LOWER(TRIM(COALESCE(degree, '') || ' ' || COALESCE(branch, ''))) LIKE ?");
+        conditions.push(`(${colChecks.join(' OR ')})`);
+        colChecks.forEach(() => args.push(pattern));
       }
 
       const whereSql = conditions.length ? `WHERE ${conditions.join(' AND ')}` : '';
@@ -143,7 +156,10 @@ export default async function handler(req, res) {
       if (includeFacets) {
         queries.push(
           { sql: 'SELECT DISTINCT grad_year FROM alumni WHERE grad_year IS NOT NULL ORDER BY grad_year DESC', args: [] },
-          { sql: "SELECT COALESCE(NULLIF(branch, ''), degree) AS val, COUNT(*) AS cnt FROM alumni WHERE COALESCE(NULLIF(branch, ''), degree) != '' GROUP BY val ORDER BY cnt DESC, val ASC LIMIT 80", args: [] },
+          {
+            sql: "SELECT COALESCE(degree, '') AS deg, COALESCE(branch, '') AS br, COUNT(*) AS cnt FROM alumni WHERE COALESCE(degree, '') != '' OR COALESCE(branch, '') != '' GROUP BY degree, branch ORDER BY cnt DESC LIMIT 350",
+            args: []
+          },
           { sql: "SELECT industry AS val, COUNT(*) AS cnt FROM alumni WHERE industry != '' GROUP BY industry ORDER BY cnt DESC, val ASC LIMIT 80", args: [] },
           { sql: "SELECT company AS val, COUNT(*) AS cnt FROM alumni WHERE company != '' GROUP BY company ORDER BY cnt DESC, val ASC LIMIT 120", args: [] }
         );
@@ -170,9 +186,20 @@ export default async function handler(req, res) {
           return Array.from(map.values()).sort((a, b) => a.localeCompare(b));
         };
 
+        const programFacetMap = new Map();
+        results[3].rows.forEach(r => {
+          const badge = normalizeAcademicProgram(r.deg, r.br).badge;
+          if (badge) {
+            programFacetMap.set(badge, (programFacetMap.get(badge) || 0) + Number(r.cnt || 1));
+          }
+        });
+        const sortedPrograms = Array.from(programFacetMap.entries())
+          .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+          .map(([val]) => val);
+
         payload.facets = {
           batches: results[2].rows.map(r => Number(r.grad_year)).filter(Boolean),
-          degrees: normalizeFacetList(results[3].rows, true),
+          degrees: sortedPrograms,
           industries: normalizeFacetList(results[4].rows, true),
           companies: results[5].rows.map(r => String(r.val || '')).filter(Boolean).sort()
         };
@@ -209,8 +236,11 @@ export default async function handler(req, res) {
       const name = sanitizeText(body.name, 160) || cur.name;
       const gradYear = body.gradYear !== undefined && body.gradYear !== '' ? (parseInt(body.gradYear, 10) || cur.grad_year) : cur.grad_year;
       const batchLabel = body.batchLabel !== undefined ? sanitizeText(body.batchLabel, 40) : (cur.batch_label || (gradYear ? String(gradYear) : ''));
-      const degree = body.degree !== undefined ? sanitizeText(body.degree, 120) : cur.degree;
-      const branch = body.branch !== undefined ? sanitizeText(body.branch, 140) : cur.branch;
+      const rawDeg = body.degree !== undefined ? sanitizeText(body.degree, 120) : cur.degree;
+      const rawBr = body.branch !== undefined ? sanitizeText(body.branch, 140) : cur.branch;
+      const acad = normalizeAcademicProgram(rawDeg, rawBr, cur.roll_no);
+      const degree = acad.programme || rawDeg;
+      const branch = acad.programme ? acad.course : rawBr;
       const photoUrl = body.photoURL !== undefined ? sanitizeImageUrl(body.photoURL) : cur.photo_url;
       const headline = body.headline !== undefined ? sanitizeText(body.headline, 240) : cur.headline;
       const jobTitle = body.jobTitle !== undefined ? sanitizeText(body.jobTitle, 160) : cur.job_title;

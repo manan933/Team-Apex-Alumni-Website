@@ -14,11 +14,12 @@ import {
   serializeContentItem,
   serializeSubmission
 } from '../lib/db.mjs';
+import { normalizeAcademicProgram } from '../lib/academic.mjs';
+import { syncAlumniRowsToDb } from '../lib/sheet-sync.mjs';
 import {
   guardAdminVerified,
   verifySameOrigin,
   hashPassword,
-  hashPasswordAsync,
   readJsonBody,
   sendJson,
   sanitizeText,
@@ -171,109 +172,23 @@ export default async function handler(req, res) {
       const body = await readJsonBody(req, 5_000_000);
       const targetSection = sanitizeText(body.section || section, 80);
 
-      // 1. Bulk spreadsheet import from Admin UI
+      // 1. Bulk spreadsheet import from Admin UI (safe non-destructive merge unless replaceAll is checked)
       if (targetSection === 'alumni' && body.action === 'bulk-import' && Array.isArray(body.rows)) {
         if (body.replaceAll) {
           await db.execute({ sql: 'DELETE FROM alumni', args: [] });
         }
 
-        const now = new Date().toISOString();
-        const deduped = [];
-        const seenRolls = new Set();
-        const seenEmails = new Set();
+        const result = await syncAlumniRowsToDb(db, body.rows, {
+          overwritePasswords: Boolean(body.overwritePasswords)
+        });
 
-        for (let i = 0; i < body.rows.length; i++) {
-          const r = body.rows[i];
-          const name = sanitizeText(r.name, 160);
-          if (!name) continue;
-          let rollNo = sanitizeText(r.rollNo || r.roll_no, 80).toUpperCase() || null;
-          if (rollNo && seenRolls.has(rollNo)) continue;
-          if (rollNo) seenRolls.add(rollNo);
-
-          let email = sanitizeText(r.email, 200).toLowerCase() || null;
-          if (email && seenEmails.has(email)) email = null;
-          if (email) seenEmails.add(email);
-
-          const rawPwd = String(r.password || rollNo || 'giet@alumni123');
-          const gradYear = r.gradYear ? parseInt(r.gradYear, 10) || null : null;
-          const uid = sanitizeText(r.uid, 120) ||
-            (rollNo ? `giet-${rollNo.toLowerCase().replace(/[^a-z0-9]/g, '')}` : `giet-${Date.now()}-${i}`);
-          deduped.push({ r, name, rollNo, email, rawPwd, gradYear, uid });
-        }
-
-        const stmts = [];
-        const overwriteFlag = Number(Boolean(body.overwritePasswords));
-        for (let s = 0; s < deduped.length; s += 24) {
-          const slice = deduped.slice(s, s + 24);
-          const hashes = await Promise.all(slice.map(x => hashPasswordAsync(x.rawPwd)));
-          slice.forEach((x, idx) => {
-            const { r, name, rollNo, email, gradYear, uid } = x;
-            const pwdHash = hashes[idx];
-            const photoUrl = sanitizeImageUrl(r.photoURL || '');
-            const company = sanitizeText(r.company, 160);
-            const jobTitle = sanitizeText(r.jobTitle, 160);
-            const bio = sanitizeText(r.bio, 2000);
-            const linkedin = sanitizeExternalUrl(r.linkedin || '');
-            const isComplete = Number(Boolean(photoUrl || (company && jobTitle) || bio || linkedin));
-
-            stmts.push({
-              sql: `INSERT INTO alumni (
-                uid, roll_no, email, password_hash, name, grad_year, batch_label,
-                degree, branch, verified, featured, is_admin, profile_complete,
-                photo_url, headline, job_title, company, industry, city, country,
-                bio, linkedin, phone, personal_email, extra_json, created_at, updated_at
-              ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1, 0, 0, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-              ON CONFLICT(uid) DO UPDATE SET
-                roll_no = COALESCE(excluded.roll_no, alumni.roll_no),
-                email = COALESCE(excluded.email, alumni.email),
-                password_hash = CASE
-                  WHEN ? = 1 THEN excluded.password_hash
-                  ELSE COALESCE(NULLIF(alumni.password_hash, ''), excluded.password_hash)
-                END,
-                name = excluded.name,
-                grad_year = COALESCE(excluded.grad_year, alumni.grad_year),
-                batch_label = COALESCE(NULLIF(excluded.batch_label, ''), alumni.batch_label),
-                degree = COALESCE(NULLIF(excluded.degree, ''), alumni.degree),
-                branch = COALESCE(NULLIF(excluded.branch, ''), alumni.branch),
-                profile_complete = MAX(alumni.profile_complete, excluded.profile_complete),
-                photo_url = COALESCE(NULLIF(excluded.photo_url, ''), alumni.photo_url),
-                company = COALESCE(NULLIF(excluded.company, ''), alumni.company),
-                job_title = COALESCE(NULLIF(excluded.job_title, ''), alumni.job_title),
-                city = COALESCE(NULLIF(excluded.city, ''), alumni.city),
-                phone = COALESCE(NULLIF(excluded.phone, ''), alumni.phone),
-                extra_json = excluded.extra_json,
-                updated_at = excluded.updated_at`,
-              args: [
-                uid, rollNo, email, pwdHash, name, gradYear,
-                sanitizeText(r.batchLabel || (gradYear ? String(gradYear) : ''), 40),
-                sanitizeText(r.degree, 120),
-                sanitizeText(r.branch, 120),
-                isComplete,
-                photoUrl,
-                sanitizeText(r.headline, 240),
-                jobTitle,
-                company,
-                sanitizeText(r.industry, 120),
-                sanitizeText(r.city, 120),
-                sanitizeText(r.country, 120),
-                bio,
-                linkedin,
-                sanitizeText(r.phone, 40),
-                sanitizeText(r.personalEmail || '', 200),
-                JSON.stringify(r.extra && typeof r.extra === 'object' ? r.extra : {}),
-                now,
-                now,
-                overwriteFlag
-              ]
-            });
-          });
-        }
-
-        for (let start = 0; start < stmts.length; start += 150) {
-          await db.batch(stmts.slice(start, start + 150), 'write');
-        }
-
-        return sendJson(res, 200, { ok: true, imported: stmts.length });
+        return sendJson(res, 200, {
+          ok: true,
+          imported: result.inserted + result.updated,
+          inserted: result.inserted,
+          updated: result.updated,
+          skippedUnchanged: result.skippedUnchanged
+        });
       }
 
       // 2. Single Alumnus Add / Edit
@@ -299,6 +214,10 @@ export default async function handler(req, res) {
           ? (parseInt(body.gradYear, 10) || null)
           : (existing.rows[0]?.grad_year ?? null);
 
+        const rawDeg = sanitizeText(body.degree ?? existing.rows[0]?.degree ?? '', 120);
+        const rawBr = sanitizeText(body.branch ?? existing.rows[0]?.branch ?? '', 120);
+        const acad = normalizeAcademicProgram(rawDeg, rawBr, rollNo);
+
         const rowArgs = [
           uid,
           rollNo,
@@ -307,8 +226,8 @@ export default async function handler(req, res) {
           name || existing.rows[0].name,
           gradYear,
           sanitizeText(body.batchLabel ?? existing.rows[0]?.batch_label ?? (gradYear ? String(gradYear) : ''), 40),
-          sanitizeText(body.degree ?? existing.rows[0]?.degree ?? '', 120),
-          sanitizeText(body.branch ?? existing.rows[0]?.branch ?? '', 120),
+          acad.programme || rawDeg,
+          acad.programme ? acad.course : rawBr,
           Number(body.verified !== undefined ? Boolean(body.verified) : (existing.rows[0]?.verified ?? 1)),
           Number(body.featured !== undefined ? Boolean(body.featured) : (existing.rows[0]?.featured ?? 0)),
           Number(body.isAdmin !== undefined ? Boolean(body.isAdmin) : (existing.rows[0]?.is_admin ?? 0)),

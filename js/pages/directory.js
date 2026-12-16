@@ -14,6 +14,7 @@ import {
   safeExternalURL,
   getFallbackAvatarDataURI,
   formatRoleCompanyHtml,
+  formatAcademicCredential,
   openAccessibleModal,
   closeAccessibleModal
 } from '../nav.js';
@@ -301,7 +302,7 @@ function renderActiveFilterTags() {
   if (filterState.batch) tags.push({ key: 'batch', label: 'Batch', value: `Class of '${String(filterState.batch).slice(-2)}` });
   if (filterState.company) tags.push({ key: 'company', label: 'Company', value: filterState.company });
   if (filterState.industry) tags.push({ key: 'industry', label: 'Domain', value: filterState.industry.split('&')[0].trim() });
-  if (filterState.degree) tags.push({ key: 'degree', label: 'Program', value: filterState.degree });
+  if (filterState.degree) tags.push({ key: 'degree', label: 'Programme', value: filterState.degree });
 
   tags.forEach(tag => {
     const chip = document.createElement('span');
@@ -374,10 +375,8 @@ function renderAlumniGrid(alumniList = null) {
       ? `${alumnus.jobTitle} \u00B7 ${alumnus.company}`
       : (alumnus.jobTitle || alumnus.company || alumnus.headline || '');
 
-    const credentialRaw = [alumnus.degree, alumnus.branch]
-      .filter(Boolean)
-      .join(' · ') || alumnus.industry || 'GIET Graduate';
-    const degreeCompact = credentialRaw.replace(/\bEngineering\b/gi, 'Engg.');
+    const acad = formatAcademicCredential(alumnus);
+    const degreeCompact = acad.badge || alumnus.industry || 'GIET ALUMNI';
     const shortYear = alumnus.gradYear
       ? `'${String(alumnus.gradYear).slice(-2)}`
       : (alumnus.batchLabel ? alumnus.batchLabel : '');
@@ -477,7 +476,7 @@ function renderAlumniTable(alumniList = null) {
 
     const fallbackSrc = getFallbackAvatarDataURI(a.name || 'GIET');
     const photoSrc = safeImageURL(a.photoURL, fallbackSrc);
-    const degreeLabel = [a.degree, a.branch].filter(Boolean).join(' • ') || '—';
+    const degreeLabel = formatAcademicCredential(a).badge || '—';
     const locLabel = [a.city, a.country].filter(Boolean).join(', ') || '—';
 
     tr.innerHTML = `
@@ -497,7 +496,7 @@ function renderAlumniTable(alumniList = null) {
           ${a.company ? `<div style="font-size: var(--text-xs); color: var(--color-text-secondary);">${escapeHTML(a.company)}</div>` : ''}
         </div>
       </td>
-      <td data-label="Degree">${escapeHTML(degreeLabel)}</td>
+      <td data-label="Programme & Course">${escapeHTML(degreeLabel)}</td>
       <td data-label="Batch">${a.gradYear ? `Class of '${escapeHTML(String(a.gradYear).slice(-2))}` : (a.batchLabel || '—')}</td>
       <td data-label="Location">${escapeHTML(locLabel)}</td>
       <td data-label="Domain">${escapeHTML(a.industry ? a.industry.split('&')[0].trim() : '—')}</td>
@@ -604,8 +603,9 @@ window.openAlumniModal = function(uid, triggerEl = null) {
   if (a.openToSpeak) availBadges.push('<span class="dossier-avail-badge">Guest Speaker</span>');
 
   const credCells = [];
-  if (a.degree) credCells.push(['Degree', a.degree]);
-  if (a.branch) credCells.push(['Branch / Dept', a.branch]);
+  const acad = formatAcademicCredential(a);
+  if (acad.programme) credCells.push(['Programme', acad.programme]);
+  if (acad.course) credCells.push(['Course / Branch', acad.course]);
   if (a.gradYear || a.batchLabel) credCells.push(['Academic Batch', a.gradYear ? `Class of ${a.gradYear}` : a.batchLabel]);
   if (a.rollNo) credCells.push(['Alumni ID', a.rollNo]);
   const loc = [a.city, a.country].filter(Boolean).join(', ');

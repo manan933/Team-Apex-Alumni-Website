@@ -6,7 +6,14 @@
  */
 
 import { getPageContent } from '../storage-service.js';
-import { escapeHTML, safeImageURL, safeExternalURL, safeLinkURL, getFallbackAvatarDataURI } from '../nav.js';
+import {
+  escapeHTML,
+  safeImageURL,
+  safeExternalURL,
+  safeLinkURL,
+  getFallbackAvatarDataURI,
+  formatAcademicCredential
+} from '../nav.js';
 
 const safeColorHex = (val, fallback) => (/^#[0-9a-fA-F]{3,8}$/.test(String(val || '').trim()) ? String(val).trim() : fallback);
 
@@ -21,10 +28,14 @@ document.addEventListener('DOMContentLoaded', async () => {
   try {
     const data = await getPageContent('home');
     const bySection = data.bySection || {};
+    const fallbackTicker = bySection.home_ticker || [];
+    const spotlightList = data.alumniSpotlight || [];
 
     initStatsCounter(data.stats);
-    renderTicker(bySection.home_ticker || []);
-    initSpotlightAlumni(data.alumniSpotlight || []);
+    if (!spotlightList.length) {
+      renderTicker([], fallbackTicker);
+    }
+    initSpotlightAlumni(spotlightList, fallbackTicker);
     renderLatestStories(data.submissions || []);
     renderFeaturedVideos(bySection.video || []);
     renderHubs(bySection.home_hub || []);
@@ -88,14 +99,105 @@ function initStatsCounter(stats = {}) {
   }
 }
 
-function renderTicker(items) {
-  const track = document.getElementById('home-ticker-track');
-  if (!track || !items.length) return;
-  const once = items.map(it => `<span>${escapeHTML(it.title)}</span><span class="ticker-dot">&bull;</span>`).join('');
-  track.innerHTML = once + once;
+function appendTickerItem(group, item, isFallback = false, isClone = false) {
+  const appendDot = () => {
+    const dot = document.createElement('span');
+    dot.className = 'ticker-dot';
+    dot.setAttribute('aria-hidden', 'true');
+    dot.textContent = '\u2022';
+    group.appendChild(dot);
+  };
+
+  if (isFallback) {
+    const title = String(item?.title || '').trim();
+    if (!title) return false;
+    const span = document.createElement('span');
+    span.className = 'ticker-fallback-item';
+    span.textContent = title;
+    group.appendChild(span);
+    appendDot();
+    return true;
+  }
+
+  const uid = String(item?.uid || '').trim();
+  const name = String(item?.name || 'GIET Alumnus').trim();
+  const batchTag = item?.gradYear
+    ? `('${String(item.gradYear).slice(-2)})`
+    : (item?.batchLabel ? `(${item.batchLabel})` : '');
+  const roleCompany = (item?.jobTitle && item?.company)
+    ? `${item.jobTitle}, ${item.company}`
+    : (item?.jobTitle || item?.company || item?.headline || '');
+  const acadBadge = formatAcademicCredential(item).badge;
+  const detail = roleCompany || acadBadge;
+
+  const linkOrSpan = document.createElement(uid ? 'a' : 'span');
+  linkOrSpan.className = 'ticker-link';
+  if (uid) {
+    linkOrSpan.href = `profile.html?id=${encodeURIComponent(uid)}`;
+    linkOrSpan.setAttribute('data-uid', uid);
+    if (isClone) linkOrSpan.tabIndex = -1;
+  }
+
+  const strong = document.createElement('strong');
+  strong.className = 'ticker-name';
+  strong.textContent = name;
+  linkOrSpan.appendChild(strong);
+
+  if (batchTag) {
+    linkOrSpan.appendChild(document.createTextNode(' '));
+    const yrSpan = document.createElement('span');
+    yrSpan.className = 'ticker-year';
+    yrSpan.textContent = batchTag;
+    linkOrSpan.appendChild(yrSpan);
+  }
+
+  if (detail) {
+    linkOrSpan.appendChild(document.createTextNode(' '));
+    const metaSpan = document.createElement('span');
+    metaSpan.className = 'ticker-meta';
+    metaSpan.textContent = `\u00B7 ${detail}`;
+    linkOrSpan.appendChild(metaSpan);
+  }
+
+  group.appendChild(linkOrSpan);
+  appendDot();
+  return true;
 }
 
-function initSpotlightAlumni(alumniList) {
+function renderTicker(spotlightItems = [], fallbackItems = []) {
+  const track = document.getElementById('home-ticker-track');
+  if (!track) return;
+
+  const useSpotlight = Array.isArray(spotlightItems) && spotlightItems.length > 0;
+  const source = useSpotlight ? spotlightItems : (Array.isArray(fallbackItems) ? fallbackItems : []);
+  if (!source.length) return;
+
+  const isFallback = !useSpotlight;
+  const repeats = Math.max(1, Math.ceil(6 / source.length));
+
+  const buildGroup = (asClone) => {
+    const group = document.createElement('div');
+    group.className = 'ticker-group';
+    if (asClone) group.setAttribute('aria-hidden', 'true');
+    for (let i = 0; i < repeats; i++) {
+      source.forEach(item => appendTickerItem(group, item, isFallback, asClone));
+    }
+    return group;
+  };
+
+  const firstGroup = buildGroup(false);
+  if (!firstGroup.childElementCount) return;
+  const secondGroup = buildGroup(true);
+
+  track.replaceChildren(firstGroup, secondGroup);
+
+  // Scale marquee duration proportionally to rendered text length so scroll pace stays steady
+  const approxChars = firstGroup.textContent?.length || 120;
+  const durationSec = Math.round(Math.min(120, Math.max(24, approxChars * 0.14)));
+  track.style.setProperty('--ticker-duration', `${durationSec}s`);
+}
+
+function initSpotlightAlumni(alumniList, fallbackTickerItems = []) {
   const container = document.getElementById('spotlight-container');
   const pillGroup = document.getElementById('spotlight-filter-pills');
   if (!container) return;
@@ -113,9 +215,9 @@ function initSpotlightAlumni(alumniList) {
 
   const DOMAIN_MATCHERS = {
     all: () => true,
-    tech: (a) => /\b(software|it|cloud|cse|developer|tester|qa|aws|tcs|tata consultancy|infosys|wipro|accenture|cognizant|chatbot|genpact|sap|oracle)\b/i.test(`${a.industry} ${a.branch} ${a.jobTitle} ${a.company}`),
-    business: (a) => /\b(core|manufact\w*|embed\w*|mech\w*|civil|chem\w*|energy|siemens|power|metal\w*|arcelormittal|qualitek|biotech)\b/i.test(`${a.industry} ${a.branch} ${a.jobTitle} ${a.company}`),
-    impact: (a) => /\b(telecom|infra\w*|consult\w*|deloitte|ey|bank\w*|finance|icici|state bank|sbi|manage\w*|director|mba|founder|zte)\b/i.test(`${a.industry} ${a.branch} ${a.jobTitle} ${a.company}`)
+    tech: (a) => /\b(software|it|cloud|cse|developer|tester|qa|aws|tcs|tata consultancy|infosys|wipro|accenture|cognizant|chatbot|genpact|sap|oracle)\b/i.test(`${a.industry} ${a.degree} ${a.branch} ${a.jobTitle} ${a.company}`),
+    business: (a) => /\b(core|manufact\w*|embed\w*|mech\w*|civil|chem\w*|ee|eee|energy|siemens|power|metal\w*|arcelormittal|qualitek|biotech)\b/i.test(`${a.industry} ${a.degree} ${a.branch} ${a.jobTitle} ${a.company}`),
+    impact: (a) => /\b(telecom|infra\w*|consult\w*|deloitte|ey|bank\w*|finance|icici|state bank|sbi|manage\w*|director|mba|bba|founder|zte)\b/i.test(`${a.industry} ${a.degree} ${a.branch} ${a.jobTitle} ${a.company}`)
   };
 
   const renderBento = (domainKey = 'all') => {
@@ -124,13 +226,15 @@ function initSpotlightAlumni(alumniList) {
     const pool = filtered.length ? filtered : alumniList;
     const featured = pool[0];
     const sideAlumni = pool.filter(a => a.uid !== featured.uid).slice(0, 4);
+    renderTicker([featured, ...sideAlumni], fallbackTickerItems);
 
     const featFallback = getFallbackAvatarDataURI(featured.name);
     const featPhoto = safeImageURL(featured.photoURL, featFallback);
     const featLinkedin = safeExternalURL(featured.linkedin, '');
-    const featDomain = ((featured.industry || featured.branch || 'GIET Graduate').split('&')[0]).trim();
+    const featAcad = formatAcademicCredential(featured);
+    const featDomain = featAcad.badge || ((featured.industry || 'GIET ALUMNI').split('&')[0]).trim();
     const featYear = featured.gradYear ? `Class of '${String(featured.gradYear).slice(-2)}` : (featured.batchLabel || '');
-    const featRole = [featured.jobTitle, featured.company].filter(Boolean).join(' • ') || featured.headline || [featured.degree, featured.branch].filter(Boolean).join(' • ');
+    const featRole = [featured.jobTitle, featured.company].filter(Boolean).join(' • ') || featured.headline || featAcad.badge;
 
     container.innerHTML = `
       <div class="stitch-bento-grid">
@@ -158,7 +262,8 @@ function initSpotlightAlumni(alumniList) {
             const fb = getFallbackAvatarDataURI(alum.name);
             const photo = safeImageURL(alum.photoURL, fb);
             const linkedin = safeExternalURL(alum.linkedin, '');
-            const domain = ((alum.industry || alum.branch || alum.degree || 'GIET').split('&')[0]).trim();
+            const acad = formatAcademicCredential(alum);
+            const domain = acad.badge || ((alum.industry || 'GIET ALUMNI').split('&')[0]).trim();
             const yr = alum.gradYear ? `'${String(alum.gradYear).slice(-2)}` : (alum.batchLabel || '');
             const roleStr = [alum.jobTitle, alum.company].filter(Boolean).join(', ') || alum.headline || '';
             return `

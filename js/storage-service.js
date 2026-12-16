@@ -218,3 +218,11 @@ export async function adminBulkImportAlumni(rows, options = {}) {
 export async function updateSubmissionStatus(id, newStatus) {
   return adminSaveItem('submissions', { id, status: newStatus });
 }
+
+export async function adminGetSheetSyncStatus() {
+  return apiJson('/api/sync-sheet?mode=status');
+}
+
+export async function adminSyncGoogleSheetNow() {
+  return apiJson('/api/sync-sheet', { method: 'POST', body: JSON.stringify({}) });
+}

@@ -22,6 +22,7 @@ import {
   safeExternalURL,
   getFallbackAvatarDataURI,
   formatRoleCompanyHtml,
+  formatAcademicCredential,
   initGlobalNavUI
 } from '../nav.js';
 
@@ -160,7 +161,7 @@ async function loadPublicProfile(uid, isExplicitLookup = false) {
           </span>
         `);
       }
-      const acad = [activeAlumnus.degree, activeAlumnus.branch].filter(Boolean).join(' • ');
+      const acad = formatAcademicCredential(activeAlumnus).badge;
       if (acad) {
         metaItems.push(`
           <span class="profile-meta-item">
@@ -305,7 +306,7 @@ function renderConditionalTimeline(a) {
     });
   }
 
-  const gietEdu = [a.degree, a.branch].filter(Boolean).join(' in ');
+  const gietEdu = formatAcademicCredential(a).badge;
   if (gietEdu || a.gradYear || a.batchLabel) {
     const yr = a.gradYear ? `Class of ${a.gradYear}` : `Batch ${a.batchLabel}`;
     steps.push({
@@ -341,10 +342,11 @@ function renderInstitutionalRecord(a) {
   if (!list) return;
 
   const rows = [];
+  const acadRecord = formatAcademicCredential(a);
   if (a.rollNo) rows.push(['Alumni ID', a.rollNo]);
   if (a.gradYear || a.batchLabel) rows.push(['Batch / Class', a.gradYear ? `Class of ${a.gradYear}` : a.batchLabel]);
-  if (a.degree) rows.push(['Degree', a.degree]);
-  if (a.branch) rows.push(['Branch / Dept', a.branch]);
+  if (acadRecord.programme) rows.push(['Programme', acadRecord.programme]);
+  if (acadRecord.course) rows.push(['Course / Branch', acadRecord.course]);
   if (a.campusClubs) rows.push(['Clubs & Hostel', a.campusClubs]);
   if (a.city) rows.push(['City Hub', a.city.split(',')[0].trim()]);
   rows.push(['Status', a.verified ? 'Verified Alumnus' : 'Registered Member']);
@@ -749,7 +751,11 @@ function updateLivePreview() {
   const company = val('profile-company');
   const headline = val('profile-headline');
   const gradYear = val('profile-gradyear');
-  const degree = val('profile-degree') || val('profile-branch') || 'GIET Alumni';
+  const degreeBadge = formatAcademicCredential({
+    degree: val('profile-degree'),
+    branch: val('profile-branch'),
+    rollNo: val('profile-rollno')
+  }).badge || 'GIET ALUMNI';
   const city = val('profile-city');
   const country = val('profile-country');
 
@@ -761,7 +767,7 @@ function updateLivePreview() {
   const previewAvatar = document.getElementById('preview-avatar');
 
   if (previewName) previewName.textContent = name;
-  if (previewDegree) previewDegree.textContent = degree.split('&')[0].trim();
+  if (previewDegree) previewDegree.textContent = degreeBadge;
   if (previewYear) {
     previewYear.textContent = gradYear ? `· '${String(gradYear).slice(-2)}` : '';
     previewYear.style.display = gradYear ? 'inline' : 'none';

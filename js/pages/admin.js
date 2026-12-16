@@ -11,6 +11,8 @@ import {
   adminSaveItem,
   adminDeleteItem,
   adminBulkImportAlumni,
+  adminGetSheetSyncStatus,
+  adminSyncGoogleSheetNow,
   uploadProfilePhoto
 } from '../storage-service.js';
 import { showToast, escapeHTML, safeImageURL } from '../nav.js';
@@ -29,8 +31,8 @@ const SECTION_SCHEMAS = {
       { key: 'email', label: 'Email ID (Optional)', type: 'email' },
       { key: 'password', label: 'Login Password (set/reset)', type: 'text', placeholder: 'Leave blank to keep existing' },
       { key: 'gradYear', label: 'Graduation Year', type: 'number', placeholder: 'e.g. 2022' },
-      { key: 'degree', label: 'Degree', type: 'text', placeholder: 'e.g. B.Tech' },
-      { key: 'branch', label: 'Branch / Dept', type: 'text', placeholder: 'e.g. CSE' },
+      { key: 'degree', label: 'Programme', type: 'text', placeholder: 'e.g. BTECH, MTECH, MBA' },
+      { key: 'branch', label: 'Course / Branch', type: 'text', placeholder: 'e.g. CSE, EE, MECH' },
       { key: 'jobTitle', label: 'Current Role / Job Title', type: 'text' },
       { key: 'company', label: 'Company / Organization', type: 'text' },
       { key: 'industry', label: 'Industry Domain', type: 'text', placeholder: 'e.g. Software & IT' },
@@ -324,6 +326,7 @@ let editingItemId = null;
 
 document.addEventListener('DOMContentLoaded', () => {
   initSectionPicker();
+  initSheetSync();
   initBulkImporter();
   switchSection('alumni');
   refreshOverview();
@@ -751,6 +754,67 @@ function parseSimpleCsv(text) {
   });
 }
 
+function initSheetSync() {
+  const syncBtn = document.getElementById('sync-gsheet-btn');
+  const statusEl = document.getElementById('gsheet-sync-status');
+  if (!syncBtn || !statusEl) return;
+
+  const setStatus = (msg, tone = 'neutral') => {
+    if (!msg) {
+      statusEl.style.display = 'none';
+      statusEl.textContent = '';
+      return;
+    }
+    statusEl.style.display = 'block';
+    statusEl.className = `admin-sync-status is-${tone}`;
+    statusEl.textContent = msg;
+  };
+
+  adminGetSheetSyncStatus()
+    .then((info) => {
+      if (!info?.configured) {
+        setStatus('Google Sheet auto-sync is not configured yet (set ALUMNI_GSHEET_URL & CRON_SECRET in .env / Vercel env vars).', 'muted');
+        return;
+      }
+      if (info.lastSync && info.lastSync.syncedAt) {
+        const dt = new Date(info.lastSync.syncedAt).toLocaleString();
+        if (info.lastSync.success) {
+          setStatus(
+            `Last read-only sync (${dt}): +${Number(info.lastSync.inserted || 0)} new, ${Number(info.lastSync.updated || 0)} updated, ${Number(info.lastSync.skippedUnchanged || 0).toLocaleString()} unchanged.`,
+            'success'
+          );
+        } else {
+          setStatus(`Last sync (${dt}) failed: ${info.lastSync.error || 'Unknown error'}`, 'error');
+        }
+      } else {
+        setStatus('Google Sheet auto-sync connected (strictly read-only daily Cron at 02:00 UTC). Click "Sync Google Sheet Now" anytime.', 'neutral');
+      }
+    })
+    .catch(() => {});
+
+  syncBtn.addEventListener('click', async () => {
+    try {
+      syncBtn.disabled = true;
+      syncBtn.textContent = 'Syncing Sheet...';
+      setStatus('Fetching read-only snapshot from Google Sheets and checking for new or updated alumni...', 'neutral');
+
+      const res = await adminSyncGoogleSheetNow();
+      const summaryMsg = `Sync complete: +${Number(res.inserted || 0)} new, ${Number(res.updated || 0)} updated, ${Number(res.skippedUnchanged || 0).toLocaleString()} unchanged (${Number(res.totalInDb || 0).toLocaleString()} total alumni in DB).`;
+      setStatus(summaryMsg, 'success');
+      showToast(`Google Sheet synced: +${Number(res.inserted || 0)} new, ${Number(res.updated || 0)} updated`, 'success');
+      await loadSectionItems();
+      refreshOverview();
+    } catch (err) {
+      const errMsg = err.message || 'Google Sheet sync failed.';
+      setStatus(errMsg, 'error');
+      showToast(errMsg, 'danger');
+    } finally {
+      syncBtn.disabled = false;
+      syncBtn.textContent = 'Sync Google Sheet Now';
+    }
+  });
+}
+
 function initBulkImporter() {
   const fileInput = document.getElementById('bulk-sheet-input');
   const previewBox = document.getElementById('bulk-import-preview');
@@ -790,8 +854,8 @@ function initBulkImporter() {
             Detected columns: ${escapeHTML(Object.entries(mapping).map(([k, v]) => `${k} → ${v}`).join(' | '))}
           </div>
           <label style="display:flex; align-items:center; gap:8px; font-size:var(--text-xs); margin-bottom:12px; cursor:pointer;">
-            <input type="checkbox" id="bulk-replace-all" checked />
-            <span>Replace existing alumni records cleanly before importing</span>
+            <input type="checkbox" id="bulk-replace-all" />
+            <span>Replace existing alumni records cleanly before importing (leave unchecked to safely merge)</span>
           </label>
           <div style="display:flex; gap:8px;">
             <button type="button" id="confirm-bulk-import-btn" class="btn btn-accent btn-sm">Import ${rows.length} Alumni into Turso DB</button>

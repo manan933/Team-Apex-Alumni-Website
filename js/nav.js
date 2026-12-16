@@ -8,6 +8,7 @@
 
 import { onAuthStateChange, logout } from './auth.js';
 import { subscribeNewsletter } from './storage-service.js';
+import { normalizeAcademicProgram } from '../lib/academic.mjs';
 
 let globalNavBooted = false;
 let authObserverRegistered = false;
@@ -51,6 +52,27 @@ export function formatRoleCompanyHtml(jobTitle = '', company = '', strongCompany
   }
   if (role) return role;
   return comp ? (strongCompany ? `<strong>${escapeHTML(comp)}</strong>` : escapeHTML(comp)) : '';
+}
+
+/**
+ * Formats an alumnus's Programme and Course uniformly (e.g. "BTECH CSE", "BTECH EE", "MTECH SE").
+ */
+export function formatAcademicCredential(alumnus = {}) {
+  if (!alumnus || typeof alumnus !== 'object') {
+    return { programme: '', course: '', badge: '' };
+  }
+  const normalized = normalizeAcademicProgram(
+    alumnus.degree || '',
+    alumnus.branch || '',
+    alumnus.rollNo || alumnus.roll_no || ''
+  );
+  if (normalized.badge) return normalized;
+  const fallback = String(alumnus.academicBadge || '').trim().toUpperCase();
+  return {
+    programme: normalized.programme || '',
+    course: normalized.course || '',
+    badge: fallback
+  };
 }
 
 /**
