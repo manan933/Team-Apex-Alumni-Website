@@ -1,7 +1,11 @@
 /**
  * ==========================================================================
  * UNIFIED WEBSITE MANAGEMENT STUDIO (admin.html)
- * Select any website section -> Add / Edit / Delete -> Updates Turso DB live
+ * Role-Based Admin Console:
+ *   - super_admin: Full access across all sections, departments, bulk import,
+ *     Google Sheet sync, donations, subscribers, admin accounts & audit logs.
+ *   - dept_admin: Scoped to their assigned academic department for News,
+ *     Events, Videos, Placements, Story Submissions, and department alumni.
  * ==========================================================================
  */
 
@@ -13,15 +17,48 @@ import {
   adminBulkImportAlumni,
   adminGetSheetSyncStatus,
   adminSyncGoogleSheetNow,
+  adminToggleAccountActive,
   uploadProfilePhoto
 } from '../storage-service.js';
-import { showToast, escapeHTML, safeImageURL } from '../nav.js';
+import {
+  refreshSession,
+  changePassword,
+  evaluatePasswordPolicy,
+  bindPasswordToggles,
+  bindPasswordStrengthWidget
+} from '../auth.js';
+import {
+  DEPARTMENT_SPECS,
+  ROLE_SUPER_ADMIN,
+  isSectionAllowedForRole,
+  getDepartmentInfo
+} from '../../lib/departments.mjs';
+import {
+  showToast,
+  escapeHTML,
+  safeImageURL,
+  openAccessibleModal,
+  closeAccessibleModal
+} from '../nav.js';
+
+const DEPT_TAGGABLE_SECTIONS = new Set([
+  'submissions',
+  'news_featured',
+  'news_essay',
+  'news_project',
+  'news_highlight',
+  'news_spotlight',
+  'placement',
+  'event_upcoming',
+  'event_past',
+  'video'
+]);
 
 const SECTION_SCHEMAS = {
   alumni: {
     group: 'People & Moderation',
     title: 'Alumni Directory',
-    desc: 'Add, edit, feature in Spotlight, delete individual alumni, or bulk import your college spreadsheet.',
+    desc: 'Add, edit, or verify alumni records within your permitted scope.',
     idKey: 'uid',
     allowCreate: true,
     showBulkImport: true,
@@ -29,7 +66,7 @@ const SECTION_SCHEMAS = {
       { key: 'name', label: 'Full Name *', type: 'text', required: true },
       { key: 'rollNo', label: 'Alumni ID *', type: 'text', required: true, placeholder: 'Used for alumnus login' },
       { key: 'email', label: 'Email ID (Optional)', type: 'email' },
-      { key: 'password', label: 'Login Password (set/reset)', type: 'text', placeholder: 'Leave blank to keep existing' },
+      { key: 'password', label: 'Login Password (set/reset)', type: 'text', placeholder: 'Leave blank to keep existing', superOnly: true },
       { key: 'gradYear', label: 'Graduation Year', type: 'number', placeholder: 'e.g. 2022' },
       { key: 'degree', label: 'Programme', type: 'text', placeholder: 'e.g. BTECH, MTECH, MBA' },
       { key: 'branch', label: 'Course / Branch', type: 'text', placeholder: 'e.g. CSE, EE, MECH' },
@@ -40,14 +77,14 @@ const SECTION_SCHEMAS = {
       { key: 'linkedin', label: 'LinkedIn URL', type: 'url' },
       { key: 'photoURL', label: 'Profile Picture URL', type: 'image' },
       { key: 'bio', label: 'Bio / Notes', type: 'textarea', full: true },
-      { key: 'featured', label: 'Feature on Home Alumni Spotlight', type: 'checkbox' },
+      { key: 'featured', label: 'Feature on Home Alumni Spotlight', type: 'checkbox', superOnly: true },
       { key: 'verified', label: 'Verified Alumni Badge', type: 'checkbox', default: true }
     ]
   },
   submissions: {
     group: 'People & Moderation',
     title: 'Stories Moderation Queue',
-    desc: 'Approve pending community articles, edit copy, or add/delete stories directly.',
+    desc: 'Approve pending community articles, edit copy, or add/delete stories.',
     idKey: 'id',
     allowCreate: true,
     fields: [
@@ -64,7 +101,7 @@ const SECTION_SCHEMAS = {
   news_featured: {
     group: 'News & Gazette Sections',
     title: 'News: Featured Stories',
-    desc: 'Controls the hero bento lead & side featured stories at the top of news.html.',
+    desc: 'Controls hero bento lead & side featured stories at the top of news.html.',
     idKey: 'id',
     fields: [
       { key: 'title', label: 'Headline *', type: 'text', required: true, full: true },
@@ -84,7 +121,7 @@ const SECTION_SCHEMAS = {
     idKey: 'id',
     fields: [
       { key: 'title', label: 'Article Title *', type: 'text', required: true, full: true },
-      { key: 'badgeText', label: 'Kicker Label', type: 'text', placeholder: 'AEROSPACE & PHYSICS' },
+      { key: 'badgeText', label: 'Kicker Label', type: 'text', placeholder: 'RESEARCH & INNOVATION' },
       { key: 'category', label: 'Category', type: 'text', placeholder: 'Research' },
       { key: 'organizerOrRole', label: 'Author / Dept', type: 'text' },
       { key: 'sortOrder', label: 'Order', type: 'number' },
@@ -130,7 +167,7 @@ const SECTION_SCHEMAS = {
     fields: [
       { key: 'title', label: 'Alumni Name *', type: 'text', required: true },
       { key: 'subtitle', label: 'Role & Company', type: 'text', placeholder: 'Software Engineer, Amazon' },
-      { key: 'badgeText', label: 'Degree Line', type: 'text', placeholder: 'B.Tech CSE · GIET University' },
+      { key: 'badgeText', label: 'Degree Line', type: 'text', placeholder: 'BTECH CSE • GIET University' },
       { key: 'imageURL', label: 'Portrait Photo', type: 'image' },
       { key: 'description', label: 'Quote', type: 'textarea', full: true },
       { key: 'body', label: 'Full Story Body', type: 'textarea', full: true }
@@ -146,7 +183,7 @@ const SECTION_SCHEMAS = {
       { key: 'companyOrOrg', label: 'Company Name *', type: 'text', required: true },
       { key: 'subtitle', label: 'Branch / Designation', type: 'text' },
       { key: 'category', label: 'Department Tag', type: 'text', placeholder: 'CSE / Core & Safety' },
-      { key: 'batchLabel', label: 'Batch Year Label', type: 'text', placeholder: 'Batch: 2018–2022' },
+      { key: 'batchLabel', label: 'Batch Year Label', type: 'text', placeholder: 'Batch: 2018-2022' },
       { key: 'badgeText', label: 'Highlight Pill', type: 'text', placeholder: 'Cloud & Backend' },
       { key: 'sortOrder', label: 'Display Order', type: 'number' },
       { key: 'imageURL', label: 'Portrait Photo', type: 'image' }
@@ -155,10 +192,10 @@ const SECTION_SCHEMAS = {
   key_highlight: {
     group: 'News & Gazette Sections',
     title: 'Key Highlights Strip',
-    desc: 'Controls the 6-tile Key Highlights strip on news.html.',
+    desc: 'Controls the 6-tile Key Highlights strip on news.html (Super Admin only).',
     idKey: 'id',
     fields: [
-      { key: 'badgeText', label: 'Icon / Emoji', type: 'text', placeholder: '🎓' },
+      { key: 'badgeText', label: 'Icon / Emoji', type: 'text', placeholder: '★' },
       { key: 'title', label: 'Stat / Title *', type: 'text', required: true },
       { key: 'description', label: 'Subtitle', type: 'text' },
       { key: 'sortOrder', label: 'Order', type: 'number' }
@@ -167,11 +204,11 @@ const SECTION_SCHEMAS = {
   timeline: {
     group: 'News & Gazette Sections',
     title: 'Campus Timeline',
-    desc: 'Add or remove chronological milestones on news.html.',
+    desc: 'Add or remove chronological milestones on news.html (Super Admin only).',
     idKey: 'id',
     fields: [
       { key: 'dateLabel', label: 'Date / Year Label *', type: 'text', required: true, placeholder: 'OCT 2026' },
-      { key: 'badgeText', label: 'Icon / Emoji', type: 'text', placeholder: '🎓' },
+      { key: 'badgeText', label: 'Icon / Emoji', type: 'text', placeholder: '★' },
       { key: 'title', label: 'Milestone Title *', type: 'text', required: true, full: true },
       { key: 'description', label: 'Details', type: 'textarea', full: true },
       { key: 'sortOrder', label: 'Order', type: 'number' }
@@ -180,12 +217,12 @@ const SECTION_SCHEMAS = {
   event_upcoming: {
     group: 'Events, Videos & Giving',
     title: 'Upcoming Events',
-    desc: 'Add or update upcoming campus gatherings, reunions, or fests shown on events.html.',
+    desc: 'Add or update upcoming campus gatherings, workshops, or reunions shown on events.html.',
     idKey: 'id',
     fields: [
       { key: 'title', label: 'Event Name *', type: 'text', required: true },
       { key: 'dateLabel', label: 'Date (e.g. NOV 20, 2026)', type: 'text' },
-      { key: 'timeLabel', label: 'Time Schedule', type: 'text', placeholder: '9:00 AM – 6:00 PM' },
+      { key: 'timeLabel', label: 'Time Schedule', type: 'text', placeholder: '9:00 AM - 6:00 PM' },
       { key: 'location', label: 'Venue', type: 'text' },
       { key: 'organizerOrRole', label: 'Organizer', type: 'text' },
       { key: 'statusBadge', label: 'Status Pill', type: 'text', placeholder: 'Open to All Alumni & Students' },
@@ -196,7 +233,7 @@ const SECTION_SCHEMAS = {
   event_past: {
     group: 'Events, Videos & Giving',
     title: 'Past Events & Media',
-    desc: 'Manage past campus celebrations and YouTube/Instagram media highlights on events.html.',
+    desc: 'Manage past campus celebrations and YouTube/Instagram highlights on events.html.',
     idKey: 'id',
     fields: [
       { key: 'title', label: 'Event Title *', type: 'text', required: true },
@@ -226,11 +263,11 @@ const SECTION_SCHEMAS = {
   donor: {
     group: 'Events, Videos & Giving',
     title: 'Verified Donors Honor Roll',
-    desc: 'Controls donor cards and totals shown on donate.html.',
+    desc: 'Controls donor cards and totals shown on donate.html (Super Admin only).',
     idKey: 'id',
     fields: [
       { key: 'title', label: 'Donor / Association Name *', type: 'text', required: true },
-      { key: 'amountInr', label: 'Amount (INR ₹) *', type: 'number', required: true },
+      { key: 'amountInr', label: 'Amount (INR) *', type: 'number', required: true },
       { key: 'subtitle', label: 'Purpose / Item Supported', type: 'text', placeholder: 'Student Scholarship Fund' },
       { key: 'batchLabel', label: 'Batch Year', type: 'text', placeholder: '2021-22' },
       { key: 'companyOrOrg', label: 'Organization', type: 'text' },
@@ -242,7 +279,7 @@ const SECTION_SCHEMAS = {
   donations: {
     group: 'Events, Videos & Giving',
     title: 'Live Pledges Ledger',
-    desc: 'Review or delete online pledges submitted through the donate.html confirmation modal.',
+    desc: 'Review or delete online pledges submitted through the donate.html modal (Super Admin only).',
     idKey: 'id',
     allowCreate: false,
     fields: []
@@ -250,7 +287,7 @@ const SECTION_SCHEMAS = {
   home_ticker: {
     group: 'Homepage Dynamic Areas',
     title: 'Home Hero Marquee Ticker',
-    desc: 'Manage scrolling highlights below the hero on index.html.',
+    desc: 'Manage fallback highlights below the hero on index.html (Super Admin only).',
     idKey: 'id',
     fields: [
       { key: 'title', label: 'Ticker Text *', type: 'text', required: true, full: true, placeholder: "Shakti Prasad Pattnaik ('18) • Amazon" },
@@ -260,7 +297,7 @@ const SECTION_SCHEMAS = {
   home_voice: {
     group: 'Homepage Dynamic Areas',
     title: 'Home Alumni Voices Carousel',
-    desc: 'Manage quotes and portraits displayed in Forever Connected, Forever Proud.',
+    desc: 'Manage quotes and portraits displayed on index.html (Super Admin only).',
     idKey: 'id',
     fields: [
       { key: 'title', label: 'Alumni Name *', type: 'text', required: true },
@@ -274,7 +311,7 @@ const SECTION_SCHEMAS = {
   home_hub: {
     group: 'Homepage Dynamic Areas',
     title: 'Home Regional Hubs',
-    desc: 'Manage regional hub cards shown on the India network map.',
+    desc: 'Manage regional hub cards shown on the India network map (Super Admin only).',
     idKey: 'id',
     fields: [
       { key: 'title', label: 'Hub City Names *', type: 'text', required: true },
@@ -297,11 +334,11 @@ const SECTION_SCHEMAS = {
   home_giving: {
     group: 'Homepage Dynamic Areas',
     title: 'Home Giving Callout Banner',
-    desc: 'Edit bottom dark banner heading, description, and CTA on index.html.',
+    desc: 'Edit bottom dark banner heading, description, and CTA on index.html (Super Admin only).',
     idKey: 'id',
     fields: [
       { key: 'title', label: 'Heading *', type: 'text', required: true, full: true },
-      { key: 'badgeText', label: 'Button Label', type: 'text', placeholder: 'Support GIET Students →' },
+      { key: 'badgeText', label: 'Button Label', type: 'text', placeholder: 'Support GIET Students' },
       { key: 'externalUrl', label: 'Button URL', type: 'text', placeholder: 'donate.html' },
       { key: 'description', label: 'Subtitle Text', type: 'textarea', full: true }
     ]
@@ -309,13 +346,51 @@ const SECTION_SCHEMAS = {
   subscribers: {
     group: 'Homepage Dynamic Areas',
     title: 'Newsletter Subscribers',
-    desc: 'Emails collected via the footer subscription box across all pages.',
+    desc: 'Emails collected via the footer subscription box across all pages (Super Admin only).',
     idKey: 'id',
     allowCreate: false,
+    fields: []
+  },
+  admin_accounts: {
+    group: 'Governance & Security',
+    title: 'Department Admins & Roles',
+    desc: 'Create department admin logins, rotate or reset passwords, or deactivate accounts (Super Admin only).',
+    idKey: 'uid',
+    allowCreate: true,
+    fields: [
+      { key: 'loginId', label: 'Login ID *', type: 'text', required: true, placeholder: 'e.g. ADMIN-CSE' },
+      { key: 'name', label: 'Display Name *', type: 'text', required: true, placeholder: 'e.g. CSE Department Admin' },
+      {
+        key: 'adminDept',
+        label: 'Assigned Department *',
+        type: 'select',
+        options: DEPARTMENT_SPECS.map(d => ({ value: d.key, label: `${d.key} — ${d.name} (${d.shortLabel})` }))
+      },
+      { key: 'email', label: 'Official Email (Optional)', type: 'email', placeholder: 'admin.cse@giet.edu' },
+      { key: 'password', label: 'Password (min 8 chars; blank keeps existing)', type: 'password', placeholder: 'Required on create; leave blank to keep existing' },
+      { key: 'isActive', label: 'Account Active (uncheck to suspend login)', type: 'checkbox', default: true }
+    ]
+  },
+  audit_logs: {
+    group: 'Governance & Security',
+    title: 'Security Audit Logs',
+    desc: 'Recent logins, password changes, admin account modifications, and automated sheet syncs.',
+    idKey: 'id',
+    allowCreate: false,
+    readOnly: true,
     fields: []
   }
 };
 
+let currentActor = {
+  uid: '',
+  role: ROLE_SUPER_ADMIN,
+  adminDept: '',
+  deptName: '',
+  deptShortLabel: '',
+  deptBranches: [],
+  isSuperAdmin: true
+};
 let currentSection = 'alumni';
 let currentItems = [];
 let currentTotalItems = 0;
@@ -324,22 +399,161 @@ let currentTotalPages = 1;
 let adminSearchTimer = null;
 let editingItemId = null;
 
-document.addEventListener('DOMContentLoaded', () => {
-  initSectionPicker();
-  initSheetSync();
-  initBulkImporter();
-  switchSection('alumni');
-  refreshOverview();
+document.addEventListener('DOMContentLoaded', async () => {
+  await bootAdminStudio();
 });
+
+function renderAccessGate(mode, user = null, detailMsg = '') {
+  const gateEl = document.getElementById('admin-access-gate');
+  const shellEl = document.getElementById('admin-studio-shell');
+  if (shellEl) shellEl.hidden = true;
+  if (!gateEl) return;
+
+  gateEl.hidden = false;
+  gateEl.style.display = 'flex';
+
+  if (mode === 'forbidden') {
+    const idLabel = user?.rollNo ? `Signed in as ${user.name || 'Alumnus'} (${user.rollNo}).` : 'Signed in with a standard alumni account.';
+    gateEl.innerHTML = `
+      <div class="admin-access-card is-forbidden">
+        <div class="admin-access-icon" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line>
+          </svg>
+        </div>
+        <h1 class="admin-access-title">Restricted Area — Admin Access Only</h1>
+        <p class="admin-access-desc">
+          ${escapeHTML(idLabel)} Regular alumni accounts do not have permission to access Website Management Console. Sign in with your Super Admin or Department Admin credentials.
+        </p>
+        <div class="admin-access-actions">
+          <a href="login.html?next=admin.html&redirect=false" class="btn btn-primary">Sign In with Admin Account</a>
+          <a href="profile.html" class="btn btn-outline">My Alumni Profile</a>
+          <a href="index.html" class="btn btn-outline">Return Home</a>
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  gateEl.innerHTML = `
+    <div class="admin-access-card">
+      <div class="admin-access-icon" aria-hidden="true">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+        </svg>
+      </div>
+      <h1 class="admin-access-title">Administrator Sign-In Required</h1>
+      <p class="admin-access-desc">
+        ${escapeHTML(detailMsg || 'Please sign in with an authorized Super Admin or Department Admin account to manage university events, news, videos, placements, and department records.')}
+      </p>
+      <div class="admin-access-actions">
+        <a href="login.html?next=admin.html" class="btn btn-primary">Sign In at Login Portal</a>
+        <a href="index.html" class="btn btn-outline">Back to Alumni Home</a>
+      </div>
+    </div>
+  `;
+}
+
+async function bootAdminStudio() {
+  const verifiedUser = await refreshSession().catch(() => null);
+
+  let overviewData;
+  try {
+    overviewData = await adminGetOverview();
+  } catch (err) {
+    if (err?.status === 403 || (verifiedUser && !verifiedUser.isAdmin)) {
+      renderAccessGate('forbidden', verifiedUser, err.message);
+    } else {
+      renderAccessGate('unauthenticated', verifiedUser, err?.message);
+    }
+    return;
+  }
+
+  if (overviewData?.actor) {
+    currentActor = overviewData.actor;
+  } else if (verifiedUser) {
+    currentActor = {
+      uid: verifiedUser.uid,
+      role: verifiedUser.role || ROLE_SUPER_ADMIN,
+      adminDept: verifiedUser.adminDept || '',
+      deptName: verifiedUser.adminDept ? (getDepartmentInfo(verifiedUser.adminDept)?.name || verifiedUser.adminDept) : 'Full Portal Access',
+      deptShortLabel: verifiedUser.adminDept ? (getDepartmentInfo(verifiedUser.adminDept)?.shortLabel || verifiedUser.adminDept) : 'All Departments',
+      deptBranches: verifiedUser.adminDept ? (getDepartmentInfo(verifiedUser.adminDept)?.branches || []) : [],
+      isSuperAdmin: verifiedUser.role === ROLE_SUPER_ADMIN
+    };
+  }
+
+  const gateEl = document.getElementById('admin-access-gate');
+  const shellEl = document.getElementById('admin-studio-shell');
+  if (gateEl) gateEl.style.display = 'none';
+  if (shellEl) shellEl.hidden = false;
+
+  updateHeaderRoleBanner();
+  initSectionPicker();
+  initPasswordModal();
+
+  if (currentActor.isSuperAdmin) {
+    initSheetSync();
+    initBulkImporter();
+  }
+
+  const requestedSection = new URLSearchParams(window.location.search).get('section') || 'alumni';
+  const startSection = isSectionAllowedForRole(requestedSection, currentActor.role) ? requestedSection : 'alumni';
+  renderOverviewTiles(overviewData);
+  await switchSection(startSection);
+}
+
+function updateHeaderRoleBanner() {
+  const statusPill = document.getElementById('admin-lock-status');
+  const scopeNote = document.getElementById('admin-scope-note');
+
+  if (statusPill) {
+    if (currentActor.isSuperAdmin) {
+      statusPill.className = 'admin-mode-pill is-super';
+      statusPill.textContent = `Super Admin • Full Portal Access${currentActor.rollNo ? ` (${currentActor.rollNo})` : ''}`;
+    } else {
+      const deptCode = currentActor.adminDept || 'DEPT';
+      statusPill.className = 'admin-mode-pill is-dept';
+      statusPill.textContent = `Department Admin • ${deptCode} (${currentActor.deptShortLabel || deptCode})`;
+    }
+  }
+
+  if (scopeNote) {
+    if (!currentActor.isSuperAdmin && currentActor.deptBranches?.length) {
+      scopeNote.hidden = false;
+      scopeNote.textContent = `Department Scope (${currentActor.deptName}): Manages News, Events, Videos, Placements, Story Queue & Alumni for ${currentActor.deptBranches.join(', ')}.`;
+    } else {
+      scopeNote.hidden = true;
+      scopeNote.textContent = '';
+    }
+  }
+}
 
 function initSectionPicker() {
   const selectEl = document.getElementById('admin-section-select');
   const sidebarEl = document.getElementById('admin-quick-sidebar');
 
-  // Build grouped quick sidebar links
+  // Remove unauthorized options and empty optgroups for dept_admin
+  if (selectEl) {
+    Array.from(selectEl.querySelectorAll('option')).forEach(opt => {
+      if (!isSectionAllowedForRole(opt.value, currentActor.role)) {
+        opt.remove();
+      } else if (opt.value === 'alumni' && !currentActor.isSuperAdmin) {
+        opt.textContent = `Alumni Directory (${currentActor.adminDept || 'Department'} Records)`;
+      }
+    });
+    Array.from(selectEl.querySelectorAll('optgroup')).forEach(grp => {
+      if (!grp.querySelector('option')) grp.remove();
+    });
+  }
+
+  // Build role-scoped quick sidebar links
   if (sidebarEl) {
     const groups = {};
     Object.entries(SECTION_SCHEMAS).forEach(([key, cfg]) => {
+      if (!isSectionAllowedForRole(key, currentActor.role)) return;
       if (!groups[cfg.group]) groups[cfg.group] = [];
       groups[cfg.group].push([key, cfg]);
     });
@@ -382,48 +596,66 @@ function initSectionPicker() {
   });
 }
 
-async function refreshOverview() {
+function renderOverviewTiles(data) {
   const strip = document.getElementById('admin-overview-strip');
-  if (!strip) return;
-  try {
-    const data = await adminGetOverview();
-    const c = data.counts || {};
-    const statusPill = document.getElementById('admin-lock-status');
-    if (statusPill) {
-      statusPill.textContent = data.unlockedMode
-        ? 'Live Turso Studio • Direct Setup Access (Unlocked)'
-        : 'Live Turso Studio • Admin Authenticated';
-    }
+  if (!strip || !data) return;
+  const c = data.counts || {};
 
+  let tiles;
+  if (currentActor.isSuperAdmin) {
     const totalCms = Object.values(c.sections || {}).reduce((a, b) => a + b, 0);
-    const tiles = [
+    tiles = [
       ['alumni', c.alumni ?? 0, 'Real Alumni Profiles'],
       ['submissions', c.pendingSubmissions ?? 0, 'Pending Stories'],
       ['event_upcoming', (c.sections?.event_upcoming || 0) + (c.sections?.event_past || 0), 'Campus Events'],
       ['video', c.sections?.video ?? 0, 'Videos'],
       ['donor', c.sections?.donor ?? 0, 'Verified Donors'],
       ['placement', c.sections?.placement ?? 0, 'Placements'],
-      ['donations', c.donations ?? 0, 'Online Pledges'],
+      ['admin_accounts', c.adminAccounts ?? 0, 'Admin Logins'],
       ['news_featured', totalCms, 'All CMS Sections']
     ];
+  } else {
+    const deptCode = currentActor.adminDept || 'Dept';
+    const newsCount =
+      (c.sections?.news_featured || 0) +
+      (c.sections?.news_essay || 0) +
+      (c.sections?.news_project || 0) +
+      (c.sections?.news_highlight || 0) +
+      (c.sections?.news_spotlight || 0);
+    tiles = [
+      ['alumni', c.alumni ?? 0, `${deptCode} Alumni`],
+      ['submissions', c.pendingSubmissions ?? 0, `${deptCode} Pending Stories`],
+      ['event_upcoming', (c.sections?.event_upcoming || 0) + (c.sections?.event_past || 0), `${deptCode} Events`],
+      ['video', c.sections?.video ?? 0, `${deptCode} Videos`],
+      ['placement', c.sections?.placement ?? 0, `${deptCode} Placements`],
+      ['news_featured', newsCount, `${deptCode} Gazette Posts`]
+    ];
+  }
 
-    strip.innerHTML = tiles.map(([sec, val, lbl]) => `
-      <button type="button" class="admin-stat-tile" data-jump="${escapeHTML(sec)}">
-        <div class="admin-stat-val">${Number(val).toLocaleString()}</div>
-        <div class="admin-stat-lbl">${escapeHTML(lbl)}</div>
-      </button>
-    `).join('');
+  strip.innerHTML = tiles.map(([sec, val, lbl]) => `
+    <button type="button" class="admin-stat-tile" data-jump="${escapeHTML(sec)}">
+      <div class="admin-stat-val">${Number(val).toLocaleString()}</div>
+      <div class="admin-stat-lbl">${escapeHTML(lbl)}</div>
+    </button>
+  `).join('');
 
-    strip.querySelectorAll('.admin-stat-tile').forEach(btn => {
-      btn.addEventListener('click', () => switchSection(btn.dataset.jump));
-    });
+  strip.querySelectorAll('.admin-stat-tile').forEach(btn => {
+    btn.addEventListener('click', () => switchSection(btn.dataset.jump));
+  });
+}
+
+async function refreshOverview() {
+  try {
+    const data = await adminGetOverview();
+    if (data?.actor) currentActor = data.actor;
+    renderOverviewTiles(data);
   } catch (err) {
     console.warn('Overview fetch warning:', err);
   }
 }
 
 async function switchSection(sectionKey) {
-  if (!SECTION_SCHEMAS[sectionKey]) return;
+  if (!SECTION_SCHEMAS[sectionKey] || !isSectionAllowedForRole(sectionKey, currentActor.role)) return;
   currentSection = sectionKey;
   currentPage = 1;
   editingItemId = null;
@@ -440,10 +672,45 @@ async function switchSection(sectionKey) {
   document.getElementById('admin-section-desc').textContent = cfg.desc;
 
   const bulkCard = document.getElementById('admin-bulk-import-card');
-  if (bulkCard) bulkCard.style.display = cfg.showBulkImport ? 'block' : 'none';
+  if (bulkCard) {
+    bulkCard.style.display = (cfg.showBulkImport && currentActor.isSuperAdmin) ? 'block' : 'none';
+  }
 
   renderSectionForm(null);
   await loadSectionItems();
+}
+
+function getEffectiveFields(sectionKey, editItem = null) {
+  const cfg = SECTION_SCHEMAS[sectionKey];
+  if (!cfg) return [];
+  const fields = [];
+
+  for (const rawField of cfg.fields) {
+    if (rawField.superOnly && !currentActor.isSuperAdmin) continue;
+    const field = { ...rawField };
+
+    if (sectionKey === 'alumni' && !currentActor.isSuperAdmin && field.key === 'branch' && currentActor.deptBranches?.length) {
+      field.placeholder = `Scoped: ${currentActor.deptBranches.join(', ')}`;
+    }
+    if (sectionKey === 'admin_accounts' && editItem && editItem.role === ROLE_SUPER_ADMIN) {
+      if (field.key === 'adminDept' || field.key === 'isActive') continue;
+    }
+    fields.push(field);
+  }
+
+  if (DEPT_TAGGABLE_SECTIONS.has(sectionKey) && currentActor.isSuperAdmin) {
+    fields.push({
+      key: 'department',
+      label: 'Department Tag (Optional)',
+      type: 'select',
+      options: [
+        { value: '', label: 'University-wide / Global' },
+        ...DEPARTMENT_SPECS.map(d => ({ value: d.key, label: `${d.key} — ${d.name}` }))
+      ]
+    });
+  }
+
+  return fields;
 }
 
 function renderSectionForm(editItem = null) {
@@ -452,8 +719,10 @@ function renderSectionForm(editItem = null) {
   const form = document.getElementById('admin-item-form');
   const badge = document.getElementById('admin-form-badge');
   const cancelBtn = document.getElementById('admin-cancel-edit-btn');
+  const formScopeNote = document.getElementById('admin-form-scope-note');
 
-  if (!cfg.fields.length || (cfg.allowCreate === false && !editItem)) {
+  const fields = getEffectiveFields(currentSection, editItem);
+  if (!fields.length || (cfg.allowCreate === false && !editItem)) {
     editorBox.style.display = 'none';
     return;
   }
@@ -463,10 +732,24 @@ function renderSectionForm(editItem = null) {
   badge.textContent = isEditing ? 'Editing Existing Item' : `Add New to ${cfg.title}`;
   cancelBtn.style.display = isEditing ? 'inline-flex' : 'none';
 
-  form.innerHTML = cfg.fields.map(f => {
+  if (formScopeNote) {
+    if (!currentActor.isSuperAdmin && DEPT_TAGGABLE_SECTIONS.has(currentSection)) {
+      formScopeNote.hidden = false;
+      formScopeNote.textContent = `Department Tagging Active: Entries saved here are automatically scoped and tagged to ${currentActor.adminDept} (${currentActor.deptName}).`;
+    } else if (!currentActor.isSuperAdmin && currentSection === 'alumni') {
+      formScopeNote.hidden = false;
+      formScopeNote.textContent = `Department Alumni Scope: Allowed branches are ${currentActor.deptBranches.join(', ')}.`;
+    } else {
+      formScopeNote.hidden = true;
+      formScopeNote.textContent = '';
+    }
+  }
+
+  form.innerHTML = fields.map(f => {
     const val = editItem ? (editItem[f.key] ?? '') : (f.default ?? '');
     const fullCls = f.full ? 'admin-field-full' : '';
-    const req = f.required ? 'required' : '';
+    const isReq = f.required && !(currentSection === 'admin_accounts' && f.key === 'password' && isEditing);
+    const req = isReq ? 'required' : '';
 
     if (f.type === 'checkbox') {
       return `
@@ -493,7 +776,11 @@ function renderSectionForm(editItem = null) {
         <div class="form-group ${fullCls}" style="margin-bottom:0;">
           <label class="form-label">${escapeHTML(f.label)}</label>
           <select name="${escapeHTML(f.key)}" class="form-control" ${req}>
-            ${(f.options || []).map(opt => `<option value="${escapeHTML(opt)}" ${val === opt ? 'selected' : ''}>${escapeHTML(opt)}</option>`).join('')}
+            ${(f.options || []).map(opt => {
+              const optVal = (opt && typeof opt === 'object') ? String(opt.value ?? '') : String(opt);
+              const optLbl = (opt && typeof opt === 'object') ? String(opt.label ?? optVal) : String(opt);
+              return `<option value="${escapeHTML(optVal)}" ${String(val) === optVal ? 'selected' : ''}>${escapeHTML(optLbl)}</option>`;
+            }).join('')}
           </select>
         </div>
       `;
@@ -514,10 +801,11 @@ function renderSectionForm(editItem = null) {
       `;
     }
 
+    const safeVal = f.type === 'password' ? '' : val;
     return `
       <div class="form-group ${fullCls}" style="margin-bottom:0;">
         <label class="form-label">${escapeHTML(f.label)}</label>
-        <input type="${escapeHTML(f.type || 'text')}" name="${escapeHTML(f.key)}" class="form-control" value="${escapeHTML(val)}" placeholder="${escapeHTML(f.placeholder || '')}" ${req} />
+        <input type="${escapeHTML(f.type || 'text')}" name="${escapeHTML(f.key)}" class="form-control" value="${escapeHTML(safeVal)}" placeholder="${escapeHTML(f.placeholder || '')}" ${req} ${f.type === 'password' ? 'autocomplete="new-password"' : ''} />
       </div>
     `;
   }).join('') + `
@@ -549,7 +837,7 @@ function renderSectionForm(editItem = null) {
     e.preventDefault();
     const saveBtn = document.getElementById('admin-save-submit-btn');
     const payload = {};
-    cfg.fields.forEach(f => {
+    fields.forEach(f => {
       const el = form.elements[f.key];
       if (!el) return;
       payload[f.key] = f.type === 'checkbox' ? Boolean(el.checked) : el.value.trim();
@@ -596,6 +884,77 @@ async function loadSectionItems() {
   }
 }
 
+function renderAdminAccountCard(item) {
+  const id = item.uid;
+  const isSuper = item.role === ROLE_SUPER_ADMIN;
+  const isSelf = Boolean(currentActor.uid && item.uid === currentActor.uid);
+  const statusChip = item.isActive
+    ? '<span class="admin-status-chip is-active">Active</span>'
+    : '<span class="admin-status-chip is-inactive">Deactivated</span>';
+  const roleChip = isSuper
+    ? '<span class="admin-dept-chip">SUPER ADMIN</span>'
+    : `<span class="admin-dept-chip">DEPT: ${escapeHTML(item.adminDept || '')}</span>`;
+  const branchesText = Array.isArray(item.deptBranches) && item.deptBranches.length
+    ? `Branches: ${item.deptBranches.join(', ')}`
+    : 'All branches & portal governance';
+
+  return `
+    <div class="moderation-card" data-id="${escapeHTML(id)}">
+      <div class="moderation-card-main">
+        <div style="min-width:0;">
+          <div style="font-weight:700; color:var(--color-primary); font-size:0.95rem; display:flex; align-items:center; flex-wrap:wrap; gap:6px;">
+            <span>${escapeHTML(item.name || item.loginId)}</span>
+            ${roleChip}
+            ${statusChip}
+          </div>
+          <div style="font-size:0.78rem; color:var(--color-text-secondary); margin-top:3px;">
+            Login ID: <strong>${escapeHTML(item.loginId)}</strong>${item.email ? ` &bull; ${escapeHTML(item.email)}` : ''} &bull; ${escapeHTML(item.deptName)}
+          </div>
+          <div style="font-size:0.75rem; color:var(--color-text-muted); margin-top:2px;">${escapeHTML(branchesText)}</div>
+        </div>
+      </div>
+
+      <div class="moderation-actions">
+        <button type="button" class="btn btn-outline btn-sm admin-edit-btn" data-id="${escapeHTML(id)}">Edit / Reset Password</button>
+        ${!isSuper && !isSelf ? `
+          <button type="button" class="btn btn-outline btn-sm admin-toggle-active-btn" data-id="${escapeHTML(id)}" data-active="${item.isActive ? '1' : '0'}">
+            ${item.isActive ? 'Deactivate' : 'Activate'}
+          </button>
+          <button type="button" class="btn btn-outline btn-sm admin-delete-btn" data-id="${escapeHTML(id)}" style="color:var(--color-danger-ink); border-color:var(--color-danger-ink);">Delete</button>
+        ` : ''}
+      </div>
+    </div>
+  `;
+}
+
+function renderAuditLogCard(item) {
+  const statusChip = item.success
+    ? '<span class="admin-status-chip is-active">OK</span>'
+    : '<span class="admin-status-chip is-inactive">FAIL / BLOCK</span>';
+  const dt = item.createdAt ? new Date(item.createdAt).toLocaleString() : '';
+  const actorTag = item.actorRole
+    ? `${item.actorId} (${item.actorRole}${item.actorDept ? `:${item.actorDept}` : ''})`
+    : item.actorId;
+
+  return `
+    <div class="moderation-card" data-id="${escapeHTML(item.id)}">
+      <div class="moderation-card-main">
+        <div style="min-width:0;">
+          <div style="font-weight:700; color:var(--color-primary); font-size:0.9rem; display:flex; align-items:center; flex-wrap:wrap; gap:6px;">
+            <span>${escapeHTML(item.eventType)}</span>
+            ${statusChip}
+            ${item.actorDept ? `<span class="admin-dept-chip">${escapeHTML(item.actorDept)}</span>` : ''}
+          </div>
+          <div style="font-size:0.78rem; color:var(--color-text-secondary); margin-top:2px;">
+            Actor: ${escapeHTML(actorTag)} &bull; ${escapeHTML(dt)}
+          </div>
+          ${item.details ? `<div style="font-size:0.75rem; color:var(--color-text-muted); margin-top:2px; word-break:break-word;">${escapeHTML(item.details)}</div>` : ''}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
 function renderItemsList() {
   const listEl = document.getElementById('admin-items-list');
   const titleEl = document.getElementById('admin-list-title');
@@ -626,24 +985,35 @@ function renderItemsList() {
     </div>
   ` : '';
 
+  const allowDelete = !cfg.readOnly && !(currentSection === 'alumni' && !currentActor.isSuperAdmin);
+
   listEl.innerHTML = filtered.map(item => {
+    if (currentSection === 'admin_accounts') return renderAdminAccountCard(item);
+    if (currentSection === 'audit_logs') return renderAuditLogCard(item);
+
     const id = item[cfg.idKey] || item.id || item.uid;
     const heading = item.title || item.name || item.email || id;
     const sub = [
       item.status ? `[${item.status.toUpperCase()}]` : '',
-      item.category || item.degree || '',
+      item.academicBadge || item.category || item.degree || '',
       item.companyOrOrg || item.company || item.location || '',
       item.rollNo || item.batchLabel || item.dateLabel || '',
       item.amountInr || item.amount ? `₹${Number(item.amountInr || item.amount).toLocaleString('en-IN')}` : ''
     ].filter(Boolean).join(' • ');
     const thumb = safeImageURL(item.imageURL || item.photoURL, '');
+    const deptBadge = item.department
+      ? `<span class="admin-dept-chip">${escapeHTML(item.department)}</span>`
+      : '';
 
     return `
       <div class="moderation-card" data-id="${escapeHTML(id)}">
         <div class="moderation-card-main">
           ${thumb ? `<img src="${escapeHTML(thumb)}" alt="" class="moderation-card-thumb" />` : ''}
           <div style="min-width:0;">
-            <div style="font-weight:700; color:var(--color-primary); font-size:0.95rem;">${escapeHTML(heading)}</div>
+            <div style="font-weight:700; color:var(--color-primary); font-size:0.95rem; display:flex; align-items:center; flex-wrap:wrap; gap:6px;">
+              <span>${escapeHTML(heading)}</span>
+              ${deptBadge}
+            </div>
             ${sub ? `<div style="font-size:0.78rem; color:var(--color-text-secondary); margin-top:2px;">${escapeHTML(sub)}</div>` : ''}
             ${item.excerpt || item.description ? `<div style="font-size:0.78rem; color:var(--color-text-muted); margin-top:3px;">${escapeHTML((item.excerpt || item.description).slice(0, 120))}</div>` : ''}
           </div>
@@ -655,7 +1025,8 @@ function renderItemsList() {
           ${currentSection === 'submissions' && item.status === 'pending'
             ? `<button type="button" class="btn btn-outline btn-sm admin-reject-btn" data-id="${escapeHTML(id)}">Reject</button>` : ''}
           ${cfg.fields.length ? `<button type="button" class="btn btn-outline btn-sm admin-edit-btn" data-id="${escapeHTML(id)}">Edit</button>` : ''}
-          <button type="button" class="btn btn-outline btn-sm admin-delete-btn" data-id="${escapeHTML(id)}" style="color:var(--color-danger-ink); border-color:var(--color-danger-ink);">Delete</button>
+          ${allowDelete
+            ? `<button type="button" class="btn btn-outline btn-sm admin-delete-btn" data-id="${escapeHTML(id)}" style="color:var(--color-danger-ink); border-color:var(--color-danger-ink);">Delete</button>` : ''}
         </div>
       </div>
     `;
@@ -684,21 +1055,46 @@ function renderItemsList() {
     });
   });
 
+  listEl.querySelectorAll('.admin-toggle-active-btn').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const currentlyActive = btn.dataset.active === '1';
+      try {
+        btn.disabled = true;
+        await adminToggleAccountActive(btn.dataset.id, !currentlyActive);
+        showToast(!currentlyActive ? 'Admin account activated.' : 'Admin account deactivated & sessions revoked.', 'info');
+        await loadSectionItems();
+        refreshOverview();
+      } catch (err) {
+        showToast(err.message || 'Could not update account status.', 'danger');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+  });
+
   listEl.querySelectorAll('.admin-approve-btn').forEach(btn => {
     btn.addEventListener('click', async () => {
-      await adminSaveItem('submissions', { id: btn.dataset.id, status: 'approved' });
-      showToast('Story approved and published!', 'success');
-      await loadSectionItems();
-      refreshOverview();
+      try {
+        await adminSaveItem('submissions', { id: btn.dataset.id, status: 'approved' });
+        showToast('Story approved and published!', 'success');
+        await loadSectionItems();
+        refreshOverview();
+      } catch (err) {
+        showToast(err.message || 'Approve failed.', 'danger');
+      }
     });
   });
 
   listEl.querySelectorAll('.admin-reject-btn').forEach(btn => {
     btn.addEventListener('click', async () => {
-      await adminSaveItem('submissions', { id: btn.dataset.id, status: 'rejected' });
-      showToast('Story rejected.', 'info');
-      await loadSectionItems();
-      refreshOverview();
+      try {
+        await adminSaveItem('submissions', { id: btn.dataset.id, status: 'rejected' });
+        showToast('Story rejected.', 'info');
+        await loadSectionItems();
+        refreshOverview();
+      } catch (err) {
+        showToast(err.message || 'Reject failed.', 'danger');
+      }
     });
   });
 
@@ -718,7 +1114,90 @@ function renderItemsList() {
 }
 
 /* ==========================================================================
-   BUILT-IN READ-ONLY CSV / XLSX BULK IMPORTER IN ADMIN
+   ADMIN OWN PASSWORD ROTATION MODAL (/api/auth?action=change-password)
+   ========================================================================== */
+function initPasswordModal() {
+  const triggerBtn = document.getElementById('admin-change-pwd-btn');
+  const modal = document.getElementById('admin-pwd-modal');
+  const closeBtn = document.getElementById('close-admin-pwd-modal');
+  const cancelBtn = document.getElementById('admin-pwd-cancel-btn');
+  const form = document.getElementById('admin-pwd-form');
+  const alertBox = document.getElementById('admin-pwd-alert');
+  const curInput = document.getElementById('admin-cur-pwd');
+  const newInput = document.getElementById('admin-new-pwd');
+  const confirmInput = document.getElementById('admin-confirm-pwd');
+  const saveBtn = document.getElementById('admin-pwd-save-btn');
+
+  if (!triggerBtn || !modal || !form) return;
+  bindPasswordToggles(modal);
+
+  const refreshMeter = bindPasswordStrengthWidget({
+    input: newInput,
+    confirmInput,
+    container: document.getElementById('admin-pwd-meter'),
+    matchHintEl: document.getElementById('admin-pwd-match'),
+    getContext: () => ({ alumniId: currentActor.rollNo || '' })
+  });
+
+  const setAlert = (msg, tone = 'error') => {
+    if (!alertBox) return;
+    if (!msg) {
+      alertBox.style.display = 'none';
+      alertBox.textContent = '';
+      return;
+    }
+    alertBox.style.display = 'block';
+    alertBox.className = `auth-alert ${tone === 'success' ? 'success' : 'error'}`;
+    alertBox.textContent = msg;
+  };
+
+  triggerBtn.addEventListener('click', () => {
+    form.reset();
+    setAlert('');
+    refreshMeter();
+    openAccessibleModal(modal, { initialFocusEl: curInput, triggerEl: triggerBtn });
+  });
+
+  [closeBtn, cancelBtn].forEach(b => b?.addEventListener('click', () => closeAccessibleModal(modal)));
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const curPwd = curInput?.value || '';
+    const newPwd = newInput?.value || '';
+    const confPwd = confirmInput?.value || '';
+
+    if (!curPwd || !newPwd || !confPwd) {
+      setAlert('Enter your current password, new password, and confirmation.');
+      return;
+    }
+    const policy = evaluatePasswordPolicy(newPwd, { confirmPassword: confPwd, alumniId: currentActor.rollNo || '' });
+    if (!policy.valid) {
+      setAlert(policy.error);
+      return;
+    }
+
+    try {
+      if (saveBtn) {
+        saveBtn.disabled = true;
+        saveBtn.textContent = 'Updating...';
+      }
+      setAlert('');
+      const res = await changePassword(curPwd, newPwd, confPwd);
+      showToast(res.message || 'Password updated cleanly.', 'success');
+      closeAccessibleModal(modal);
+    } catch (err) {
+      setAlert(err.message || 'Failed to update password.');
+    } finally {
+      if (saveBtn) {
+        saveBtn.disabled = false;
+        saveBtn.textContent = 'Update Password';
+      }
+    }
+  });
+}
+
+/* ==========================================================================
+   BUILT-IN READ-ONLY CSV / XLSX BULK IMPORTER IN ADMIN (Super Admin Only)
    ========================================================================== */
 function parseSimpleCsv(text) {
   const rows = [];
@@ -851,7 +1330,7 @@ function initBulkImporter() {
             Ready to Import: ${rows.length} Alumni Records
           </div>
           <div style="font-size:var(--text-xs); color:var(--color-text-secondary); margin-bottom:10px;">
-            Detected columns: ${escapeHTML(Object.entries(mapping).map(([k, v]) => `${k} → ${v}`).join(' | '))}
+            Detected columns: ${escapeHTML(Object.entries(mapping).map(([k, v]) => `${k} -> ${v}`).join(' | '))}
           </div>
           <label style="display:flex; align-items:center; gap:8px; font-size:var(--text-xs); margin-bottom:12px; cursor:pointer;">
             <input type="checkbox" id="bulk-replace-all" />

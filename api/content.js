@@ -12,6 +12,7 @@ import {
   serializeContentItem,
   serializeSubmission
 } from '../lib/db.mjs';
+import { resolveDepartmentForAlumnus, normalizeDepartmentKey, ROLE_DEPT_ADMIN } from '../lib/departments.mjs';
 import {
   getVerifiedSession,
   verifySameOrigin,
@@ -104,10 +105,10 @@ export default async function handler(req, res) {
 
       if (!page || page === 'all' || page === 'home') {
         const [alumniRs, donorCountRs, countRs, cityCountRs] = await db.batch([
-          { sql: "SELECT * FROM alumni ORDER BY featured DESC, profile_complete DESC, (photo_url != '') DESC, grad_year DESC, name ASC LIMIT 25", args: [] },
+          { sql: "SELECT * FROM alumni WHERE COALESCE(is_system_account, 0) = 0 ORDER BY featured DESC, profile_complete DESC, (photo_url != '') DESC, grad_year DESC, name ASC LIMIT 25", args: [] },
           { sql: "SELECT COUNT(*) AS cnt FROM content_items WHERE section = 'donor'", args: [] },
-          { sql: 'SELECT COUNT(*) AS total FROM alumni', args: [] },
-          { sql: "SELECT COUNT(DISTINCT LOWER(TRIM(city))) AS cnt FROM alumni WHERE city != ''", args: [] }
+          { sql: 'SELECT COUNT(*) AS total FROM alumni WHERE COALESCE(is_system_account, 0) = 0', args: [] },
+          { sql: "SELECT COUNT(DISTINCT LOWER(TRIM(city))) AS cnt FROM alumni WHERE city != '' AND COALESCE(is_system_account, 0) = 0", args: [] }
         ], 'read');
 
         const alumni = alumniRs.rows.map(r => serializeAlumnus(r, { includePrivate: false }));
@@ -175,13 +176,23 @@ export default async function handler(req, res) {
         let authorName = sanitizeText(body.authorName, 140) || 'GIET Alumni Contributor';
         let authorUid = session?.uid || sanitizeText(body.authorUid, 120) || '';
         let authorRole = sanitizeText(body.authorRole, 120) || 'Alumni Contributor';
+        let department = normalizeDepartmentKey(body.department || '');
 
         if (session?.uid) {
-          const authRs = await db.execute({ sql: 'SELECT name, job_title, company, grad_year FROM alumni WHERE uid = ? LIMIT 1', args: [session.uid] });
+          if (session.role === ROLE_DEPT_ADMIN && session.adminDept) {
+            department = session.adminDept;
+          }
+          const authRs = await db.execute({
+            sql: 'SELECT name, job_title, company, grad_year, degree, branch, roll_no FROM alumni WHERE uid = ? LIMIT 1',
+            args: [session.uid]
+          });
           if (authRs.rows.length) {
             const a = authRs.rows[0];
             authorName = a.grad_year ? `${a.name} ('${String(a.grad_year).slice(-2)})` : a.name;
             authorRole = [a.job_title, a.company].filter(Boolean).join(', ') || 'GIET Alumnus';
+            if (!department) {
+              department = resolveDepartmentForAlumnus(a.degree, a.branch, a.roll_no);
+            }
           }
         }
 
@@ -190,15 +201,16 @@ export default async function handler(req, res) {
 
         await db.execute({
           sql: `INSERT INTO submissions (
-            id, title, category, excerpt, body, image_url, author_name, author_uid, author_role, status, created_at
-          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?)`,
-          args: [id, title, category, excerpt, storyBody, imageUrl, authorName, authorUid, authorRole, createdAt]
+            id, title, category, excerpt, body, image_url, author_name, author_uid, author_role, department, created_by_uid, status, created_at
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?)`,
+          args: [id, title, category, excerpt, storyBody, imageUrl, authorName, authorUid, authorRole, department, session?.uid || '', createdAt]
         });
 
         return sendJson(res, 201, {
           submission: {
             id, title, category, excerpt, body: storyBody,
             imageURL: imageUrl, authorName, authorUid, authorRole,
+            department, createdByUid: session?.uid || '',
             status: 'pending', createdAt
           }
         });

@@ -40,14 +40,16 @@ export default async function handler(req, res) {
     const folder = sanitizeText(body.folder, 40) === 'cms' ? 'cms' : 'alumni';
     if (folder === 'cms') {
       const guard = await guardAdminVerified(req, db);
-      if (!guard.ok) return sendJson(res, guard.status, { error: guard.error });
+      if (!guard.ok) return sendJson(res, guard.status || 401, { error: guard.error || 'Unauthorized' });
     } else {
       const rawSession = getSession(req);
       const session = await getVerifiedSession(req, db);
-      const adminGuard = await guardAdminVerified(req, db);
-      if (!session?.uid && !adminGuard.ok) {
-        if (rawSession?.uid) clearSessionCookie(res, req);
-        return sendJson(res, 401, { error: 'Please sign in to upload your profile picture.' });
+      if (!session?.uid) {
+        const adminGuard = await guardAdminVerified(req, db);
+        if (!adminGuard.ok) {
+          if (rawSession?.uid) clearSessionCookie(res, req);
+          return sendJson(res, 401, { error: 'Please sign in to upload your profile picture.' });
+        }
       }
     }
 

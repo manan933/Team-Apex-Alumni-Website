@@ -10,14 +10,16 @@ Official alumni website for GIET University, Gunupur (Odisha), built with vanill
   - `api/alumni.js`: Directory listing/filtering, conditional dossier endpoint, and self-service profile updates (all optional fields + portrait photo)
   - `api/content.js`: Unified DB-driven feed for Home, News & Gazette, Events, Videos, Donate, and community story/donation/subscriber endpoints
   - `api/upload.js` + `api/media.js`: Image uploader (Vercel Blob primary, Turso `media_blobs` fallback)
-  - `api/admin.js`: Unified CMS console managing all website sections (`alumni`, `submissions`, `news_*`, `placement`, `timeline`, `key_highlight`, `event_*`, `video`, `donor`, `donations`, `home_*`, `subscribers`)
-  - `api/sync-sheet.js`: Read-only Google Sheet sync endpoint for daily Vercel Cron and manual Admin Studio sync (never modifies source sheets; preserves existing alumni-edited fields)
+  - `api/admin.js`: Role-based CMS studio (`super_admin` full portal + admin account governance; `dept_admin` scoped strictly to their department's events, news, videos, placements, submissions, and department alumni)
+  - `api/sync-sheet.js`: Read-only Google Sheet sync endpoint for daily Vercel Cron and Super Admin Studio sync (never modifies source sheets; preserves existing alumni-edited fields)
 - **Database Schema & Importer (`lib/`, `scripts/`):**
-  - `lib/db.mjs`: Turso client, schema setup, privacy-safe serializers
-  - `lib/security.mjs`: `scrypt` password hashing, HMAC cookie sessions, `guardAdmin` toggle (`ADMIN_AUTH_REQUIRED`)
+  - `lib/db.mjs`: Turso client, schema setup, non-destructive role/department migrations, privacy-safe serializers
+  - `lib/departments.mjs`: Shared academic branch-to-department mapping and RBAC scope validators
+  - `lib/security.mjs`: `scrypt` password hashing, HMAC cookie sessions with `role` + `adminDept`, and RBAC `guardAdminVerified`
   - `lib/spreadsheet-mapper.mjs`: Read-only college spreadsheet column normalizer
   - `lib/sheet-sync.mjs`: Non-destructive read-only Google Sheet downloader & diff-aware upserter
   - `scripts/init-db.mjs`: Initializes schema and seeds institutional campus data
+  - `scripts/provision-admins.mjs`: Provisions `scrypt`-hashed Super Admin and Department Admin system logins
   - `scripts/import-alumni.mjs`: Read-only CLI `.xlsx`/`.csv` importer (never modifies source college spreadsheets)
 
 ## Local Setup & Commands
@@ -36,12 +38,16 @@ Official alumni website for GIET University, Gunupur (Odisha), built with vanill
    node scripts/import-alumni.mjs --file "./alumni.xlsx" --dry-run
    node scripts/import-alumni.mjs --file "./alumni.xlsx" --replace
    ```
-5. Start the local full-stack dev server:
+5. Provision Super Admin & Department Admin logins (`scrypt`-hashed into Turso; no plaintext passwords stored in git):
    ```bash
-   node scripts/dev-server.mjs --port 3000
+   node --env-file=.env scripts/provision-admins.mjs
    ```
-   Open `http://127.0.0.1:3000/admin.html` to manage any section across the website.
+6. Start the local full-stack dev server:
+   ```bash
+   node --env-file=.env scripts/dev-server.mjs --port 3000
+   ```
+   Sign in via `http://127.0.0.1:3000/login.html` with your Super Admin or Department Admin ID to open `admin.html`.
 
-## Security Reminder
+## Role-Based Admin Security
 
-`ADMIN_AUTH_REQUIRED` defaults to `false` during initial content setup so `admin.html` opens directly. Set `ADMIN_AUTH_REQUIRED=true` in Vercel Environment Variables once setup is finished.
+Authenticated role-based access control is enabled by default (`ADMIN_AUTH_REQUIRED=true` in `.env` and enforced unconditionally on Vercel). Ensure `ADMIN_AUTH_REQUIRED=true` is also set in your Vercel Project Settings -> Environment Variables.

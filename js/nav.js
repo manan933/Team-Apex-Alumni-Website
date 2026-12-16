@@ -9,6 +9,7 @@
 import { onAuthStateChange, logout } from './auth.js';
 import { subscribeNewsletter } from './storage-service.js';
 import { normalizeAcademicProgram } from '../lib/academic.mjs';
+import { getDepartmentInfo } from '../lib/departments.mjs';
 
 let globalNavBooted = false;
 let authObserverRegistered = false;
@@ -462,6 +463,18 @@ function initAuthUI() {
       const fallbackAvatar = getFallbackAvatarDataURI(displayName);
       const navAvatarSrc = photo || fallbackAvatar;
 
+      const isAdmin = Boolean(user.isAdmin);
+      const isSuperAdmin = user.role === 'super_admin';
+      const adminDeptInfo = user.adminDept ? getDepartmentInfo(user.adminDept) : null;
+      const roleSubtitle = isSuperAdmin
+        ? 'Super Admin • Full Portal'
+        : (user.role === 'dept_admin' && user.adminDept
+          ? `Dept Admin • ${adminDeptInfo?.shortLabel || user.adminDept}`
+          : (user.rollNo ? `Alumni ID: ${user.rollNo}` : (user.uid || user.email || '')));
+      const adminNavLabel = isSuperAdmin
+        ? 'Admin Console (Super)'
+        : (user.adminDept ? `${user.adminDept} Admin Studio` : 'Admin Studio');
+
       if (navAuthContainer) {
         navAuthContainer.innerHTML = `
           <div class="user-dropdown">
@@ -474,20 +487,22 @@ function initAuthUI() {
             <div class="dropdown-menu" id="user-dropdown-menu" role="menu">
               <div class="dropdown-header">
                 <div class="dropdown-header-name">${escapeHTML(displayName)}</div>
-                <div class="dropdown-header-email">${escapeHTML(user.rollNo ? `Alumni ID: ${user.rollNo}` : (user.uid || user.email || ''))}</div>
+                <div class="dropdown-header-email">${escapeHTML(roleSubtitle)}</div>
               </div>
-              <a href="profile.html" class="dropdown-item" role="menuitem">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
-                My Profile
-              </a>
+              ${!user.isSystemAccount ? `
+                <a href="profile.html" class="dropdown-item" role="menuitem">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                  My Profile
+                </a>
+              ` : ''}
               <a href="news.html#submit" class="dropdown-item" role="menuitem">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
                 Submit Story
               </a>
-              ${user.isAdmin ? `
+              ${isAdmin ? `
                 <a href="admin.html" class="dropdown-item" role="menuitem" style="color: var(--color-accent-ink); font-weight: var(--font-bold);">
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
-                  Admin Console
+                  ${escapeHTML(adminNavLabel)}
                 </a>
               ` : ''}
               <div class="dropdown-divider"></div>
@@ -508,10 +523,11 @@ function initAuthUI() {
       if (mobileAuthContainer) {
         mobileAuthContainer.innerHTML = `
           <div style="margin-top: var(--space-8); padding-top: var(--space-6); border-top: 1px solid var(--color-border);">
-            <div style="font-size: var(--text-sm); font-weight: var(--font-bold); color: var(--color-primary); margin-bottom: var(--space-2);">${escapeHTML(displayName)}</div>
+            <div style="font-size: var(--text-sm); font-weight: var(--font-bold); color: var(--color-primary); margin-bottom: 2px;">${escapeHTML(displayName)}</div>
+            <div style="font-size: var(--text-xs); color: var(--color-text-secondary); margin-bottom: var(--space-3);">${escapeHTML(roleSubtitle)}</div>
             <div style="display: flex; flex-direction: column; gap: var(--space-2);">
-              <a href="profile.html" class="btn btn-outline btn-sm btn-block">My Profile</a>
-              ${user.isAdmin ? `<a href="admin.html" class="btn btn-accent btn-sm btn-block">Admin Console</a>` : ''}
+              ${!user.isSystemAccount ? `<a href="profile.html" class="btn btn-outline btn-sm btn-block">My Profile</a>` : ''}
+              ${isAdmin ? `<a href="admin.html" class="btn btn-accent btn-sm btn-block">${escapeHTML(adminNavLabel)}</a>` : ''}
               <button type="button" id="mobile-logout-btn" class="btn btn-outline btn-sm btn-block" style="color: var(--color-danger-ink); border-color: var(--color-danger);">Sign Out</button>
             </div>
           </div>
@@ -554,8 +570,8 @@ function bindUserMenuEvents() {
     try {
       await logout();
       showToast('Signed out successfully', 'info');
-      const protectedPages = ['profile.html'];
-      const currentPage = window.location.pathname.split('/').pop();
+      const protectedPages = ['profile.html', 'admin.html', 'profile', 'admin'];
+      const currentPage = (window.location.pathname.split('/').pop() || '').toLowerCase();
       if (protectedPages.includes(currentPage)) {
         window.location.href = 'index.html';
       }

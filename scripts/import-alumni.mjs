@@ -120,7 +120,7 @@ async function main() {
 
   if (opts.replace) {
     console.log('[Importer] Clearing old alumni rows before inserting real college dataset...');
-    await db.execute({ sql: 'DELETE FROM alumni', args: [] });
+    await db.execute({ sql: 'DELETE FROM alumni WHERE COALESCE(is_system_account, 0) = 0', args: [] });
   }
 
   const now = new Date().toISOString();

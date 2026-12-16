@@ -6,7 +6,8 @@
   "description": "Official GIET University Alumni Network — Turso + Vercel Serverless + Static Frontend",
   "scripts": {
     "db:init": "node scripts/init-db.mjs",
-    "db:import-alumni": "node scripts/import-alumni.mjs"
+    "db:import-alumni": "node scripts/import-alumni.mjs",
+    "db:provision-admins": "node scripts/provision-admins.mjs"
   },
   "dependencies": {
     "@libsql/client": "^0.15.15",

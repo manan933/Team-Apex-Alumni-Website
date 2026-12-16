@@ -8,9 +8,10 @@
  */
 
 import crypto from 'node:crypto';
-import { getDb, ensureSchema, serializeAlumnus } from '../lib/db.mjs';
+import { getDb, ensureSchema, serializeAlumnus, normalizeAccountRole } from '../lib/db.mjs';
 import { extractGradYear } from '../lib/spreadsheet-mapper.mjs';
 import { normalizeAcademicProgram } from '../lib/academic.mjs';
+import { ROLE_ALUMNI, ROLE_DEPT_ADMIN, normalizeDepartmentKey } from '../lib/departments.mjs';
 import {
   hashPasswordAsync,
   verifyPassword,
@@ -201,11 +202,27 @@ export default async function handler(req, res) {
         return sendJson(res, 401, { error: 'Invalid Alumni ID or password. Check your credentials and try again.' });
       }
 
+      if (Number(row.is_active ?? 1) === 0) {
+        await logSecurityEvent(db, req, {
+          uid: row.uid,
+          eventType: 'login_failed',
+          success: false,
+          details: 'account_deactivated'
+        });
+        return sendJson(res, 403, { error: 'This administrator account has been deactivated. Contact the Super Admin.' });
+      }
+
       await clearAccountLockouts(db, alumniId, row.roll_no, row.uid);
       await logSecurityEvent(db, req, { uid: row.uid, eventType: 'login_success', success: true });
 
       const user = serializeAlumnus(row, { includePrivate: true });
-      setSessionCookie(res, { uid: user.uid, isAdmin: user.isAdmin, tv: Number(row.token_version || 1) }, req);
+      setSessionCookie(res, {
+        uid: user.uid,
+        isAdmin: user.isAdmin,
+        role: user.role,
+        adminDept: user.adminDept,
+        tv: Number(row.token_version || 1)
+      }, req);
       return sendJson(res, 200, { user });
     }
 
@@ -232,6 +249,9 @@ export default async function handler(req, res) {
 
       if (!name || !rollNo || !password) {
         return sendJson(res, 400, { error: 'Full name, Alumni ID, and password are required.' });
+      }
+      if (/^ADMIN-/i.test(rollNo)) {
+        return sendJson(res, 400, { error: 'IDs starting with ADMIN- are reserved for university administrators.' });
       }
       if (gradYear && (gradYear < 1990 || gradYear > 2040)) {
         return sendJson(res, 400, { error: 'Please enter a valid graduation year.' });
@@ -269,9 +289,9 @@ export default async function handler(req, res) {
       await db.execute({
         sql: `INSERT INTO alumni (
           uid, roll_no, email, password_hash, name, grad_year, batch_label,
-          degree, branch, verified, featured, is_admin, profile_complete, token_version,
-          created_at, updated_at
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 0, 0, 0, 1, ?, ?)`,
+          degree, branch, verified, featured, is_admin, role, admin_dept, is_system_account, is_active,
+          profile_complete, token_version, created_at, updated_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 0, 0, 'alumni', '', 0, 1, 0, 1, ?, ?)`,
         args: [
           uid,
           rollNo || null,
@@ -290,7 +310,7 @@ export default async function handler(req, res) {
       const created = await db.execute({ sql: 'SELECT * FROM alumni WHERE uid = ? LIMIT 1', args: [uid] });
       const user = serializeAlumnus(created.rows[0], { includePrivate: true });
       await logSecurityEvent(db, req, { uid: user.uid, eventType: 'signup_success', success: true });
-      setSessionCookie(res, { uid: user.uid, isAdmin: user.isAdmin, tv: 1 }, req);
+      setSessionCookie(res, { uid: user.uid, isAdmin: false, role: ROLE_ALUMNI, adminDept: '', tv: 1 }, req);
       return sendJson(res, 201, { user });
     }
 
@@ -329,11 +349,12 @@ export default async function handler(req, res) {
       });
 
       const row = rs.rows[0] || null;
+      const isSystemOrAdmin = row && (Number(row.is_system_account) === 1 || normalizeAccountRole(row) !== ROLE_ALUMNI);
       const storedYear = row ? (Number(row.grad_year) || extractGradYear(row.batch_label)) : null;
       const yearMatches = Boolean(row && storedYear && storedYear === gradYear);
-      const contactCheck = verifyPrivateContactMatch(row, contact);
+      const contactCheck = verifyPrivateContactMatch(isSystemOrAdmin ? null : row, contact);
 
-      if (!row || !yearMatches || !contactCheck.matched) {
+      if (!row || isSystemOrAdmin || !yearMatches || !contactCheck.matched) {
         runDummyPasswordCheck();
         const failState = await recordRateLimitFailure(db, `forgot:id:${alumniId}`, {
           maxAttempts: 5,
@@ -344,7 +365,7 @@ export default async function handler(req, res) {
           uid: row?.uid || '',
           eventType: 'forgot_verify_failed',
           success: false,
-          details: !row ? 'unknown_id' : (!yearMatches ? 'year_mismatch' : contactCheck.reason)
+          details: !row ? 'unknown_id' : (isSystemOrAdmin ? 'system_account_reset_blocked' : (!yearMatches ? 'year_mismatch' : contactCheck.reason))
         });
         if (failState.blocked) {
           return sendRateLimited(res, failState.retryAfterSec, 'Too many verification failures.');
@@ -562,9 +583,13 @@ export default async function handler(req, res) {
       await clearRateLimit(db, `chgpwd:uid:${session.uid}`);
       await logSecurityEvent(db, req, { uid: session.uid, eventType: 'password_change_success', success: true });
 
+      const actorRole = normalizeAccountRole(row);
+      const actorDept = actorRole === ROLE_DEPT_ADMIN ? normalizeDepartmentKey(row.admin_dept) : '';
       setSessionCookie(res, {
         uid: row.uid,
-        isAdmin: Boolean(Number(row.is_admin)),
+        isAdmin: actorRole !== ROLE_ALUMNI,
+        role: actorRole,
+        adminDept: actorDept,
         tv: nextTv
       }, req);
 

@@ -17,9 +17,33 @@ import {
 } from '../auth.js';
 import { showToast, openAccessibleModal, closeAccessibleModal } from '../nav.js';
 
+function resolvePostLoginRedirect(user) {
+  const params = new URLSearchParams(window.location.search);
+  const requestedNext = (params.get('next') || '').trim();
+  const safeNext = (/^[a-zA-Z0-9_-]+\.html(?:[?#][^\s]*)?$/i.test(requestedNext) &&
+    !requestedNext.includes('..') &&
+    !/^(login|signup)\.html/i.test(requestedNext))
+    ? requestedNext
+    : '';
+
+  if (user?.isAdmin) {
+    if (safeNext) return safeNext;
+    return 'admin.html';
+  }
+  if (safeNext && !/^admin\.html/i.test(safeNext)) {
+    return safeNext;
+  }
+  return 'profile.html';
+}
+
 document.addEventListener('DOMContentLoaded', () => {
   onAuthStateChange((user) => {
     if (user && !window.location.search.includes('redirect=false')) {
+      const params = new URLSearchParams(window.location.search);
+      if (params.has('next')) {
+        window.location.href = resolvePostLoginRedirect(user);
+        return;
+      }
       let safeRef = '';
       try {
         if (document.referrer && new URL(document.referrer).origin === window.location.origin) {
@@ -28,7 +52,7 @@ document.addEventListener('DOMContentLoaded', () => {
       } catch (_) {}
 
       if (safeRef && !safeRef.includes('login.html') && !safeRef.includes('signup.html')) {
-        window.location.href = 'profile.html';
+        window.location.href = resolvePostLoginRedirect(user);
       }
     }
   });
@@ -70,10 +94,13 @@ function initLoginForm() {
       showAlert(alertBox, '', 'hidden');
 
       const user = await login(alumniId, password);
-      showToast(`Welcome, ${user.name || 'GIET Alumnus'}!`, 'success');
+      const roleNote = user.role === 'super_admin'
+        ? 'Super Admin Console'
+        : (user.role === 'dept_admin' && user.adminDept ? `${user.adminDept} Admin Studio` : 'GIET Alumni Network');
+      showToast(`Welcome, ${user.name || 'GIET Member'} (${roleNote})!`, 'success');
 
       setTimeout(() => {
-        window.location.href = 'profile.html';
+        window.location.href = resolvePostLoginRedirect(user);
       }, 450);
     } catch (err) {
       console.error(err);

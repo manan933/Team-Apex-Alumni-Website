@@ -46,7 +46,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (targetId) {
       await loadPublicProfile(targetId, true);
-    } else if (user) {
+    } else if (user && !user.isSystemAccount) {
       await loadPublicProfile(user.uid, false);
     } else {
       const all = await getAlumni({ limit: 1 });

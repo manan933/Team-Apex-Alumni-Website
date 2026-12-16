@@ -81,49 +81,72 @@
   <main class="main-content">
     <div class="container" style="padding-top: var(--space-8);">
 
-      <!-- Unlocked Status & Section Picker Header -->
+      <!-- Role & Authentication Gate (Shown if unauthenticated or non-admin alumni) -->
+      <div id="admin-access-gate" class="admin-access-gate">
+        <div class="admin-access-card">
+          <div class="admin-access-icon" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+          </div>
+          <h1 class="admin-access-title">Verifying Admin Session&hellip;</h1>
+          <p class="admin-access-desc">Checking your administrator permissions with the portal server.</p>
+        </div>
+      </div>
+
+      <div id="admin-studio-shell" hidden>
+      <!-- Role & Section Picker Header -->
       <div class="admin-topbar">
         <div>
-          <span class="admin-mode-pill" id="admin-lock-status">Live Turso Studio • Direct Setup Access</span>
+          <span class="admin-mode-pill" id="admin-lock-status">Verifying Admin Role&hellip;</span>
           <h1 class="section-title" style="margin: 6px 0 4px;">Website Management Console</h1>
           <p style="font-size: var(--text-sm); color: var(--color-text-secondary); margin: 0;">
-            Select any website section below, add or update details, or delete items. Changes publish to Turso DB immediately.
+            Select any permitted website section below, add or update details, or manage department records. Changes publish to Turso DB immediately.
           </p>
+          <p id="admin-scope-note" class="admin-scope-note" hidden></p>
         </div>
 
         <div class="admin-topbar-actions">
           <label for="admin-section-select" class="admin-select-label">Choose Website Part:</label>
-          <select id="admin-section-select" class="form-control admin-section-select">
-            <optgroup label="People & Community Moderation">
-              <option value="alumni">Alumni Directory (Records &amp; CSV Import)</option>
-              <option value="submissions">Stories Moderation Queue (Pending &amp; Published)</option>
-            </optgroup>
-            <optgroup label="News & Gazette Sections">
-              <option value="news_featured">News: Featured Stories (Hero Grid)</option>
-              <option value="news_essay">News: Stories &amp; Essays</option>
-              <option value="news_project">News: Student Projects &amp; Highlights</option>
-              <option value="news_highlight">News: Campus Highlights</option>
-              <option value="news_spotlight">News: Alumni Spotlight Feature</option>
-              <option value="placement">News: Recent Placements Directory</option>
-              <option value="key_highlight">News: Key Highlights Tiles</option>
-              <option value="timeline">News: Campus Timeline</option>
-            </optgroup>
-            <optgroup label="Events, Videos & Giving">
-              <option value="event_upcoming">Events: Upcoming Events</option>
-              <option value="event_past">Events: Past Events &amp; Media</option>
-              <option value="video">Videos: Video Gallery</option>
-              <option value="donor">Donate: Verified Donors Honor Roll</option>
-              <option value="donations">Donate: Live Pledges Ledger</option>
-            </optgroup>
-            <optgroup label="Homepage Dynamic Areas">
-              <option value="home_ticker">Home: Hero Marquee Ticker</option>
-              <option value="home_voice">Home: Alumni Voices Carousel</option>
-              <option value="home_hub">Home: Regional India Hubs</option>
-              <option value="home_stat">Home: Counter Overrides</option>
-              <option value="home_giving">Home: Giving Callout Banner</option>
-              <option value="subscribers">Footer: Newsletter Subscribers</option>
-            </optgroup>
-          </select>
+          <div class="admin-topbar-controls">
+            <select id="admin-section-select" class="form-control admin-section-select">
+              <optgroup label="People &amp; Community Moderation">
+                <option value="alumni">Alumni Directory (Records &amp; CSV Import)</option>
+                <option value="submissions">Stories Moderation Queue (Pending &amp; Published)</option>
+              </optgroup>
+              <optgroup label="News &amp; Gazette Sections">
+                <option value="news_featured">News: Featured Stories (Hero Grid)</option>
+                <option value="news_essay">News: Stories &amp; Essays</option>
+                <option value="news_project">News: Student Projects &amp; Highlights</option>
+                <option value="news_highlight">News: Campus Highlights</option>
+                <option value="news_spotlight">News: Alumni Spotlight Feature</option>
+                <option value="placement">News: Placements Directory</option>
+                <option value="key_highlight">News: Key Highlights Tiles</option>
+                <option value="timeline">News: Campus Timeline</option>
+              </optgroup>
+              <optgroup label="Events, Videos &amp; Giving">
+                <option value="event_upcoming">Events: Upcoming Events</option>
+                <option value="event_past">Events: Past Events &amp; Media</option>
+                <option value="video">Videos: Video Gallery</option>
+                <option value="donor">Donate: Verified Donors Honor Roll</option>
+                <option value="donations">Donate: Live Pledges Ledger</option>
+              </optgroup>
+              <optgroup label="Homepage Dynamic Areas">
+                <option value="home_ticker">Home: Hero Marquee Ticker</option>
+                <option value="home_voice">Home: Alumni Voices Carousel</option>
+                <option value="home_hub">Home: Regional India Hubs</option>
+                <option value="home_stat">Home: Counter Overrides</option>
+                <option value="home_giving">Home: Giving Callout Banner</option>
+                <option value="subscribers">Footer: Newsletter Subscribers</option>
+              </optgroup>
+              <optgroup label="Governance &amp; Security">
+                <option value="admin_accounts">Department Admins &amp; Roles</option>
+                <option value="audit_logs">Security Audit Logs</option>
+              </optgroup>
+            </select>
+            <button type="button" id="admin-change-pwd-btn" class="btn btn-outline btn-sm">Password</button>
+          </div>
         </div>
       </div>
 
@@ -172,6 +195,7 @@
               </button>
             </div>
 
+            <div id="admin-form-scope-note" class="admin-form-scope-note" hidden></div>
             <form id="admin-item-form" class="admin-item-form"></form>
           </div>
 
@@ -191,9 +215,58 @@
 
         </section>
       </div>
+      </div><!-- /#admin-studio-shell -->
 
     </div>
   </main>
+
+  <!-- Change Admin Password Modal -->
+  <div id="admin-pwd-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="admin-pwd-modal-title">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="admin-pwd-modal-title" class="modal-title">Change Admin Password</h3>
+        <button type="button" id="close-admin-pwd-modal" class="modal-close-btn" aria-label="Close password modal">&times;</button>
+      </div>
+      <form id="admin-pwd-form" novalidate>
+        <div class="modal-body">
+          <div id="admin-pwd-alert" class="auth-alert" role="alert" aria-live="polite" style="display:none; margin-bottom: var(--space-3);"></div>
+          <div class="form-group">
+            <label for="admin-cur-pwd" class="form-label">Current Password <span class="required">*</span></label>
+            <div class="pwd-field-wrap">
+              <input type="password" id="admin-cur-pwd" class="form-control" required autocomplete="current-password" />
+              <button type="button" class="pwd-toggle-btn" data-toggle-pwd="admin-cur-pwd" aria-label="Show current password" aria-pressed="false">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+              </button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="admin-new-pwd" class="form-label">New Password <span class="required">*</span></label>
+            <div class="pwd-field-wrap">
+              <input type="password" id="admin-new-pwd" class="form-control" minlength="8" maxlength="128" required autocomplete="new-password" placeholder="Min. 8 chars (A-Z, a-z, 0-9)" />
+              <button type="button" class="pwd-toggle-btn" data-toggle-pwd="admin-new-pwd" aria-label="Show new password" aria-pressed="false">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+              </button>
+            </div>
+            <div id="admin-pwd-meter"></div>
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="admin-confirm-pwd" class="form-label">Confirm New Password <span class="required">*</span></label>
+            <div class="pwd-field-wrap">
+              <input type="password" id="admin-confirm-pwd" class="form-control" minlength="8" maxlength="128" required autocomplete="new-password" />
+              <button type="button" class="pwd-toggle-btn" data-toggle-pwd="admin-confirm-pwd" aria-label="Show confirm password" aria-pressed="false">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+              </button>
+            </div>
+            <div id="admin-pwd-match" class="pwd-match-hint" aria-live="polite"></div>
+          </div>
+        </div>
+        <div class="modal-footer" style="display:flex; justify-content:flex-end; gap: var(--space-2);">
+          <button type="button" id="admin-pwd-cancel-btn" class="btn btn-outline btn-sm">Cancel</button>
+          <button type="submit" id="admin-pwd-save-btn" class="btn btn-primary btn-sm">Update Password</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <footer class="site-footer">
     <div class="container">

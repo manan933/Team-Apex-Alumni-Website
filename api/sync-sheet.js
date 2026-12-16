@@ -62,7 +62,7 @@ export default async function handler(req, res) {
     const gsheetGid = String(process.env.ALUMNI_GSHEET_GID || '').trim();
 
     if (req.method === 'GET' && mode === 'status') {
-      const guard = await guardAdminVerified(req, db);
+      const guard = await guardAdminVerified(req, db, { requireSuperAdmin: true });
       if (!guard.ok) {
         return sendJson(res, guard.status || 401, { error: guard.error || 'Unauthorized' });
       }
@@ -81,7 +81,7 @@ export default async function handler(req, res) {
         if (process.env.CRON_SECRET) {
           return sendJson(res, 401, { error: 'Unauthorized cron sync request.' });
         }
-        const guard = await guardAdminVerified(req, db);
+        const guard = await guardAdminVerified(req, db, { requireSuperAdmin: true });
         if (!guard.ok) {
           return sendJson(res, guard.status || 401, { error: guard.error || 'Unauthorized' });
         }
@@ -91,7 +91,7 @@ export default async function handler(req, res) {
       if (!originCheck.ok) {
         return sendJson(res, 403, { error: originCheck.error });
       }
-      const guard = await guardAdminVerified(req, db);
+      const guard = await guardAdminVerified(req, db, { requireSuperAdmin: true });
       if (!guard.ok) {
         return sendJson(res, guard.status || 401, { error: guard.error || 'Unauthorized' });
       }
@@ -120,7 +120,7 @@ export default async function handler(req, res) {
     }
 
     const result = await syncAlumniRowsToDb(db, parsed.rows, { overwritePasswords: false });
-    const cntRs = await db.execute({ sql: 'SELECT COUNT(*) AS total FROM alumni', args: [] });
+    const cntRs = await db.execute({ sql: 'SELECT COUNT(*) AS total FROM alumni WHERE COALESCE(is_system_account, 0) = 0', args: [] });
     const totalInDb = Number(cntRs.rows[0]?.total || 0);
 
     const summary = {

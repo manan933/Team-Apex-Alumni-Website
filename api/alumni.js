@@ -9,6 +9,7 @@
 
 import { getDb, ensureSchema, safeJsonParse, serializeAlumnus } from '../lib/db.mjs';
 import { normalizeAcademicProgram } from '../lib/academic.mjs';
+import { ROLE_DEPT_ADMIN, doesAlumnusMatchDepartment } from '../lib/departments.mjs';
 import {
   getSession,
   getVerifiedSession,
@@ -62,7 +63,10 @@ export default async function handler(req, res) {
       const uid = sanitizeText(url.searchParams.get('uid'), 120);
 
       if (uid) {
-        const rs = await db.execute({ sql: 'SELECT * FROM alumni WHERE uid = ? LIMIT 1', args: [uid] });
+        const rs = await db.execute({
+          sql: 'SELECT * FROM alumni WHERE uid = ? AND COALESCE(is_system_account, 0) = 0 LIMIT 1',
+          args: [uid]
+        });
         if (!rs.rows.length) {
           return sendJson(res, 404, { error: 'Alumni profile not found.' });
         }
@@ -87,7 +91,7 @@ export default async function handler(req, res) {
       const limit = Math.min(100, Math.max(1, parseInt(url.searchParams.get('limit') || '24', 10) || 24));
       const offset = (page - 1) * limit;
 
-      const conditions = [];
+      const conditions = ['COALESCE(is_system_account, 0) = 0'];
       const args = [];
 
       if (featuredOnly) {
@@ -155,13 +159,13 @@ export default async function handler(req, res) {
 
       if (includeFacets) {
         queries.push(
-          { sql: 'SELECT DISTINCT grad_year FROM alumni WHERE grad_year IS NOT NULL ORDER BY grad_year DESC', args: [] },
+          { sql: 'SELECT DISTINCT grad_year FROM alumni WHERE COALESCE(is_system_account, 0) = 0 AND grad_year IS NOT NULL ORDER BY grad_year DESC', args: [] },
           {
-            sql: "SELECT COALESCE(degree, '') AS deg, COALESCE(branch, '') AS br, COUNT(*) AS cnt FROM alumni WHERE COALESCE(degree, '') != '' OR COALESCE(branch, '') != '' GROUP BY degree, branch ORDER BY cnt DESC LIMIT 350",
+            sql: "SELECT COALESCE(degree, '') AS deg, COALESCE(branch, '') AS br, COUNT(*) AS cnt FROM alumni WHERE COALESCE(is_system_account, 0) = 0 AND (COALESCE(degree, '') != '' OR COALESCE(branch, '') != '') GROUP BY degree, branch ORDER BY cnt DESC LIMIT 350",
             args: []
           },
-          { sql: "SELECT industry AS val, COUNT(*) AS cnt FROM alumni WHERE industry != '' GROUP BY industry ORDER BY cnt DESC, val ASC LIMIT 80", args: [] },
-          { sql: "SELECT company AS val, COUNT(*) AS cnt FROM alumni WHERE company != '' GROUP BY company ORDER BY cnt DESC, val ASC LIMIT 120", args: [] }
+          { sql: "SELECT industry AS val, COUNT(*) AS cnt FROM alumni WHERE COALESCE(is_system_account, 0) = 0 AND industry != '' GROUP BY industry ORDER BY cnt DESC, val ASC LIMIT 80", args: [] },
+          { sql: "SELECT company AS val, COUNT(*) AS cnt FROM alumni WHERE COALESCE(is_system_account, 0) = 0 AND company != '' GROUP BY company ORDER BY cnt DESC, val ASC LIMIT 120", args: [] }
         );
       }
 
@@ -233,6 +237,14 @@ export default async function handler(req, res) {
       }
 
       const cur = existingRs.rows[0];
+      if (Number(cur.is_system_account) === 1) {
+        return sendJson(res, 403, { error: 'System administrator accounts cannot be edited as directory profiles.' });
+      }
+      if (targetUid !== session.uid && session.role === ROLE_DEPT_ADMIN) {
+        if (!doesAlumnusMatchDepartment(session.adminDept, cur.degree, cur.branch, cur.roll_no)) {
+          return sendJson(res, 403, { error: 'Department Admins can only update alumni within their own department.' });
+        }
+      }
       const name = sanitizeText(body.name, 160) || cur.name;
       const gradYear = body.gradYear !== undefined && body.gradYear !== '' ? (parseInt(body.gradYear, 10) || cur.grad_year) : cur.grad_year;
       const batchLabel = body.batchLabel !== undefined ? sanitizeText(body.batchLabel, 40) : (cur.batch_label || (gradYear ? String(gradYear) : ''));
@@ -241,6 +253,11 @@ export default async function handler(req, res) {
       const acad = normalizeAcademicProgram(rawDeg, rawBr, cur.roll_no);
       const degree = acad.programme || rawDeg;
       const branch = acad.programme ? acad.course : rawBr;
+      if (targetUid !== session.uid && session.role === ROLE_DEPT_ADMIN) {
+        if (!doesAlumnusMatchDepartment(session.adminDept, degree, branch, cur.roll_no)) {
+          return sendJson(res, 403, { error: 'Cannot reassign an alumnus outside your assigned department.' });
+        }
+      }
       const photoUrl = body.photoURL !== undefined ? sanitizeImageUrl(body.photoURL) : cur.photo_url;
       const headline = body.headline !== undefined ? sanitizeText(body.headline, 240) : cur.headline;
       const jobTitle = body.jobTitle !== undefined ? sanitizeText(body.jobTitle, 160) : cur.job_title;

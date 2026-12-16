@@ -17,7 +17,9 @@ async function apiJson(url, options = {}) {
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
-    throw new Error(data.error || `Request failed (${res.status})`);
+    const err = new Error(data.error || `Request failed (${res.status})`);
+    err.status = res.status;
+    throw err;
   }
   return data;
 }
@@ -225,4 +227,8 @@ export async function adminGetSheetSyncStatus() {
 
 export async function adminSyncGoogleSheetNow() {
   return apiJson('/api/sync-sheet', { method: 'POST', body: JSON.stringify({}) });
+}
+
+export async function adminToggleAccountActive(uid, isActive) {
+  return adminSaveItem('admin_accounts', { action: 'toggle-active', uid, isActive });
 }
