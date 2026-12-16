@@ -282,7 +282,6 @@ export function initGlobalNavUI() {
   initAuthUI();
   initNewsletter();
   initScrollReveals();
-  initSpotlightSheen();
   initLinkPrefetch();
 }
 
@@ -1024,35 +1023,7 @@ function initCommandPalette() {
   });
 }
 
-/**
- * Subtle Pointer-Tracking Optical Sheen on Interactive Card Surfaces
- */
-function initSpotlightSheen() {
-  if (!window.matchMedia?.('(hover: hover) and (pointer: fine)').matches) return;
-  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
 
-  const CARD_SELECTOR = '.alumni-card, .event-card, .video-card, .news-card, .giet-donor-card';
-  let pendingEvent = null;
-  let rafId = 0;
-
-  const updateCard = () => {
-    rafId = 0;
-    if (!pendingEvent) return;
-    const { target, clientX, clientY } = pendingEvent;
-    pendingEvent = null;
-    if (!(target instanceof Element)) return;
-    const card = target.closest(CARD_SELECTOR);
-    if (!card) return;
-    const rect = card.getBoundingClientRect();
-    card.style.setProperty('--mx', `${(clientX - rect.left).toFixed(1)}px`);
-    card.style.setProperty('--my', `${(clientY - rect.top).toFixed(1)}px`);
-  };
-
-  document.addEventListener('pointermove', (e) => {
-    pendingEvent = { target: e.target, clientX: e.clientX, clientY: e.clientY };
-    if (!rafId) rafId = requestAnimationFrame(updateCard);
-  }, { passive: true });
-}
 
 if (typeof window !== 'undefined') {
   window.showToast = showToast;

@@ -43,10 +43,12 @@ import {
 
 const DEPT_TAGGABLE_SECTIONS = new Set([
   'submissions',
+  'project_submissions',
+  'home_voice',
   'news_featured',
+  'news_latest',
   'news_essay',
   'news_project',
-  'news_highlight',
   'news_spotlight',
   'placement',
   'event_upcoming',
@@ -77,31 +79,48 @@ const SECTION_SCHEMAS = {
       { key: 'linkedin', label: 'LinkedIn URL', type: 'url' },
       { key: 'photoURL', label: 'Profile Picture URL', type: 'image' },
       { key: 'bio', label: 'Bio / Notes', type: 'textarea', full: true },
-      { key: 'featured', label: 'Feature on Home Alumni Spotlight', type: 'checkbox', superOnly: true },
+      { key: 'featured', label: 'Feature on Home Alumni Spotlight', type: 'checkbox' },
       { key: 'verified', label: 'Verified Alumni Badge', type: 'checkbox', default: true }
     ]
   },
   submissions: {
     group: 'People & Moderation',
-    title: 'Stories Moderation Queue',
-    desc: 'Approve pending community articles, edit copy, or add/delete stories.',
+    title: 'Student Diaries Stories (Remove-Only)',
+    desc: 'Only alumni can submit stories to Student Diaries on news.html. Super Admin and Department Admins have remove-only moderation access here.',
     idKey: 'id',
-    allowCreate: true,
+    allowCreate: false,
+    removeOnly: true,
+    fields: []
+  },
+  project_submissions: {
+    group: 'People & Moderation',
+    title: 'Student Projects Approval Queue',
+    desc: 'Any website visitor can submit a Student Project & Highlight on news.html. Approve submissions here so they appear on the live page.',
+    idKey: 'id',
+    allowCreate: false,
     fields: [
-      { key: 'title', label: 'Story Title *', type: 'text', required: true, full: true },
-      { key: 'category', label: 'Category', type: 'select', options: ['Achievement', 'Career', 'Campus', 'Events', 'Startups', 'Awards', 'Research', 'Announcements'] },
-      { key: 'status', label: 'Publish Status', type: 'select', options: ['approved', 'pending', 'rejected'] },
-      { key: 'authorName', label: 'Author Name', type: 'text', placeholder: 'GIET Editorial Board' },
-      { key: 'authorRole', label: 'Author Role', type: 'text' },
-      { key: 'imageURL', label: 'Cover Image', type: 'image', full: true },
-      { key: 'excerpt', label: 'Short Excerpt', type: 'text', full: true },
-      { key: 'body', label: 'Full Story Body', type: 'textarea', full: true }
+      { key: 'title', label: 'Project Title *', type: 'text', required: true, full: true },
+      { key: 'category', label: 'Category', type: 'text', placeholder: 'Innovation / Robotics / Research' },
+      { key: 'organizerOrRole', label: 'Contributor Name & Affiliation', type: 'text' },
+      { key: 'status', label: 'Approval Status', type: 'select', options: ['pending', 'approved', 'rejected'] },
+      { key: 'imageURL', label: 'Project Photo', type: 'image', full: true },
+      { key: 'description', label: 'Short Summary', type: 'text', full: true },
+      { key: 'body', label: 'Full Details', type: 'textarea', full: true }
     ]
+  },
+  home_voice: {
+    group: 'People & Moderation',
+    title: 'Forever Connected Voices (Remove-Only)',
+    desc: 'Only alumni can add highlights to Forever Connected. Super Admin and Department Admins have remove-only moderation access here.',
+    idKey: 'id',
+    allowCreate: false,
+    removeOnly: true,
+    fields: []
   },
   news_featured: {
     group: 'News & Gazette Sections',
     title: 'News: Featured Stories',
-    desc: 'Controls hero bento lead & side featured stories at the top of news.html.',
+    desc: 'Controls hero bento lead & side featured stories at the top of news.html and Latest News & Stories on index.html.',
     idKey: 'id',
     fields: [
       { key: 'title', label: 'Headline *', type: 'text', required: true, full: true },
@@ -114,10 +133,26 @@ const SECTION_SCHEMAS = {
       { key: 'body', label: 'Full Story Text', type: 'textarea', full: true }
     ]
   },
+  news_latest: {
+    group: 'News & Gazette Sections',
+    title: 'News: Latest from GIET',
+    desc: 'Controls the paginated Latest from GIET dispatches on news.html and Latest News & Stories on index.html.',
+    idKey: 'id',
+    fields: [
+      { key: 'title', label: 'Headline *', type: 'text', required: true, full: true },
+      { key: 'category', label: 'Category', type: 'select', options: ['Achievement', 'Career', 'Campus', 'Events', 'Startups', 'Awards', 'Research', 'Announcements'] },
+      { key: 'badgeText', label: 'Badge Label', type: 'text', placeholder: 'CAMPUS DISPATCH' },
+      { key: 'organizerOrRole', label: 'Byline / Department', type: 'text', placeholder: 'By Editorial Board' },
+      { key: 'sortOrder', label: 'Display Order', type: 'number', placeholder: '1' },
+      { key: 'imageURL', label: 'Cover Image', type: 'image', full: true },
+      { key: 'description', label: 'Short Summary', type: 'text', full: true },
+      { key: 'body', label: 'Full Dispatch Text', type: 'textarea', full: true }
+    ]
+  },
   news_essay: {
     group: 'News & Gazette Sections',
-    title: 'News: Stories & Essays',
-    desc: 'Controls the 3-column Stories & Essays grid on news.html.',
+    title: 'News: Articles',
+    desc: 'Controls the paginated Articles section on news.html (Admin & Super Admin add/remove).',
     idKey: 'id',
     fields: [
       { key: 'title', label: 'Article Title *', type: 'text', required: true, full: true },
@@ -131,9 +166,9 @@ const SECTION_SCHEMAS = {
     ]
   },
   news_project: {
-    group: 'News & Gazette Sections',
-    title: 'News: Student Projects & Highlights',
-    desc: 'Controls the Student Projects & Highlights cards on news.html.',
+    group: 'News & Yearbook Sections',
+    title: 'News: Curated Student Projects',
+    desc: 'Direct curated items in Student Projects & Highlights on news.html.',
     idKey: 'id',
     fields: [
       { key: 'title', label: 'Project Title *', type: 'text', required: true, full: true },
@@ -146,37 +181,30 @@ const SECTION_SCHEMAS = {
       { key: 'body', label: 'Full Details', type: 'textarea', full: true }
     ]
   },
-  news_highlight: {
-    group: 'News & Gazette Sections',
-    title: 'News: Campus Highlights',
-    desc: 'Controls the Campus Highlights photo cards on news.html.',
-    idKey: 'id',
-    fields: [
-      { key: 'title', label: 'Heading *', type: 'text', required: true },
-      { key: 'badgeText', label: 'Eyebrow Tag', type: 'text', placeholder: 'FOUNDED 1997' },
-      { key: 'sortOrder', label: 'Order', type: 'number' },
-      { key: 'imageURL', label: 'Image', type: 'image', full: true },
-      { key: 'description', label: 'Description', type: 'textarea', full: true }
-    ]
-  },
   news_spotlight: {
-    group: 'News & Gazette Sections',
-    title: 'News: Alumni Spotlight Feature',
-    desc: 'Featured full-width alumni spotlight card on news.html.',
+    group: 'News & Yearbook Sections',
+    title: 'Student Diaries Spotlight (Remove-Only)',
+    desc: 'Featured Student Diaries story at the top of Student Diaries on news.html. Admins have remove-only moderation access.',
+    idKey: 'id',
+    allowCreate: false,
+    removeOnly: true,
+    fields: []
+  },
+  news_yearbook: {
+    group: 'News & Yearbook Sections',
+    title: 'News: GIET Annual Yearbook PDF',
+    desc: 'Controls the PDF destination of the "Read the GIET Annual Yearbook" button on news.html (Super Admin only).',
     idKey: 'id',
     fields: [
-      { key: 'title', label: 'Alumni Name *', type: 'text', required: true },
-      { key: 'subtitle', label: 'Role & Company', type: 'text', placeholder: 'Software Engineer, Amazon' },
-      { key: 'badgeText', label: 'Degree Line', type: 'text', placeholder: 'BTECH CSE • GIET University' },
-      { key: 'imageURL', label: 'Portrait Photo', type: 'image' },
-      { key: 'description', label: 'Quote', type: 'textarea', full: true },
-      { key: 'body', label: 'Full Story Body', type: 'textarea', full: true }
+      { key: 'title', label: 'Yearbook Edition Title *', type: 'text', required: true, placeholder: 'GIET Annual Yearbook 2026' },
+      { key: 'externalUrl', label: 'PDF URL *', type: 'text', required: true, full: true, placeholder: 'assets/docs/giet-annual-yearbook.pdf or https://...' },
+      { key: 'sortOrder', label: 'Order', type: 'number', placeholder: '1' }
     ]
   },
   placement: {
-    group: 'News & Gazette Sections',
-    title: 'Placements Directory',
-    desc: 'Manage placement highlights & alumni career directory shown on news.html.',
+    group: 'News & Yearbook Sections',
+    title: 'Career Spotlight Highlight',
+    desc: 'Controls the featured alumni career spotlight on news.html.',
     idKey: 'id',
     fields: [
       { key: 'title', label: 'Student / Alumnus Name *', type: 'text', required: true },
@@ -189,35 +217,10 @@ const SECTION_SCHEMAS = {
       { key: 'imageURL', label: 'Portrait Photo', type: 'image' }
     ]
   },
-  key_highlight: {
-    group: 'News & Gazette Sections',
-    title: 'Key Highlights Strip',
-    desc: 'Controls the 6-tile Key Highlights strip on news.html (Super Admin only).',
-    idKey: 'id',
-    fields: [
-      { key: 'badgeText', label: 'Icon / Emoji', type: 'text', placeholder: '★' },
-      { key: 'title', label: 'Stat / Title *', type: 'text', required: true },
-      { key: 'description', label: 'Subtitle', type: 'text' },
-      { key: 'sortOrder', label: 'Order', type: 'number' }
-    ]
-  },
-  timeline: {
-    group: 'News & Gazette Sections',
-    title: 'Campus Timeline',
-    desc: 'Add or remove chronological milestones on news.html (Super Admin only).',
-    idKey: 'id',
-    fields: [
-      { key: 'dateLabel', label: 'Date / Year Label *', type: 'text', required: true, placeholder: 'OCT 2026' },
-      { key: 'badgeText', label: 'Icon / Emoji', type: 'text', placeholder: '★' },
-      { key: 'title', label: 'Milestone Title *', type: 'text', required: true, full: true },
-      { key: 'description', label: 'Details', type: 'textarea', full: true },
-      { key: 'sortOrder', label: 'Order', type: 'number' }
-    ]
-  },
   event_upcoming: {
     group: 'Events, Videos & Giving',
     title: 'Upcoming Events',
-    desc: 'Add or update upcoming campus gatherings, workshops, or reunions shown on events.html.',
+    desc: 'Add or update upcoming campus gatherings and alumni events shown on events.html.',
     idKey: 'id',
     fields: [
       { key: 'title', label: 'Event Name *', type: 'text', required: true },
@@ -253,7 +256,7 @@ const SECTION_SCHEMAS = {
     idKey: 'id',
     fields: [
       { key: 'title', label: 'Video Title *', type: 'text', required: true },
-      { key: 'category', label: 'Category', type: 'text', placeholder: 'Events / Campus Life / Reunions' },
+      { key: 'category', label: 'Category', type: 'text', placeholder: 'Events / Campus Life / Convocation' },
       { key: 'embedId', label: 'YouTube Video URL or ID *', type: 'text', required: true, placeholder: 'https://youtu.be/... or kbz_m7rsxtg' },
       { key: 'dateLabel', label: 'Date (YYYY-MM-DD)', type: 'text', placeholder: '2026-03-15' },
       { key: 'imageURL', label: 'Thumbnail Image', type: 'image', full: true },
@@ -292,20 +295,6 @@ const SECTION_SCHEMAS = {
     fields: [
       { key: 'title', label: 'Ticker Text *', type: 'text', required: true, full: true, placeholder: "Shakti Prasad Pattnaik ('18) • Amazon" },
       { key: 'sortOrder', label: 'Order', type: 'number' }
-    ]
-  },
-  home_voice: {
-    group: 'Homepage Dynamic Areas',
-    title: 'Home Alumni Voices Carousel',
-    desc: 'Manage quotes and portraits displayed on index.html (Super Admin only).',
-    idKey: 'id',
-    fields: [
-      { key: 'title', label: 'Alumni Name *', type: 'text', required: true },
-      { key: 'subtitle', label: 'Batch & Role Line', type: 'text', placeholder: "Class of '18 • Engineer, Amazon" },
-      { key: 'location', label: 'Hub Pill Label', type: 'text', placeholder: 'Bengaluru, India' },
-      { key: 'externalUrl', label: 'Profile Link (optional)', type: 'text', placeholder: 'profile.html?id=...' },
-      { key: 'imageURL', label: 'Portrait Photo', type: 'image', full: true },
-      { key: 'body', label: 'Quote Text *', type: 'textarea', required: true, full: true }
     ]
   },
   home_hub: {
@@ -603,32 +592,25 @@ function renderOverviewTiles(data) {
 
   let tiles;
   if (currentActor.isSuperAdmin) {
-    const totalCms = Object.values(c.sections || {}).reduce((a, b) => a + b, 0);
     tiles = [
       ['alumni', c.alumni ?? 0, 'Real Alumni Profiles'],
-      ['submissions', c.pendingSubmissions ?? 0, 'Pending Stories'],
+      ['project_submissions', c.pendingProjects ?? 0, 'Pending Projects'],
+      ['submissions', c.approvedSubmissions ?? 0, 'Student Diaries'],
       ['event_upcoming', (c.sections?.event_upcoming || 0) + (c.sections?.event_past || 0), 'Campus Events'],
       ['video', c.sections?.video ?? 0, 'Videos'],
       ['donor', c.sections?.donor ?? 0, 'Verified Donors'],
       ['placement', c.sections?.placement ?? 0, 'Placements'],
-      ['admin_accounts', c.adminAccounts ?? 0, 'Admin Logins'],
-      ['news_featured', totalCms, 'All CMS Sections']
+      ['admin_accounts', c.adminAccounts ?? 0, 'Admin Logins']
     ];
   } else {
     const deptCode = currentActor.adminDept || 'Dept';
-    const newsCount =
-      (c.sections?.news_featured || 0) +
-      (c.sections?.news_essay || 0) +
-      (c.sections?.news_project || 0) +
-      (c.sections?.news_highlight || 0) +
-      (c.sections?.news_spotlight || 0);
     tiles = [
       ['alumni', c.alumni ?? 0, `${deptCode} Alumni`],
-      ['submissions', c.pendingSubmissions ?? 0, `${deptCode} Pending Stories`],
+      ['project_submissions', c.pendingProjects ?? 0, `${deptCode} Pending Projects`],
+      ['submissions', c.approvedSubmissions ?? 0, `${deptCode} Student Diaries`],
       ['event_upcoming', (c.sections?.event_upcoming || 0) + (c.sections?.event_past || 0), `${deptCode} Events`],
       ['video', c.sections?.video ?? 0, `${deptCode} Videos`],
-      ['placement', c.sections?.placement ?? 0, `${deptCode} Placements`],
-      ['news_featured', newsCount, `${deptCode} Gazette Posts`]
+      ['placement', c.sections?.placement ?? 0, `${deptCode} Placements`]
     ];
   }
 
@@ -986,6 +968,7 @@ function renderItemsList() {
   ` : '';
 
   const allowDelete = !cfg.readOnly && !(currentSection === 'alumni' && !currentActor.isSuperAdmin);
+  const allowEdit = Boolean(cfg.fields.length && !cfg.removeOnly && !cfg.readOnly);
 
   listEl.innerHTML = filtered.map(item => {
     if (currentSection === 'admin_accounts') return renderAdminAccountCard(item);
@@ -995,6 +978,7 @@ function renderItemsList() {
     const heading = item.title || item.name || item.email || id;
     const sub = [
       item.status ? `[${item.status.toUpperCase()}]` : '',
+      currentSection === 'alumni' && item.featured ? '[SPOTLIGHT]' : '',
       item.academicBadge || item.category || item.degree || '',
       item.companyOrOrg || item.company || item.location || '',
       item.rollNo || item.batchLabel || item.dateLabel || '',
@@ -1020,13 +1004,15 @@ function renderItemsList() {
         </div>
 
         <div class="moderation-actions">
-          ${currentSection === 'submissions' && item.status !== 'approved'
+          ${currentSection === 'alumni'
+            ? `<button type="button" class="btn btn-outline btn-sm admin-spotlight-btn" data-id="${escapeHTML(id)}" data-featured="${item.featured ? '1' : '0'}">${item.featured ? 'Remove Spotlight' : 'Add to Spotlight'}</button>` : ''}
+          ${currentSection === 'project_submissions' && item.status !== 'approved'
             ? `<button type="button" class="btn btn-primary btn-sm admin-approve-btn" data-id="${escapeHTML(id)}">Approve</button>` : ''}
-          ${currentSection === 'submissions' && item.status === 'pending'
+          ${currentSection === 'project_submissions' && item.status !== 'rejected'
             ? `<button type="button" class="btn btn-outline btn-sm admin-reject-btn" data-id="${escapeHTML(id)}">Reject</button>` : ''}
-          ${cfg.fields.length ? `<button type="button" class="btn btn-outline btn-sm admin-edit-btn" data-id="${escapeHTML(id)}">Edit</button>` : ''}
+          ${allowEdit ? `<button type="button" class="btn btn-outline btn-sm admin-edit-btn" data-id="${escapeHTML(id)}">Edit</button>` : ''}
           ${allowDelete
-            ? `<button type="button" class="btn btn-outline btn-sm admin-delete-btn" data-id="${escapeHTML(id)}" style="color:var(--color-danger-ink); border-color:var(--color-danger-ink);">Delete</button>` : ''}
+            ? `<button type="button" class="btn btn-outline btn-sm admin-delete-btn" data-id="${escapeHTML(id)}" style="color:var(--color-danger-ink); border-color:var(--color-danger-ink);">${cfg.removeOnly ? 'Remove' : 'Delete'}</button>` : ''}
         </div>
       </div>
     `;
@@ -1055,6 +1041,28 @@ function renderItemsList() {
     });
   });
 
+  listEl.querySelectorAll('.admin-spotlight-btn').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const target = currentItems.find(x => String(x.uid) === btn.dataset.id);
+      if (!target) return;
+      const nextFeatured = btn.dataset.featured !== '1';
+      try {
+        btn.disabled = true;
+        await adminSaveItem('alumni', { uid: target.uid, featured: nextFeatured });
+        showToast(
+          nextFeatured ? `${target.name || 'Alumnus'} added to Home Spotlight.` : `${target.name || 'Alumnus'} removed from Home Spotlight.`,
+          'success'
+        );
+        await loadSectionItems();
+        refreshOverview();
+      } catch (err) {
+        showToast(err.message || 'Could not update Spotlight status.', 'danger');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+  });
+
   listEl.querySelectorAll('.admin-toggle-active-btn').forEach(btn => {
     btn.addEventListener('click', async () => {
       const currentlyActive = btn.dataset.active === '1';
@@ -1074,9 +1082,10 @@ function renderItemsList() {
 
   listEl.querySelectorAll('.admin-approve-btn').forEach(btn => {
     btn.addEventListener('click', async () => {
+      const targetSection = currentSection === 'project_submissions' ? 'project_submissions' : 'submissions';
       try {
-        await adminSaveItem('submissions', { id: btn.dataset.id, status: 'approved' });
-        showToast('Story approved and published!', 'success');
+        await adminSaveItem(targetSection, { id: btn.dataset.id, status: 'approved' });
+        showToast(targetSection === 'project_submissions' ? 'Student project approved and published!' : 'Story approved and published!', 'success');
         await loadSectionItems();
         refreshOverview();
       } catch (err) {
@@ -1087,9 +1096,10 @@ function renderItemsList() {
 
   listEl.querySelectorAll('.admin-reject-btn').forEach(btn => {
     btn.addEventListener('click', async () => {
+      const targetSection = currentSection === 'project_submissions' ? 'project_submissions' : 'submissions';
       try {
-        await adminSaveItem('submissions', { id: btn.dataset.id, status: 'rejected' });
-        showToast('Story rejected.', 'info');
+        await adminSaveItem(targetSection, { id: btn.dataset.id, status: 'rejected' });
+        showToast(targetSection === 'project_submissions' ? 'Student project rejected.' : 'Story rejected.', 'info');
         await loadSectionItems();
         refreshOverview();
       } catch (err) {

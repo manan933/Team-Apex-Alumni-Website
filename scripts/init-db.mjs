@@ -249,7 +249,7 @@ export const SEED_CONTENT_ITEMS = [
   cItem('camp-hl-2', 'news_highlight', 2, {
     title: 'Shurjan & Avyakta Annual Campus Gatherings',
     badge_text: 'ALUMNI EVENTS',
-    description: 'Annual campus fests bringing students and returning graduates together for talks, stage events, and reunions.',
+    description: 'Annual campus fests bringing students and returning graduates together for talks, stage events, and networking.',
     image_url: 'videos images/reunioun1.webp'
   }),
   cItem('camp-hl-3', 'news_highlight', 3, {
@@ -447,7 +447,7 @@ export const SEED_CONTENT_ITEMS = [
     time_label: '9:00 AM – 9:00 PM Daily (Nov 20–22, 2026)',
     location: 'GIET University Main Campus & Stadium',
     organizer_or_role: 'Organizer: Student Council',
-    description: 'Annual cultural and technical fest with hackathons, stage concerts, and batch reunions.',
+    description: 'Annual cultural and technical fest with hackathons, stage concerts, and alumni meetups.',
     image_url: 'eventImages/shurjan1.webp',
     status_badge: 'Open to All Alumni & Students',
     metadata: { month: 'NOV', day: '20', year: '2026', dateDisplay: 'November 20–22, 2026' }
@@ -491,7 +491,7 @@ export const SEED_CONTENT_ITEMS = [
   }),
   cItem('v-004', 'video', 4, {
     title: 'Annual Fest Campus Highlights',
-    category: 'Reunions',
+    category: 'Events',
     embed_id: 'kxIuh21ZP6o',
     image_url: 'videos images/event1.webp',
     description: 'Recorded highlights from annual campus celebrations with students and returning alumni.',
@@ -499,7 +499,7 @@ export const SEED_CONTENT_ITEMS = [
   }),
   cItem('v-005', 'video', 5, {
     title: 'Shurjan 4.0 — Day 1 Live Stream',
-    category: 'Reunions',
+    category: 'Events',
     embed_id: 'qBfPCK69Q3A',
     image_url: 'eventImages/shurjan1.webp',
     description: 'Day 1 stage events and alumni gathering highlights from Shurjan 4.0 at GIET Gunupur.',
@@ -580,78 +580,11 @@ export const SEED_CONTENT_ITEMS = [
     subtitle: 'Digital Classroom Projector',
     verified: 1
   }),
-  cItem('donor-6', 'donor', 6, {
-    title: 'Rajesh Pattnaik',
-    amount_inr: 25000,
-    batch_label: '2015-16',
-    category: 'Computer Science & Engineering',
-    organizer_or_role: 'Senior Systems Engineer',
-    company_or_org: 'Tata Consultancy Services',
-    location: 'Bhubaneswar, India',
-    image_url: 'donateImages/donor-6.webp',
-    badge_text: 'Alumni Contribution',
-    subtitle: 'Student Scholarship Fund',
-    verified: 1
-  }),
-  cItem('donor-7', 'donor', 7, {
-    title: 'Soumya Ranjan Tripathy',
-    amount_inr: 50000,
-    batch_label: '2013-14',
-    category: 'Information Technology',
-    organizer_or_role: 'Cloud Solutions Architect',
-    company_or_org: 'Infosys Ltd.',
-    location: 'Bengaluru, India',
-    badge_text: 'Alumni Contribution',
-    subtitle: 'Laboratory Innovation Grant',
-    verified: 1
-  }),
-  cItem('donor-8', 'donor', 8, {
-    title: 'Amit Kumar Panda',
-    amount_inr: 15000,
-    batch_label: '2016-17',
-    category: 'Electronics & Communication',
-    organizer_or_role: 'Lead Embedded Engineer',
-    company_or_org: 'Wipro Technologies',
-    location: 'Hyderabad, India',
-    badge_text: 'Alumni Contribution',
-    subtitle: 'Campus Library Resource Fund',
-    verified: 1
-  }),
-  cItem('donor-9', 'donor', 9, {
-    title: 'Subham Mohanty',
-    amount_inr: 35000,
-    batch_label: '2011-12',
-    category: 'Mechanical Engineering',
-    organizer_or_role: 'Project Manager',
-    company_or_org: 'Cognizant Technology Solutions',
-    location: 'Chennai, India',
-    badge_text: 'Alumni Contribution',
-    subtitle: 'Merit & Innovation Scholarship',
-    verified: 1
-  }),
-  cItem('donor-10', 'donor', 10, {
-    title: 'Deepak Rath',
-    amount_inr: 75000,
-    batch_label: '2009-10',
-    category: 'Electrical & Electronics',
-    organizer_or_role: 'Principal Consultant',
-    company_or_org: 'Accenture India',
-    location: 'Pune, India',
-    badge_text: 'Alumni Contribution',
-    subtitle: 'Robotics & AI Research Grant',
-    verified: 1
-  }),
-  cItem('donor-11', 'donor', 11, {
-    title: 'Ananya Senapati',
-    amount_inr: 18000,
-    batch_label: '2017-18',
-    category: 'Civil Engineering',
-    organizer_or_role: 'Infrastructure Specialist',
-    company_or_org: 'Tech Mahindra',
-    location: 'Bhubaneswar, India',
-    badge_text: 'Alumni Contribution',
-    subtitle: 'Student Welfare & Medical Aid',
-    verified: 1
+
+  // GIET Annual Yearbook PDF CTA
+  cItem('yb-2026', 'news_yearbook', 1, {
+    title: 'GIET Annual Yearbook 2026',
+    external_url: 'assets/docs/giet-annual-yearbook.pdf'
   }),
 
   // Homepage Ticker Items

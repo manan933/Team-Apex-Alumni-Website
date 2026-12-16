@@ -17,12 +17,14 @@ import {
   safeJsonParse,
   serializeAlumnus,
   serializeContentItem,
-  serializeSubmission
+  serializeSubmission,
+  serializeProjectSubmission
 } from '../lib/db.mjs';
 import { normalizeAcademicProgram } from '../lib/academic.mjs';
 import {
   ROLE_SUPER_ADMIN,
   ROLE_DEPT_ADMIN,
+  ADMIN_REMOVE_ONLY_SECTIONS,
   DEPT_ADMIN_SECTIONS,
   isSectionAllowedForRole,
   normalizeDepartmentKey,
@@ -125,10 +127,11 @@ export default async function handler(req, res) {
         };
 
         if (isSuperAdmin) {
-          const [alumCnt, pendingCnt, approvedCnt, contentCounts, pledgeCnt, subCnt, adminCnt, auditCnt] = await db.batch([
+          const [alumCnt, pendingCnt, approvedCnt, projPendingCnt, contentCounts, pledgeCnt, subCnt, adminCnt, auditCnt] = await db.batch([
             { sql: 'SELECT COUNT(*) AS cnt FROM alumni WHERE COALESCE(is_system_account, 0) = 0', args: [] },
             { sql: "SELECT COUNT(*) AS cnt FROM submissions WHERE status = 'pending'", args: [] },
             { sql: "SELECT COUNT(*) AS cnt FROM submissions WHERE status = 'approved'", args: [] },
+            { sql: "SELECT COUNT(*) AS cnt FROM project_submissions WHERE status = 'pending'", args: [] },
             { sql: 'SELECT section, COUNT(*) AS cnt FROM content_items GROUP BY section', args: [] },
             { sql: 'SELECT COUNT(*) AS cnt FROM donations', args: [] },
             { sql: 'SELECT COUNT(*) AS cnt FROM subscribers', args: [] },
@@ -146,6 +149,7 @@ export default async function handler(req, res) {
               alumni: Number(alumCnt.rows[0]?.cnt || 0),
               pendingSubmissions: Number(pendingCnt.rows[0]?.cnt || 0),
               approvedSubmissions: Number(approvedCnt.rows[0]?.cnt || 0),
+              pendingProjects: Number(projPendingCnt.rows[0]?.cnt || 0),
               donations: Number(pledgeCnt.rows[0]?.cnt || 0),
               subscribers: Number(subCnt.rows[0]?.cnt || 0),
               adminAccounts: Number(adminCnt.rows[0]?.cnt || 0),
@@ -157,7 +161,7 @@ export default async function handler(req, res) {
 
         // Department-scoped overview
         const deptFilterSql = buildDepartmentAlumniSqlFilter(adminDept);
-        const [alumCnt, pendingCnt, approvedCnt, contentCounts] = await db.batch([
+        const [alumCnt, pendingCnt, approvedCnt, projPendingCnt, contentCounts] = await db.batch([
           { sql: `SELECT COUNT(*) AS cnt FROM alumni WHERE COALESCE(is_system_account, 0) = 0 AND (${deptFilterSql})`, args: [] },
           {
             sql: "SELECT COUNT(*) AS cnt FROM submissions WHERE status = 'pending' AND (UPPER(COALESCE(department,'')) = UPPER(?) OR (created_by_uid != '' AND created_by_uid = ?))",
@@ -166,6 +170,10 @@ export default async function handler(req, res) {
           {
             sql: "SELECT COUNT(*) AS cnt FROM submissions WHERE status = 'approved' AND (UPPER(COALESCE(department,'')) = UPPER(?) OR (created_by_uid != '' AND created_by_uid = ?))",
             args: [adminDept, actorUid]
+          },
+          {
+            sql: "SELECT COUNT(*) AS cnt FROM project_submissions WHERE status = 'pending' AND UPPER(COALESCE(department,'')) = UPPER(?)",
+            args: [adminDept]
           },
           {
             sql: "SELECT section, COUNT(*) AS cnt FROM content_items WHERE (UPPER(COALESCE(department,'')) = UPPER(?) OR (created_by_uid != '' AND created_by_uid = ?)) GROUP BY section",
@@ -187,6 +195,7 @@ export default async function handler(req, res) {
             alumni: Number(alumCnt.rows[0]?.cnt || 0),
             pendingSubmissions: Number(pendingCnt.rows[0]?.cnt || 0),
             approvedSubmissions: Number(approvedCnt.rows[0]?.cnt || 0),
+            pendingProjects: Number(projPendingCnt.rows[0]?.cnt || 0),
             sections: sectionCounts
           }
         });
@@ -262,6 +271,29 @@ export default async function handler(req, res) {
         return sendJson(res, 200, {
           section,
           items: rs.rows.map(serializeSubmission)
+        });
+      }
+
+      if (section === 'project_submissions') {
+        const status = sanitizeText(url.searchParams.get('status'), 40);
+        const conditions = [];
+        const args = [];
+        if (status) {
+          conditions.push('status = ?');
+          args.push(status);
+        }
+        if (!isSuperAdmin) {
+          conditions.push("UPPER(COALESCE(department,'')) = UPPER(?)");
+          args.push(adminDept);
+        }
+        const whereSql = conditions.length ? `WHERE ${conditions.join(' AND ')}` : '';
+        const rs = await db.execute({
+          sql: `SELECT * FROM project_submissions ${whereSql} ORDER BY CASE WHEN status = 'pending' THEN 0 WHEN status = 'approved' THEN 1 ELSE 2 END, created_at DESC`,
+          args
+        });
+        return sendJson(res, 200, {
+          section,
+          items: rs.rows.map(serializeProjectSubmission)
         });
       }
 
@@ -361,6 +393,11 @@ export default async function handler(req, res) {
 
       if (!isSectionAllowedForRole(targetSection, guard.role)) {
         return sendJson(res, 403, { error: 'You do not have permission to modify this section.' });
+      }
+      if (ADMIN_REMOVE_ONLY_SECTIONS.has(targetSection)) {
+        return sendJson(res, 403, {
+          error: 'Super Admin and Department Admins have remove-only moderation access for this section; only alumni can add entries.'
+        });
       }
 
       // 1. Bulk spreadsheet import (Super Admin only)
@@ -580,8 +617,8 @@ export default async function handler(req, res) {
           : (cur?.password_hash || await hashPasswordAsync(rollNo || crypto.randomBytes(8).toString('hex')));
         const tokenVersion = rawPwd && cur ? (Number(cur.token_version || 1) + 1) : Number(cur?.token_version || 1);
 
-        const featuredVal = isSuperAdmin
-          ? Number(body.featured !== undefined ? Boolean(body.featured) : (cur?.featured ?? 0))
+        const featuredVal = body.featured !== undefined
+          ? Number(Boolean(body.featured))
           : Number(cur?.featured ?? 0);
 
         const rowArgs = [
@@ -700,6 +737,68 @@ export default async function handler(req, res) {
 
         const saved = await db.execute({ sql: 'SELECT * FROM submissions WHERE id = ? LIMIT 1', args: [id] });
         return sendJson(res, 200, { item: serializeSubmission(saved.rows[0]) });
+      }
+
+      // 4b. Public Student Projects Moderation Queue (`project_submissions`)
+      if (targetSection === 'project_submissions') {
+        const id = sanitizeText(body.id, 120) || `proj-${Date.now()}`;
+        const existing = await db.execute({ sql: 'SELECT * FROM project_submissions WHERE id = ? LIMIT 1', args: [id] });
+        const cur = existing.rows[0] || null;
+        const now = new Date().toISOString();
+
+        if (!isSuperAdmin && cur && normalizeDepartmentKey(cur.department || '') !== adminDept) {
+          return sendJson(res, 403, { error: 'You can only moderate public student projects tagged to your assigned department.' });
+        }
+
+        const rawStatus = sanitizeText(body.status ?? cur?.status ?? 'approved', 40).toLowerCase();
+        const nextStatus = ['pending', 'approved', 'rejected'].includes(rawStatus) ? rawStatus : 'approved';
+        const itemDept = isSuperAdmin
+          ? normalizeDepartmentKey(body.department !== undefined ? body.department : (cur?.department || ''))
+          : adminDept;
+        const reviewedAt = nextStatus === 'pending' ? null : (cur?.reviewed_at || now);
+
+        if (cur && body.status && Object.keys(body).length <= 3) {
+          await db.execute({
+            sql: 'UPDATE project_submissions SET status = ?, department = COALESCE(NULLIF(department, \'\'), ?), reviewed_at = ? WHERE id = ?',
+            args: [nextStatus, itemDept, reviewedAt, id]
+          });
+        } else {
+          const title = sanitizeText(body.title ?? cur?.title, 220);
+          if (!title) return sendJson(res, 400, { error: 'Project title is required.' });
+          const category = sanitizeText(body.category ?? cur?.category ?? 'Innovation', 80);
+          const badgeText = sanitizeText(body.badgeText ?? cur?.badge_text ?? category, 80);
+          const organizerOrRole = sanitizeText(body.organizerOrRole ?? cur?.organizer_or_role ?? 'GIET Campus Innovator', 180);
+          const fullBody = sanitizeText(body.body ?? cur?.body ?? body.description ?? cur?.description ?? '', 8000);
+          const description = sanitizeText(body.description ?? cur?.description ?? fullBody, 500);
+          const imageUrl = sanitizeImageUrl(body.imageURL ?? body.image_url ?? cur?.image_url ?? 'images/news/smart-bin-hackathon.webp');
+
+          await db.execute({
+            sql: `INSERT INTO project_submissions (
+              id, title, badge_text, category, organizer_or_role, submitter_email,
+              description, body, image_url, department, status, created_at, reviewed_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ON CONFLICT(id) DO UPDATE SET
+              title = excluded.title,
+              badge_text = excluded.badge_text,
+              category = excluded.category,
+              organizer_or_role = excluded.organizer_or_role,
+              description = excluded.description,
+              body = excluded.body,
+              image_url = excluded.image_url,
+              department = excluded.department,
+              status = excluded.status,
+              reviewed_at = excluded.reviewed_at`,
+            args: [
+              id, title, badgeText, category, organizerOrRole,
+              sanitizeText(body.submitterEmail ?? cur?.submitter_email ?? '', 200),
+              description, fullBody, imageUrl, itemDept, nextStatus,
+              cur?.created_at || now, reviewedAt
+            ]
+          });
+        }
+
+        const saved = await db.execute({ sql: 'SELECT * FROM project_submissions WHERE id = ? LIMIT 1', args: [id] });
+        return sendJson(res, 200, { item: serializeProjectSubmission(saved.rows[0]) });
       }
 
       // 5. Donations Verification (Super Admin only)
@@ -843,6 +942,18 @@ export default async function handler(req, res) {
           return sendJson(res, 403, { error: 'You can only delete stories belonging to your assigned department.' });
         }
         await db.execute({ sql: 'DELETE FROM submissions WHERE id = ?', args: [id] });
+      } else if (targetSection === 'project_submissions') {
+        const projRs = await db.execute({
+          sql: 'SELECT id, department FROM project_submissions WHERE id = ? LIMIT 1',
+          args: [id]
+        });
+        if (!projRs.rows.length) {
+          return sendJson(res, 404, { error: 'Project submission not found.' });
+        }
+        if (!isSuperAdmin && normalizeDepartmentKey(projRs.rows[0].department || '') !== adminDept) {
+          return sendJson(res, 403, { error: 'You can only delete project submissions tagged to your assigned department.' });
+        }
+        await db.execute({ sql: 'DELETE FROM project_submissions WHERE id = ?', args: [id] });
       } else if (targetSection === 'donations') {
         if (!isSuperAdmin) return sendJson(res, 403, { error: 'Super Admin required.' });
         await db.execute({ sql: 'DELETE FROM donations WHERE id = ?', args: [id] });

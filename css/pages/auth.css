@@ -50,7 +50,7 @@
   color: #FFFFFF;
   background:
     linear-gradient(175deg, rgba(7, 17, 32, 0.45) 0%, rgba(11, 25, 44, 0.84) 58%, rgba(7, 15, 28, 0.96) 100%),
-    url('../../hero-bg.webp') center / cover no-repeat;
+    url('../../hero-convocation-1.webp') center 24% / cover no-repeat;
   overflow: hidden;
 }
 
@@ -328,8 +328,7 @@
 }
 
 .auth-submit-btn:hover:not(:disabled) {
-  transform: translateY(-1px);
-  box-shadow: 0 14px 28px -8px rgba(11, 25, 44, 0.42);
+  box-shadow: 0 10px 24px -8px rgba(11, 25, 44, 0.38);
 }
 
 .auth-submit-btn:disabled {

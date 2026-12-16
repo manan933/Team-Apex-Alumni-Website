@@ -411,21 +411,8 @@ button:not(:disabled):active,
   .news-card,
   .giet-donor-card,
   .spotlight-card {
-    transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1),
-                box-shadow 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+    transition: box-shadow 0.22s ease,
                 border-color 0.22s ease;
-  }
-
-  .alumni-card:hover,
-  .event-card:hover,
-  .video-card:hover,
-  .news-card:hover,
-  .giet-donor-card:hover {
-    background-image: radial-gradient(
-      340px circle at var(--mx, 50%) var(--my, 15%),
-      rgba(212, 175, 55, 0.085),
-      transparent 65%
-    );
   }
 }
 
@@ -461,7 +448,6 @@ button:not(:disabled):active,
   .news-card:hover,
   .giet-donor-card:hover {
     transform: none !important;
-    background-image: none !important;
   }
 }
 

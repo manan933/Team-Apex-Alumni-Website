@@ -197,7 +197,6 @@
 
 .admin-stat-tile:hover {
   border-color: var(--color-accent);
-  transform: translateY(-2px);
 }
 
 .admin-stat-val {

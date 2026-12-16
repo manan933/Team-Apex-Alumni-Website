@@ -4,12 +4,11 @@
  * ==========================================================================
  */
 
-import { getPageContent, createSubmission } from '../storage-service.js';
-import { getCurrentUser } from '../auth.js';
+import { getPageContent, createSubmission, submitPublicProject } from '../storage-service.js';
+import { getCurrentUser, onAuthStateChange } from '../auth.js';
 import {
   escapeHTML,
   safeImageURL,
-  extractYouTubeId,
   showToast,
   getFallbackAvatarDataURI,
   openAccessibleModal,
@@ -17,12 +16,17 @@ import {
 } from '../nav.js';
 
 let allStories = [];
+let allArticles = [];
+let communityStories = [];
 let allReadableMap = new Map();
-let currentFeaturedVideo = null;
 let activeCategory = 'all';
 let searchTerm = '';
 const STORIES_PER_PAGE = 4;
+const ARTICLES_PER_PAGE = 2;
+const COMMUNITY_PER_PAGE = 2;
 let currentStoriesPage = 1;
+let currentArticlesPage = 1;
+let currentCommunityPage = 1;
 let scrollObserver = null;
 
 function readingTime(text = '') {
@@ -49,8 +53,7 @@ function initScrollAnimations() {
   const targets = document.querySelectorAll(
     '.featured-main, .featured-small, .placement-spotlight-copy, .placement-highlight-card, ' +
     '.news-card, .trending-panel, .image-story-card, .spotlight-image, .spotlight-content, ' +
-    '.milestone-card, .weekly-item, .gazette-cover, .video-news-card, ' +
-    '.timeline-item, .placement-card'
+    '.gazette-cover'
   );
 
   if (!('IntersectionObserver' in window)) {
@@ -145,7 +148,6 @@ function renderPlacementSpotlightAndGrid(placements = []) {
   const countStat = document.getElementById('placement-count-stat');
   const tagsWrap = document.getElementById('recruiter-tags-list');
   const highlightCard = document.getElementById('placement-highlight-card');
-  const grid = document.getElementById('placement-grid');
 
   if (countStat) countStat.textContent = String(placements.length);
 
@@ -177,33 +179,7 @@ function renderPlacementSpotlightAndGrid(placements = []) {
     }
   }
 
-  if (grid) {
-    if (!placements.length) {
-      grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1;"><p>No placement records published yet.</p></div>';
-    } else {
-      grid.innerHTML = placements.map(p => {
-        const fb = getFallbackAvatarDataURI(p.title);
-        const imgSrc = safeImageURL(p.imageURL, fb);
-        return `
-          <article class="placement-card">
-            <div class="placement-card-image">
-              <img src="${escapeHTML(imgSrc)}" data-fallback="${escapeHTML(fb)}" alt="${escapeHTML(p.title)}" loading="lazy" />
-            </div>
-            <div class="placement-card-content">
-              ${p.category ? `<small>${escapeHTML(p.category)}</small>` : ''}
-              <h3>${escapeHTML(p.title)}</h3>
-              ${p.subtitle ? `<p>🎓 ${escapeHTML(p.subtitle)}</p>` : ''}
-              ${p.batchLabel ? `<p>📅 ${escapeHTML(p.batchLabel)}</p>` : ''}
-              ${p.companyOrOrg ? `<p>🏢 ${escapeHTML(p.companyOrOrg)}</p>` : ''}
-              ${p.badgeText ? `<span class="package-badge">${escapeHTML(p.badgeText)}</span>` : ''}
-            </div>
-          </article>
-        `;
-      }).join('');
-    }
-  }
-
-  document.querySelectorAll('.placement-spotlight img[data-fallback], #placement-grid img[data-fallback]').forEach(img => {
+  document.querySelectorAll('.placement-spotlight img[data-fallback]').forEach(img => {
     img.addEventListener('error', () => {
       const fb = img.getAttribute('data-fallback');
       if (fb && img.src !== fb) img.src = fb;
@@ -284,88 +260,107 @@ function renderNewsSpotlight(spotlights = []) {
   });
 }
 
-function renderMilestones(items = []) {
-  const grid = document.getElementById('milestones-grid');
+function renderPaginatedCardGrid({
+  gridId,
+  paginationId,
+  items = [],
+  currentPage = 1,
+  perPage = 3,
+  buttonLabel = 'Read Article →',
+  emptyText = 'No entries in this section yet.',
+  unitLabel = 'items',
+  onPageChange
+}) {
+  const grid = document.getElementById(gridId);
+  const paginationNav = document.getElementById(paginationId);
   if (!grid) return;
+
   if (!items.length) {
-    grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1;"><p>No campus highlights yet.</p></div>';
+    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;"><p>${escapeHTML(emptyText)}</p></div>`;
+    if (paginationNav) { paginationNav.innerHTML = ''; paginationNav.style.display = 'none'; }
     return;
   }
-  grid.innerHTML = items.map(m => `
-    <article class="milestone-card">
-      <div class="milestone-image">
-        <img src="${escapeHTML(safeImageURL(m.imageURL, 'videos images/campus1.webp'))}" alt="${escapeHTML(m.title)}" loading="lazy" decoding="async" />
-      </div>
-      <div class="milestone-content">
-        ${m.badgeText ? `<small>${escapeHTML(m.badgeText)}</small>` : ''}
-        <h3>${escapeHTML(m.title)}</h3>
-        <p>${escapeHTML(m.description || '')}</p>
-      </div>
-    </article>
-  `).join('');
-}
 
-function renderKeyHighlights(items = []) {
-  const grid = document.getElementById('weekly-highlights-grid');
-  if (!grid) return;
-  grid.innerHTML = items.map(k => `
-    <div class="weekly-item">
-      <span>${escapeHTML(k.badgeText || '✦')}</span>
-      <strong>${escapeHTML(k.title)}</strong>
-      <p>${escapeHTML(k.description || '')}</p>
-    </div>
-  `).join('');
-}
+  const totalPages = Math.max(1, Math.ceil(items.length / perPage));
+  const safePage = Math.max(1, Math.min(totalPages, currentPage));
+  const start = (safePage - 1) * perPage;
+  const pageItems = items.slice(start, start + perPage);
 
-function renderTimeline(items = []) {
-  const list = document.getElementById('campus-timeline-list');
-  if (!list) return;
-  list.innerHTML = items.map(t => `
-    <article class="timeline-item">
-      <time>${escapeHTML(t.dateLabel || '')}</time>
-      <div class="timeline-content">
-        <span class="timeline-icon">${escapeHTML(t.badgeText || '📌')}</span>
-        <div>
-          <h3>${escapeHTML(t.title)}</h3>
-          <p>${escapeHTML(t.description || '')}</p>
-        </div>
-      </div>
-    </article>
-  `).join('');
-}
+  renderStoryCardGrid(gridId, pageItems, buttonLabel);
 
-function renderNewsVideoFeature(videos = []) {
-  const card = document.getElementById('news-video-feature');
-  if (!card) return;
-  currentFeaturedVideo = videos[0] || {
-    title: 'GIET University Convocation & Campus Highlights',
-    description: 'Watch recorded convocation moments and campus celebrations from GIET University, Gunupur.',
-    imageURL: 'eventImages/convocation.webp',
-    embedId: 'kbz_m7rsxtg'
+  if (!paginationNav) return;
+  if (totalPages <= 1) {
+    paginationNav.innerHTML = '';
+    paginationNav.style.display = 'none';
+    return;
+  }
+
+  paginationNav.style.display = 'flex';
+  let html = `<button type="button" class="pagination-btn pagination-prev" ${safePage === 1 ? 'disabled' : ''} data-page="${safePage - 1}">← Prev</button>`;
+  for (let i = 1; i <= totalPages; i++) {
+    html += `<button type="button" class="pagination-btn pagination-num ${i === safePage ? 'active' : ''}" data-page="${i}" aria-current="${i === safePage ? 'page' : 'false'}">${i}</button>`;
+  }
+  html += `<button type="button" class="pagination-btn pagination-next" ${safePage === totalPages ? 'disabled' : ''} data-page="${safePage + 1}">Next →</button>`;
+  html += `<span class="pagination-info">Page ${safePage} of ${totalPages} (${items.length} ${escapeHTML(unitLabel)})</span>`;
+  paginationNav.innerHTML = html;
+
+  paginationNav.onclick = (e) => {
+    const btn = e.target instanceof Element ? e.target.closest('.pagination-btn') : null;
+    if (!btn || btn.disabled) return;
+    const next = parseInt(btn.dataset.page, 10);
+    if (!Number.isNaN(next) && next >= 1 && next <= totalPages && next !== safePage && onPageChange) {
+      onPageChange(next);
+    }
   };
-
-  card.innerHTML = `
-    <div class="video-thumbnail">
-      <img src="${escapeHTML(safeImageURL(currentFeaturedVideo.imageURL, 'eventImages/convocation.webp'))}" alt="${escapeHTML(currentFeaturedVideo.title)}" loading="lazy" decoding="async" />
-      <button type="button" id="watch-video-btn" class="play-button" aria-label="Play video highlights">▶</button>
-    </div>
-    <div class="video-news-copy">
-      <h3>${escapeHTML(currentFeaturedVideo.title)}</h3>
-      <p>${escapeHTML(currentFeaturedVideo.description || '')}</p>
-      <button type="button" id="watch-video-text">Watch Video &rarr;</button>
-    </div>
-  `;
-
-  const openVid = (trigger) => openNewsVideoModal(currentFeaturedVideo, trigger);
-  card.querySelector('#watch-video-btn')?.addEventListener('click', e => openVid(e.currentTarget));
-  card.querySelector('#watch-video-text')?.addEventListener('click', e => openVid(e.currentTarget));
 }
 
-function populateGazetteModal(featured = [], highlights = []) {
-  const linesEl = document.getElementById('gazette-lines');
-  if (!linesEl) return;
-  const entries = [...featured, ...highlights].slice(0, 6);
-  linesEl.innerHTML = entries.map(e => `<p>${escapeHTML(e.badgeText || '✦')} ${escapeHTML(e.title)}</p>`).join('');
+function renderArticlesSection() {
+  renderPaginatedCardGrid({
+    gridId: 'articles-grid',
+    paginationId: 'articles-pagination',
+    items: allArticles,
+    currentPage: currentArticlesPage,
+    perPage: ARTICLES_PER_PAGE,
+    buttonLabel: 'Read Article →',
+    emptyText: 'No articles published yet.',
+    unitLabel: 'articles',
+    onPageChange: (next) => {
+      currentArticlesPage = next;
+      renderArticlesSection();
+      scrollToId('articles');
+    }
+  });
+  initScrollAnimations();
+}
+
+function renderCommunityStoriesSection() {
+  renderPaginatedCardGrid({
+    gridId: 'community-stories-grid',
+    paginationId: 'community-stories-pagination',
+    items: communityStories,
+    currentPage: currentCommunityPage,
+    perPage: COMMUNITY_PER_PAGE,
+    buttonLabel: 'Read Story →',
+    emptyText: 'No alumni stories shared in Student Diaries yet. Sign in with your Alumni ID to share yours!',
+    unitLabel: 'stories',
+    onPageChange: (next) => {
+      currentCommunityPage = next;
+      renderCommunityStoriesSection();
+      scrollToId('student-diaries');
+    }
+  });
+  initScrollAnimations();
+}
+
+function hydrateYearbookCta(yearbookItems = []) {
+  const btn = document.getElementById('read-yearbook-btn');
+  if (!btn) return;
+  const customUrl = String(yearbookItems?.[0]?.externalUrl || yearbookItems?.[0]?.mediaUrl || '').trim();
+  if (/^(https?:\/\/|\/|assets\/)/i.test(customUrl)) {
+    btn.href = customUrl;
+  } else {
+    btn.href = 'assets/docs/giet-annual-yearbook.pdf';
+  }
 }
 
 /* =========================================================
@@ -521,7 +516,7 @@ function openReader(story, triggerEl = null) {
 
   const profileLink = authorUid && !String(authorUid).startsWith('staff')
     ? `<a href="profile.html?id=${encodeURIComponent(authorUid)}">View Author Profile →</a>`
-    : '<a href="directory.html">Explore Alumni Directory →</a>';
+    : '<a href="directory.html">Browse Alumni →</a>';
 
   body.innerHTML = `
     <article class="reader-content">
@@ -563,31 +558,8 @@ function openReader(story, triggerEl = null) {
   openAccessibleModal(modal, document.getElementById('close-reader-modal'), triggerEl);
 }
 
-function openNewsVideoModal(vid, triggerEl = null) {
-  const modal = document.getElementById('video-modal');
-  const container = document.getElementById('news-video-player-container');
-  const videoId = extractYouTubeId(vid?.embedId || vid?.mediaUrl) || 'kbz_m7rsxtg';
-  const clearPlayer = () => {
-    if (container) container.innerHTML = '';
-  };
-  if (container) {
-    container.innerHTML = `
-      <h3 id="news-video-modal-title" style="margin-bottom: 12px; font-family: var(--font-display); color: var(--text-heading-dark);">${escapeHTML(vid?.title || 'Campus Highlights')}</h3>
-      <div style="position: relative; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: 10px; overflow: hidden;">
-        <iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}?autoplay=1&rel=0&modestbranding=1" title="${escapeHTML(vid?.title || 'GIET Video')}" style="position: absolute; inset: 0; width: 100%; height: 100%; border: 0;" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
-      </div>
-    `;
-  }
-  openAccessibleModal(modal, {
-    initialFocusEl: document.getElementById('close-video-modal'),
-    triggerEl,
-    onClose: clearPlayer
-  });
-}
-
 function initStaticBindings() {
   document.getElementById('hero-explore-btn')?.addEventListener('click', () => scrollToId('featured-stories'));
-  document.getElementById('open-placement-directory')?.addEventListener('click', () => scrollToId('placements'));
 
   document.querySelectorAll('.filter-btn').forEach(button => {
     button.addEventListener('click', () => {
@@ -627,31 +599,100 @@ function initStaticBindings() {
 
   // Modals close bindings
   const readerModal = document.getElementById('reader-modal');
-  const videoModal = document.getElementById('video-modal');
-  const gazetteModal = document.getElementById('gazette-modal');
   const submitModal = document.getElementById('submit-story-modal');
+  const projectModal = document.getElementById('submit-project-modal');
 
   document.getElementById('close-reader-modal')?.addEventListener('click', () => closeAccessibleModal(readerModal));
-  document.getElementById('close-video-modal')?.addEventListener('click', () => {
-    const c = document.getElementById('news-video-player-container');
-    if (c) c.innerHTML = '';
-    closeAccessibleModal(videoModal);
-  });
-  document.getElementById('read-gazette-btn')?.addEventListener('click', e => openAccessibleModal(gazetteModal, document.getElementById('close-gazette-modal'), e.currentTarget));
-  document.getElementById('close-gazette-modal')?.addEventListener('click', () => closeAccessibleModal(gazetteModal));
-  document.getElementById('share-story-btn')?.addEventListener('click', e => openAccessibleModal(submitModal, document.getElementById('story-title'), e.currentTarget));
+  const shareBtn = document.getElementById('share-story-btn');
+  const shareDiaryBtn = document.getElementById('share-diary-btn');
+  const syncShareRole = (user) => {
+    const hide = Boolean(user?.isAdmin || user?.isSystemAccount);
+    [shareBtn, shareDiaryBtn].forEach(btn => {
+      if (btn) btn.style.display = hide ? 'none' : '';
+    });
+  };
+  syncShareRole(getCurrentUser());
+  onAuthStateChange(syncShareRole);
+
+  const openAlumniStoryModal = (e) => {
+    const user = getCurrentUser();
+    if (!user?.uid) {
+      showToast('Please sign in with your Alumni ID to share a story in Student Diaries.', 'info');
+      window.location.href = 'login.html?next=' + encodeURIComponent('news.html#submit');
+      return;
+    }
+    if (user.isAdmin || user.isSystemAccount) {
+      showToast('Only alumni accounts can add stories to Student Diaries.', 'warning');
+      return;
+    }
+    openAccessibleModal(submitModal, document.getElementById('story-title'), e.currentTarget);
+  };
+  shareBtn?.addEventListener('click', openAlumniStoryModal);
+  shareDiaryBtn?.addEventListener('click', openAlumniStoryModal);
   document.getElementById('close-submit-modal')?.addEventListener('click', () => closeAccessibleModal(submitModal));
 
-  [readerModal, videoModal, gazetteModal, submitModal].forEach(m => {
+  // Public Student Projects modal (open to ANY visitor, moderated by Admin/Super Admin)
+  document.getElementById('submit-project-open-btn')?.addEventListener('click', e => {
+    openAccessibleModal(projectModal, document.getElementById('project-title'), e.currentTarget);
+  });
+  document.getElementById('close-project-modal')?.addEventListener('click', () => closeAccessibleModal(projectModal));
+
+  [readerModal, submitModal, projectModal].forEach(m => {
     m?.addEventListener('click', e => {
-      if (e.target === m) {
-        if (m.id === 'video-modal') {
-          const c = document.getElementById('news-video-player-container');
-          if (c) c.innerHTML = '';
-        }
-        closeAccessibleModal(m);
-      }
+      if (e.target === m) closeAccessibleModal(m);
     });
+  });
+
+  // Live image preview + submit handler for public student projects
+  const projImgInput = document.getElementById('project-image');
+  const projImgPreview = document.getElementById('project-image-preview');
+  projImgInput?.addEventListener('input', () => {
+    const safeUrl = safeImageURL(projImgInput.value.trim(), '');
+    if (!safeUrl || !projImgPreview) {
+      if (projImgPreview) projImgPreview.innerHTML = '';
+      return;
+    }
+    projImgPreview.innerHTML = `<img src="${escapeHTML(safeUrl)}" alt="Project preview" />`;
+  });
+
+  const projectForm = document.getElementById('project-submission-form');
+  projectForm?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const title = document.getElementById('project-title')?.value.trim();
+    const category = document.getElementById('project-category')?.value || 'Innovation';
+    const department = document.getElementById('project-department')?.value || 'general';
+    const authorName = document.getElementById('project-author-name')?.value.trim();
+    const authorAffiliation = document.getElementById('project-author-affiliation')?.value.trim();
+    const imageURL = document.getElementById('project-image')?.value.trim();
+      const summary = document.getElementById('project-summary')?.value.trim();
+      const submitBtn = document.getElementById('submit-project-btn');
+
+      if (!title || !authorName || !summary) {
+        showToast('Please enter the project title, your name, and summary.', 'warning');
+        return;
+      }
+
+      try {
+        if (submitBtn) submitBtn.disabled = true;
+        await submitPublicProject({
+          title,
+          category,
+          badgeText: category,
+          department,
+          organizerOrRole: [authorName, authorAffiliation].filter(Boolean).join(' • '),
+          description: summary.slice(0, 500),
+          body: summary,
+          imageURL: imageURL || 'images/news/smart-bin-hackathon.webp'
+        });
+      projectForm.reset();
+      if (projImgPreview) projImgPreview.innerHTML = '';
+      closeAccessibleModal(projectModal);
+      showToast('Submitted! An Admin will review your project before it appears on the page.', 'success');
+    } catch (err) {
+      showToast(err.message || 'Unable to submit project right now.', 'danger');
+    } finally {
+      if (submitBtn) submitBtn.disabled = false;
+    }
   });
 
   // Word counter + Image preview + Submission form
@@ -693,19 +734,23 @@ function initStaticBindings() {
 
     try {
       if (btn) btn.disabled = true;
-      await createSubmission({
+      const saved = await createSubmission({
         title,
         category,
         excerpt: excerpt || title,
         imageURL: image || 'images/news/giet-tejas-startup-odisha.webp',
-        body,
-        authorUid: user?.uid || '',
-        authorName: user?.name || 'GIET Alumni Contributor'
+        body
       });
+      if (saved) {
+        communityStories.unshift(saved);
+        registerStoryMap([saved]);
+        currentCommunityPage = 1;
+        renderCommunityStoriesSection();
+      }
       subForm.reset();
       if (imgPreview) imgPreview.innerHTML = '';
       closeAccessibleModal(submitModal);
-      showToast('Story submitted to moderation queue!', 'success');
+      showToast('Story published to Student Diaries!', 'success');
     } catch (err) {
       showToast(err.message || 'Unable to submit story.', 'danger');
     } finally {
@@ -720,32 +765,42 @@ document.addEventListener('DOMContentLoaded', async () => {
   try {
     const res = await getPageContent('news');
     const bySection = res.bySection || {};
-    allStories = res.submissions || [];
-
     const featured = bySection.news_featured || [];
-    const essays = bySection.news_essay || [];
-    const projects = bySection.news_project || [];
-    const highlights = bySection.news_highlight || [];
+    const latestNews = bySection.news_latest || [];
+    allStories = latestNews;
+    allArticles = bySection.news_essay || [];
+    communityStories = (res.submissions || []).filter(s => s && s.status === 'approved');
+    const approvedProjects = (res.projectSubmissions || [])
+      .filter(p => p && p.status === 'approved')
+      .map(p => ({
+        id: p.id,
+        title: p.title,
+        category: p.category || 'Innovation',
+        badgeText: p.badgeText || p.category || 'Student Project',
+        description: p.description || p.body || '',
+        excerpt: p.description || p.body || '',
+        body: p.body || p.description || '',
+        imageURL: p.imageURL || 'images/news/smart-bin-hackathon.webp',
+        authorName: p.organizerOrRole || 'GIET Campus Innovator',
+        authorRole: p.department ? `${p.department} Department` : 'Student Projects & Highlights',
+        createdAt: p.createdAt
+      }));
+    const projects = [...approvedProjects, ...(bySection.news_project || [])];
     const spotlights = bySection.news_spotlight || [];
     const placements = bySection.placement || [];
-    const keyHighlights = bySection.key_highlight || [];
-    const timeline = bySection.timeline || [];
-    const videos = bySection.video || [];
+    const yearbooks = bySection.news_yearbook || [];
 
     allReadableMap.clear();
-    registerStoryMap([...allStories, ...featured, ...essays, ...projects, ...spotlights]);
+    registerStoryMap([...allStories, ...allArticles, ...communityStories, ...featured, ...projects, ...spotlights]);
 
     renderFeaturedStories(featured);
     renderPlacementSpotlightAndGrid(placements);
     renderStories();
-    renderStoryCardGrid('stories-essays-grid', essays, 'Read Article →');
+    renderArticlesSection();
+    renderCommunityStoriesSection();
     renderNewsSpotlight(spotlights);
     renderStoryCardGrid('breakthroughs-grid', projects, 'Read Summary →');
-    renderMilestones(highlights);
-    renderKeyHighlights(keyHighlights);
-    renderNewsVideoFeature(videos);
-    renderTimeline(timeline);
-    populateGazetteModal(featured, highlights);
+    hydrateYearbookCta(yearbooks);
   } catch (err) {
     console.error('Error hydrating news page from Turso:', err);
   }
@@ -754,7 +809,10 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   if (window.location.hash === '#submit') {
     setTimeout(() => {
-      document.getElementById('share-story-btn')?.click();
+      const user = getCurrentUser();
+      if (user?.uid && !user.isAdmin && !user.isSystemAccount) {
+        document.getElementById('share-story-btn')?.click();
+      }
     }, 300);
   }
 });

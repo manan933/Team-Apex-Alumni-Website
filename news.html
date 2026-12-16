@@ -29,13 +29,11 @@
   }
   </script>
 
-  <!-- Critical Asset Preload & Non-Blocking Google Fonts -->
+  <!-- Critical Asset Preload & Google Fonts -->
   <link rel="preload" as="image" href="images/news/education-excellence-award.webp" fetchpriority="high" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@700;800&family=Plus+Jakarta+Sans:wght@600;700&display=swap" />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@700;800&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
-  <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@700;800&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet" /></noscript>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <!-- PWA Manifest & Meta Tags -->
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#0B192C" />
@@ -173,7 +171,7 @@
           Campus Milestones
         </button>
         <button type="button" class="filter-btn" data-category="Events">
-          Reunions & Events
+          Events
         </button>
         <button type="button" class="filter-btn" data-category="Startups">
           Startups & Ventures
@@ -236,9 +234,9 @@
           </div>
         </div>
         <div class="recruiter-tags" id="recruiter-tags-list"></div>
-        <button type="button" id="open-placement-directory">
-          View Complete Placement Directory ↓
-        </button>
+        <a href="directory.html" id="open-placement-directory">
+          Browse Alumni Directory &rarr;
+        </a>
       </div>
       <div class="placement-highlight-card" id="placement-highlight-card">
         <!-- Populated dynamically from Turso placement items -->
@@ -307,113 +305,71 @@
     </section>
 
     <!-- =====================================================
-         STORIES & ESSAYS
+         ARTICLES (Superadmin & Admin managed + Pagination)
     ====================================================== -->
-    <section class="news-section image-story-section" id="stories-essays">
+    <section class="news-section image-story-section" id="articles">
       <div class="section-heading">
         <div class="heading-title-group">
-          <h2>Stories & Essays</h2>
+          <h2>Articles</h2>
         </div>
       </div>
-      <div class="image-story-grid" id="stories-essays-grid"></div>
+      <div class="image-story-grid" id="articles-grid"></div>
+      <nav class="news-pagination articles-pagination" id="articles-pagination" aria-label="Articles pagination"></nav>
     </section>
 
     <!-- =====================================================
-         ALUMNI SPOTLIGHT
+         STUDENT DIARIES (Shakti Spotlight + Alumni Stories)
     ====================================================== -->
-    <section class="spotlight-section" id="alumni-spotlight"></section>
+    <section class="news-section image-story-section student-diaries-section" id="student-diaries">
+      <div class="section-heading">
+        <div class="heading-title-group">
+          <h2>Student Diaries</h2>
+          <p class="heading-description">Memories, milestones, and stories shared by GIET alumni.</p>
+        </div>
+        <button type="button" id="share-diary-btn" class="share-story-btn">
+          + Share Story
+        </button>
+      </div>
+      <div class="spotlight-section" id="alumni-spotlight"></div>
+      <div class="image-story-grid student-diaries-grid" id="community-stories-grid"></div>
+      <nav class="news-pagination articles-pagination" id="community-stories-pagination" aria-label="Student diaries pagination"></nav>
+    </section>
 
     <!-- =====================================================
-         BREAKTHROUGHS
+         STUDENT PROJECTS & HIGHLIGHTS
     ====================================================== -->
     <section class="news-section image-story-section" id="breakthroughs">
       <div class="section-heading">
         <div class="heading-title-group">
           <h2>Student Projects &amp; Highlights</h2>
+          <p class="heading-description">Campus innovations, prototypes, and student highlights reviewed by administration.</p>
         </div>
+        <button type="button" id="submit-project-open-btn" class="share-story-btn">
+          + Submit Student Project
+        </button>
       </div>
       <div class="image-story-grid" id="breakthroughs-grid"></div>
     </section>
 
     <!-- =====================================================
-         CAMPUS MILESTONES
+         GIET ANNUAL YEARBOOK
     ====================================================== -->
-    <section class="news-section milestones-section" id="campus-milestones">
-      <div class="section-heading">
-        <div class="heading-title-group">
-          <h2>Campus Highlights</h2>
-        </div>
-      </div>
-      <div class="milestone-grid" id="milestones-grid"></div>
-    </section>
-
-    <!-- =====================================================
-         THIS WEEK
-    ====================================================== -->
-    <section class="weekly-news-section">
-      <div class="section-heading">
-        <div class="heading-title-group">
-          <h2>Key Highlights</h2>
-        </div>
-      </div>
-      <div class="weekly-grid" id="weekly-highlights-grid"></div>
-    </section>
-
-    <!-- =====================================================
-         DIGITAL GAZETTE
-    ====================================================== -->
-    <section class="gazette-section">
+    <section class="gazette-section" id="annual-yearbook">
       <div class="gazette-cover">
         <div class="gazette-cover-main">
-          <span>GIET ALUMNI GAZETTE · 2026</span>
           <h2>
-            Stories from campus
-            <em>and beyond.</em>
+            Read the GIET Annual Yearbook.
           </h2>
-          <p>
-            A digest of recent university awards, student hackathons, convocation schedules, and alumni career stories.
-          </p>
         </div>
-        <button type="button" id="read-gazette-btn">
-          📖 View Gazette Summary
-        </button>
+        <a
+          href="assets/docs/giet-annual-yearbook.pdf"
+          target="_blank"
+          rel="noopener noreferrer"
+          id="read-yearbook-btn"
+        >
+          Read the GIET Annual Yearbook &rarr;
+        </a>
       </div>
-    </section>
-
-    <!-- =====================================================
-         NEWS + VIDEO
-    ====================================================== -->
-    <section class="news-section media-section">
-      <div class="section-heading">
-        <div class="heading-title-group">
-          <h2>Campus Video Highlight</h2>
-        </div>
-      </div>
-      <article class="video-news-card" id="news-video-feature"></article>
-    </section>
-
-    <!-- =====================================================
-         ALUMNI TIMELINE
-    ====================================================== -->
-    <section class="timeline-section">
-      <div class="section-heading">
-        <div class="heading-title-group">
-          <h2>Recent Campus Timeline</h2>
-        </div>
-      </div>
-      <div class="timeline" id="campus-timeline-list"></div>
-    </section>
-
-    <!-- =====================================================
-         PLACEMENT DIRECTORY (PERMANENTLY VISIBLE & HYDRATED)
-    ====================================================== -->
-    <section id="placements" class="placement-directory">
-      <div class="section-heading">
-        <div class="heading-title-group">
-          <h2>Recent Placements Directory</h2>
-        </div>
-      </div>
-      <div id="placement-grid" class="placement-grid"></div>
     </section>
 
   </main>
@@ -443,53 +399,7 @@
   </div>
 
   <!-- =====================================================
-       VIDEO MODAL
-  ====================================================== -->
-  <div
-    id="video-modal"
-    class="modal-overlay"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="news-video-modal-title"
-    aria-hidden="true"
-  >
-    <div class="video-modal">
-      <button type="button" id="close-video-modal" class="modal-close" aria-label="Close video player">
-        ×
-      </button>
-      <div id="news-video-player-container">
-        <h3 id="news-video-modal-title">Alumni Conclave 2026 — Official Highlights</h3>
-      </div>
-    </div>
-  </div>
-
-  <!-- =====================================================
-       GAZETTE MODAL
-  ====================================================== -->
-  <div
-    id="gazette-modal"
-    class="modal-overlay"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="gazette-modal-title"
-    aria-hidden="true"
-  >
-    <div class="gazette-modal">
-      <button type="button" id="close-gazette-modal" class="modal-close" aria-label="Close gazette view">
-        ×
-      </button>
-      <div class="gazette-reader">
-        <span>GIET ALUMNI GAZETTE · 2026</span>
-        <h2 id="gazette-modal-title">
-          News &amp; Campus Digest
-        </h2>
-        <div class="gazette-lines" id="gazette-lines"></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- =====================================================
-       SUBMISSION MODAL
+       SUBMISSION MODAL (STUDENT DIARIES — ALUMNI ONLY)
   ====================================================== -->
   <div
     id="submit-story-modal"
@@ -534,8 +444,8 @@
             <option value="Startups">Startups & Ventures</option>
             <option value="Research">Research & Tech</option>
             <option value="Awards">Honor & Awards</option>
-            <option value="Events">Reunions & Events</option>
-            <option value="Story">Stories & Essays</option>
+            <option value="Events">Events</option>
+            <option value="Story">Articles</option>
           </select>
         </label>
         <label>
@@ -574,7 +484,123 @@
           class="submit-story-button"
           id="submit-story-btn"
         >
-          Submit Story to Gazette
+          Publish Story to Student Diaries
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- =====================================================
+       PUBLIC STUDENT PROJECT MODAL (ANY VISITOR + MODERATION)
+  ====================================================== -->
+  <div
+    id="submit-project-modal"
+    class="modal-overlay"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="submit-project-modal-title"
+    aria-hidden="true"
+  >
+    <div class="submit-modal">
+      <button
+        type="button"
+        id="close-project-modal"
+        class="modal-close"
+        aria-label="Close student project submission"
+      >
+        ×
+      </button>
+      <div class="submit-header">
+        <h2 id="submit-project-modal-title">Submit Student Project &amp; Highlight</h2>
+        <p>
+          Open to all visitors, students, and alumni. Approved entries appear under Student Projects &amp; Highlights after Admin review.
+        </p>
+      </div>
+      <form id="project-submission-form">
+        <label>
+          Project / Highlight Title
+          <input
+            type="text"
+            id="project-title"
+            placeholder="e.g., Autonomous Solar Rover or National Hackathon Finalist"
+            maxlength="180"
+            required
+          >
+        </label>
+        <label>
+          Category
+          <select id="project-category" required>
+            <option value="Innovation">Innovation</option>
+            <option value="Robotics">Robotics &amp; Hardware</option>
+            <option value="AI &amp; Software">AI &amp; Software</option>
+            <option value="Research">Research</option>
+            <option value="Sustainability">Sustainability</option>
+            <option value="Campus Highlight">Campus Highlight</option>
+          </select>
+        </label>
+        <label>
+          Department
+          <select id="project-department">
+            <option value="">All / Campus-Wide</option>
+            <option value="CSE">Computer Science &amp; Engineering (CSE)</option>
+            <option value="IT">Information Technology (IT)</option>
+            <option value="ECE">Electronics &amp; Communication (ECE)</option>
+            <option value="EE">Electrical &amp; Electronics (EE / EEE)</option>
+            <option value="MECH">Mechanical Engineering (MECH)</option>
+            <option value="CIVIL">Civil Engineering (CIVIL)</option>
+            <option value="CHEM">Chemical Engineering &amp; PCPR</option>
+            <option value="BIOTECH">Biotechnology &amp; Life Sciences</option>
+            <option value="AGRI">Agriculture &amp; Agricultural Engg</option>
+            <option value="META">Metallurgical Engineering (META)</option>
+            <option value="MGMT">Management Studies (MBA / BBA)</option>
+            <option value="MCA">Computer Applications (MCA / BCA)</option>
+            <option value="BSH">Basic Sciences &amp; Humanities</option>
+          </select>
+        </label>
+        <label>
+          Your Name
+          <input
+            type="text"
+            id="project-author-name"
+            placeholder="e.g., Priya Panda or Team Apex"
+            maxlength="120"
+            required
+          >
+        </label>
+        <label>
+          Batch / Affiliation (Optional)
+          <input
+            type="text"
+            id="project-author-affiliation"
+            placeholder="e.g., B.Tech CSE '26, Faculty, or Campus Visitor"
+            maxlength="120"
+          >
+        </label>
+        <label>
+          Cover Image URL (Optional)
+          <input
+            type="text"
+            id="project-image"
+            placeholder="e.g., https://... or images/news/smart-bin-hackathon.webp"
+          >
+        </label>
+        <div id="project-image-preview" class="story-image-preview"></div>
+        <label>
+          Project Summary &amp; Details
+          <textarea
+            id="project-summary"
+            rows="5"
+            placeholder="Describe what you built, its impact, or the highlight achievement..."
+            maxlength="2500"
+            required
+          ></textarea>
+        </label>
+        <button
+          type="submit"
+          class="submit-story-button"
+          id="submit-project-btn"
+        >
+          Submit for Admin Review
         </button>
       </form>
     </div>

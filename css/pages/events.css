@@ -104,8 +104,7 @@
 }
 
 .event-card:hover {
-  transform: translateY(-4px);
-  box-shadow: var(--shadow-lg);
+  box-shadow: var(--shadow-md);
   border-color: var(--color-border-warm);
 }
 
@@ -123,11 +122,6 @@
   height: 100%;
   object-fit: cover;
   display: block;
-  transition: transform 0.4s ease;
-}
-
-.event-card:hover .event-card-img {
-  transform: scale(1.05);
 }
 
 /* Floating Badges over Photo */
@@ -465,7 +459,6 @@
 
 .modal-close-btn:hover {
   background-color: rgba(11, 25, 44, 0.98);
-  transform: scale(1.06);
 }
 
 .modal-close-btn:focus-visible {

@@ -10,12 +10,15 @@ import {
   ensureSchema,
   serializeAlumnus,
   serializeContentItem,
-  serializeSubmission
+  serializeSubmission,
+  serializeProjectSubmission
 } from '../lib/db.mjs';
-import { resolveDepartmentForAlumnus, normalizeDepartmentKey, ROLE_DEPT_ADMIN } from '../lib/departments.mjs';
+import { resolveDepartmentForAlumnus, normalizeDepartmentKey, ROLE_ALUMNI } from '../lib/departments.mjs';
 import {
   getVerifiedSession,
   verifySameOrigin,
+  hashClientIp,
+  consumeRateLimitSlot,
   readJsonBody,
   sendJson,
   sanitizeText,
@@ -23,8 +26,8 @@ import {
 } from '../lib/security.mjs';
 
 const PAGE_SECTIONS = {
-  home: ['home_stat', 'home_ticker', 'home_voice', 'home_hub', 'home_giving', 'video'],
-  news: ['news_featured', 'news_essay', 'news_project', 'news_highlight', 'news_spotlight', 'placement', 'key_highlight', 'timeline', 'video'],
+  home: ['home_stat', 'home_ticker', 'home_voice', 'home_hub', 'home_giving', 'video', 'news_featured', 'news_latest'],
+  news: ['news_featured', 'news_latest', 'news_essay', 'news_project', 'news_spotlight', 'news_yearbook', 'placement'],
   events: ['event_past', 'event_upcoming'],
   videos: ['video'],
   donate: ['donor']
@@ -103,9 +106,17 @@ export default async function handler(req, res) {
         payload.submissions = subRs.rows.map(serializeSubmission);
       }
 
+      if (!page || page === 'all' || page === 'news') {
+        const projRs = await db.execute({
+          sql: "SELECT * FROM project_submissions WHERE status = 'approved' ORDER BY COALESCE(reviewed_at, created_at) DESC, created_at DESC",
+          args: []
+        });
+        payload.projectSubmissions = projRs.rows.map(serializeProjectSubmission);
+      }
+
       if (!page || page === 'all' || page === 'home') {
         const [alumniRs, donorCountRs, countRs, cityCountRs] = await db.batch([
-          { sql: "SELECT * FROM alumni WHERE COALESCE(is_system_account, 0) = 0 ORDER BY featured DESC, profile_complete DESC, (photo_url != '') DESC, grad_year DESC, name ASC LIMIT 25", args: [] },
+          { sql: "SELECT * FROM alumni WHERE featured = 1 AND COALESCE(is_system_account, 0) = 0 ORDER BY profile_complete DESC, (photo_url != '') DESC, grad_year DESC, name ASC", args: [] },
           { sql: "SELECT COUNT(*) AS cnt FROM content_items WHERE section = 'donor'", args: [] },
           { sql: 'SELECT COUNT(*) AS total FROM alumni WHERE COALESCE(is_system_account, 0) = 0', args: [] },
           { sql: "SELECT COUNT(DISTINCT LOWER(TRIM(city))) AS cnt FROM alumni WHERE city != '' AND COALESCE(is_system_account, 0) = 0", args: [] }
@@ -163,6 +174,13 @@ export default async function handler(req, res) {
       const session = await getVerifiedSession(req, db);
 
       if (type === 'submission') {
+        if (!session?.uid) {
+          return sendJson(res, 401, { error: 'Please sign in with your Alumni account to share a story.' });
+        }
+        if (session.role !== ROLE_ALUMNI || session.isAdmin) {
+          return sendJson(res, 403, { error: 'Only alumni accounts can add stories via Share Your Story. Administrators publish via News & Articles.' });
+        }
+
         const title = sanitizeText(body.title, 220);
         const category = sanitizeText(body.category, 80) || 'Campus';
         const excerpt = sanitizeText(body.excerpt, 500) || title;
@@ -173,28 +191,17 @@ export default async function handler(req, res) {
           return sendJson(res, 400, { error: 'Title and story body are required.' });
         }
 
-        let authorName = sanitizeText(body.authorName, 140) || 'GIET Alumni Contributor';
-        let authorUid = session?.uid || sanitizeText(body.authorUid, 120) || '';
-        let authorRole = sanitizeText(body.authorRole, 120) || 'Alumni Contributor';
-        let department = normalizeDepartmentKey(body.department || '');
-
-        if (session?.uid) {
-          if (session.role === ROLE_DEPT_ADMIN && session.adminDept) {
-            department = session.adminDept;
-          }
-          const authRs = await db.execute({
-            sql: 'SELECT name, job_title, company, grad_year, degree, branch, roll_no FROM alumni WHERE uid = ? LIMIT 1',
-            args: [session.uid]
-          });
-          if (authRs.rows.length) {
-            const a = authRs.rows[0];
-            authorName = a.grad_year ? `${a.name} ('${String(a.grad_year).slice(-2)})` : a.name;
-            authorRole = [a.job_title, a.company].filter(Boolean).join(', ') || 'GIET Alumnus';
-            if (!department) {
-              department = resolveDepartmentForAlumnus(a.degree, a.branch, a.roll_no);
-            }
-          }
-        }
+        const authRs = await db.execute({
+          sql: 'SELECT name, job_title, company, grad_year, degree, branch, roll_no FROM alumni WHERE uid = ? LIMIT 1',
+          args: [session.uid]
+        });
+        const a = authRs.rows[0] || {};
+        const authorName = a.name
+          ? (a.grad_year ? `${a.name} ('${String(a.grad_year).slice(-2)})` : a.name)
+          : (session.name || 'GIET Alumni Contributor');
+        const authorUid = session.uid;
+        const authorRole = [a.job_title, a.company].filter(Boolean).join(', ') || 'GIET Alumnus';
+        const department = resolveDepartmentForAlumnus(a.degree, a.branch, a.roll_no) || normalizeDepartmentKey(body.department || '');
 
         const id = `story-${Date.now()}`;
         const createdAt = new Date().toISOString();
@@ -202,18 +209,109 @@ export default async function handler(req, res) {
         await db.execute({
           sql: `INSERT INTO submissions (
             id, title, category, excerpt, body, image_url, author_name, author_uid, author_role, department, created_by_uid, status, created_at
-          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?)`,
-          args: [id, title, category, excerpt, storyBody, imageUrl, authorName, authorUid, authorRole, department, session?.uid || '', createdAt]
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'approved', ?)`,
+          args: [id, title, category, excerpt, storyBody, imageUrl, authorName, authorUid, authorRole, department, session.uid, createdAt]
         });
 
         return sendJson(res, 201, {
           submission: {
             id, title, category, excerpt, body: storyBody,
             imageURL: imageUrl, authorName, authorUid, authorRole,
-            department, createdByUid: session?.uid || '',
-            status: 'pending', createdAt
+            department, createdByUid: session.uid,
+            status: 'approved', createdAt
           }
         });
+      }
+
+      if (type === 'project') {
+        const ipHash = hashClientIp(req);
+        const rl = await consumeRateLimitSlot(db, `proj-submit:${ipHash}`, {
+          maxAttempts: 10,
+          windowSec: 900,
+          blockSec: 900
+        });
+        if (rl.blocked) {
+          return sendJson(res, 429, { error: 'Too many project submissions from this network. Please wait a few minutes and try again.' });
+        }
+
+        const title = sanitizeText(body.title, 220);
+        const category = sanitizeText(body.category, 80) || 'Innovation';
+        const badgeText = sanitizeText(body.badgeText || category, 80);
+        const organizerOrRole = sanitizeText(
+          body.organizerOrRole || [body.authorName, body.authorAffiliation].filter(Boolean).join(' • '),
+          180
+        );
+        const submitterEmail = sanitizeText(body.submitterEmail, 200).toLowerCase();
+        const fullBody = sanitizeText(body.body || body.summary || body.description, 8000);
+        const description = sanitizeText(body.description || body.summary || fullBody, 500);
+        const imageUrl = sanitizeImageUrl(body.imageURL || body.image) || 'images/news/smart-bin-hackathon.webp';
+        const department = normalizeDepartmentKey(body.department || '');
+
+        if (!title || !organizerOrRole || !fullBody) {
+          return sendJson(res, 400, { error: 'Project title, your name, and summary details are required.' });
+        }
+
+        const id = `proj-${Date.now()}-${Math.floor(100 + Math.random() * 900)}`;
+        const createdAt = new Date().toISOString();
+
+        await db.execute({
+          sql: `INSERT INTO project_submissions (
+            id, title, badge_text, category, organizer_or_role, submitter_email,
+            description, body, image_url, department, status, created_at
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?)`,
+          args: [id, title, badgeText, category, organizerOrRole, submitterEmail, description, fullBody, imageUrl, department, createdAt]
+        });
+
+        const saved = await db.execute({ sql: 'SELECT * FROM project_submissions WHERE id = ? LIMIT 1', args: [id] });
+        return sendJson(res, 201, { project: serializeProjectSubmission(saved.rows[0]) });
+      }
+
+      if (type === 'voice') {
+        if (!session?.uid) {
+          return sendJson(res, 401, { error: 'Please sign in with your Alumni account to add a reflection.' });
+        }
+        if (session.role !== ROLE_ALUMNI || session.isAdmin) {
+          return sendJson(res, 403, { error: 'Only alumni accounts can add to Forever Connected. Administrators have remove-only moderation access.' });
+        }
+
+        const quote = sanitizeText(body.quote ?? body.body ?? body.description, 600);
+        const customLocation = sanitizeText(body.location, 120);
+        if (!quote || quote.length < 10) {
+          return sendJson(res, 400, { error: 'Please enter a reflection of at least 10 characters.' });
+        }
+
+        const authRs = await db.execute({
+          sql: 'SELECT name, grad_year, job_title, company, city, country, photo_url, degree, branch, roll_no FROM alumni WHERE uid = ? LIMIT 1',
+          args: [session.uid]
+        });
+        if (!authRs.rows.length) {
+          return sendJson(res, 404, { error: 'Alumni profile not found.' });
+        }
+        const a = authRs.rows[0];
+        const title = a.name || session.name || 'GIET Alumnus';
+        const subtitle = [
+          a.grad_year ? `Class of '${String(a.grad_year).slice(-2)}` : '',
+          a.job_title,
+          a.company
+        ].filter(Boolean).join(' • ') || 'GIET University Alumnus';
+        const location = customLocation || [a.city, a.country].filter(Boolean).join(', ') || 'GIET Alumni Network';
+        const imageUrl = sanitizeImageUrl(a.photo_url || '');
+        const externalUrl = `profile.html?id=${encodeURIComponent(session.uid)}`;
+        const department = resolveDepartmentForAlumnus(a.degree, a.branch, a.roll_no);
+
+        const id = `voice-${Date.now()}`;
+        const now = new Date().toISOString();
+
+        await db.execute({
+          sql: `INSERT INTO content_items (
+            id, section, sort_order, title, subtitle, location, description, body,
+            image_url, external_url, verified, department, created_by_uid, created_at, updated_at
+          ) VALUES (?, 'home_voice', 1, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?, ?, ?)`,
+          args: [id, title, subtitle, location, quote, quote, imageUrl, externalUrl, department, session.uid, now, now]
+        });
+
+        const saved = await db.execute({ sql: 'SELECT * FROM content_items WHERE id = ? LIMIT 1', args: [id] });
+        return sendJson(res, 201, { voice: serializeContentItem(saved.rows[0]) });
       }
 
       if (type === 'donation') {

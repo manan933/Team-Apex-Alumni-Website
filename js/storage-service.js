@@ -28,7 +28,7 @@ async function apiJson(url, options = {}) {
    ALUMNI PROFILES & PHOTO UPLOAD
    -------------------------------------------------------------------------- */
 
-export async function getAlumniPage(filters = {}) {
+export async function getAlumniPage(filters = {}, options = {}) {
   const params = new URLSearchParams();
   Object.entries(filters || {}).forEach(([k, v]) => {
     if (v !== undefined && v !== null && String(v).trim() !== '') {
@@ -36,7 +36,7 @@ export async function getAlumniPage(filters = {}) {
     }
   });
   const qs = params.toString() ? `?${params.toString()}` : '';
-  return apiJson(`/api/alumni${qs}`);
+  return apiJson(`/api/alumni${qs}`, options?.signal ? { signal: options.signal } : {});
 }
 
 export async function getAlumni(filters = {}) {
@@ -144,6 +144,22 @@ export async function createSubmission(submission) {
     body: JSON.stringify(submission)
   });
   return data.submission;
+}
+
+export async function submitPublicProject(project) {
+  const data = await apiJson('/api/content?type=project', {
+    method: 'POST',
+    body: JSON.stringify(project)
+  });
+  return data.project;
+}
+
+export async function createVoice(voice) {
+  const data = await apiJson('/api/content?type=voice', {
+    method: 'POST',
+    body: JSON.stringify(voice)
+  });
+  return data.voice;
 }
 
 export async function createDonation(donation) {

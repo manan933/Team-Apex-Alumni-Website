@@ -9,12 +9,10 @@
 main,
 .modal-overlay,
 .news-toast {
-  /* Typography Scale with Safe Fallbacks (Outfit Display/Stats + Plus Jakarta Sans Headings/CTA + Inter Body/Chips) */
-  --font-display: var(--font-display, 'Outfit', 'Plus Jakarta Sans', sans-serif);
-  --font-heading: var(--font-heading, 'Plus Jakarta Sans', 'Inter', sans-serif);
-  --font-ui: var(--font-sans, 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif);
-  --font-label: var(--font-sans, 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif);
-  --font-crest: var(--font-display, 'Outfit', 'Plus Jakarta Sans', sans-serif);
+  /* Editorial Gazette Token Aliases (inherit --font-display / --font-heading cleanly from :root in tokens.css) */
+  --font-ui: var(--font-sans);
+  --font-label: var(--font-sans);
+  --font-crest: var(--font-display);
 
   /* Surface & Background Colors */
   --bg-page: #FAF8F4;              /* Institutional Warm Ivory Cream */
@@ -155,21 +153,8 @@ textarea:focus-visible {
   }
 }
 
-@keyframes heroGlowPulse {
-  0%, 100% {
-    box-shadow: 0 8px 24px rgba(251, 191, 36, 0.35);
-  }
-  50% {
-    box-shadow: 0 12px 32px rgba(251, 191, 36, 0.6);
-  }
-}
-
 .animate-enter {
   animation: heroFadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-.hero-scroll-btn {
-  animation: heroGlowPulse 3s infinite ease-in-out;
 }
 
 /* ---------------------------------------------------------
@@ -388,13 +373,11 @@ textarea:focus-visible {
   align-items: center;
   justify-content: center;
   text-decoration: none;
-  box-shadow: 0 8px 24px rgba(251, 191, 36, 0.35);
+  box-shadow: var(--shadow-sm);
 }
 
 .hero-scroll-btn:hover {
   background: #FCD34D;
-  transform: translateY(-3px) scale(1.02);
-  box-shadow: 0 12px 30px rgba(251, 191, 36, 0.5);
 }
 
 .hero-stats-strip {
@@ -561,8 +544,6 @@ textarea:focus-visible {
 .filter-btn:hover {
   border-color: var(--gold-rich);
   color: var(--gold-rich);
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-sm);
 }
 
 .filter-btn.active {
@@ -593,8 +574,6 @@ textarea:focus-visible {
 .share-story-btn:hover {
   background: var(--bg-navy-dark);
   border-color: var(--gold-bright);
-  transform: translateY(-2px);
-  box-shadow: 0 6px 16px rgba(11, 25, 44, 0.25);
 }
 
 /* ---------------------------------------------------------
@@ -613,12 +592,6 @@ textarea:focus-visible {
   cursor: pointer;
   background: var(--bg-navy);
   box-shadow: var(--shadow-md);
-  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s ease;
-}
-
-.featured-main:hover {
-  transform: translateY(-6px);
-  box-shadow: var(--shadow-lg);
 }
 
 .featured-image {
@@ -632,11 +605,6 @@ textarea:focus-visible {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.featured-main:hover .featured-image img {
-  transform: scale(1.04);
 }
 
 .slide-overlay {
@@ -722,20 +690,10 @@ textarea:focus-visible {
   transition: transform 0.35s ease, box-shadow 0.35s ease;
 }
 
-.featured-small:hover {
-  transform: translateY(-4px);
-  box-shadow: var(--shadow-hover);
-}
-
 .featured-small img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.5s ease;
-}
-
-.featured-small:hover img {
-  transform: scale(1.06);
 }
 
 .small-overlay {
@@ -871,7 +829,6 @@ textarea:focus-visible {
 
 #open-placement-directory:hover {
   background: #182C48;
-  transform: translateY(-2px);
   box-shadow: var(--shadow-md);
 }
 
@@ -881,11 +838,6 @@ textarea:focus-visible {
   overflow: hidden;
   box-shadow: var(--shadow-lg);
   border: 1px solid var(--border-card);
-  transition: transform 0.35s ease;
-}
-
-.placement-highlight-card:hover {
-  transform: translateY(-5px);
 }
 
 .placement-highlight-image {
@@ -1013,8 +965,6 @@ textarea:focus-visible {
 .pagination-btn:hover:not(:disabled):not(.active) {
   border-color: var(--gold-rich);
   color: var(--gold-rich);
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-md);
 }
 
 .pagination-btn.active {
@@ -1082,12 +1032,10 @@ textarea:focus-visible {
   display: flex;
   flex-direction: column;
   cursor: pointer;
-  transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: border-color 0.2s ease;
 }
 
 .news-card:hover {
-  transform: translateY(-6px);
-  box-shadow: var(--shadow-hover);
   border-color: #D1C7B7;
 }
 
@@ -1101,11 +1049,6 @@ textarea:focus-visible {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.6s ease;
-}
-
-.news-card:hover .news-card-image img {
-  transform: scale(1.07);
 }
 
 .news-card-content {
@@ -1243,12 +1186,11 @@ textarea:focus-visible {
   display: flex;
   flex-direction: column;
   cursor: pointer;
-  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s ease;
+  transition: box-shadow 0.25s ease, border-color 0.25s ease;
 }
 
-.image-story-card:hover {
-  transform: translateY(-6px);
-  box-shadow: var(--shadow-hover);
+.articles-pagination {
+  margin-top: 28px;
 }
 
 .image-story-image {
@@ -1260,11 +1202,6 @@ textarea:focus-visible {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.6s ease;
-}
-
-.image-story-card:hover .image-story-image img {
-  transform: scale(1.06);
 }
 
 .card-badge {
@@ -1345,6 +1282,10 @@ textarea:focus-visible {
 /* ---------------------------------------------------------
    ALUMNI SPOTLIGHT SECTION
 --------------------------------------------------------- */
+.section-heading .share-story-btn {
+  align-self: center;
+}
+
 .spotlight-section {
   max-width: 1280px;
   margin: 50px auto;
@@ -1353,6 +1294,12 @@ textarea:focus-visible {
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
   gap: 54px;
   align-items: center;
+}
+
+.student-diaries-section .spotlight-section {
+  max-width: 100%;
+  margin: 0 0 44px;
+  padding: 0;
 }
 
 .spotlight-image {
@@ -1457,7 +1404,6 @@ textarea:focus-visible {
 
 .spotlight-button:hover {
   background: #182C48;
-  transform: translateY(-2px);
 }
 
 /* ---------------------------------------------------------
@@ -1478,11 +1424,6 @@ textarea:focus-visible {
   transition: transform 0.35s ease, box-shadow 0.35s ease;
 }
 
-.milestone-card:hover {
-  transform: translateY(-5px);
-  box-shadow: var(--shadow-md);
-}
-
 .milestone-image {
   position: relative;
   height: 210px;
@@ -1492,11 +1433,6 @@ textarea:focus-visible {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.6s ease;
-}
-
-.milestone-card:hover .milestone-image img {
-  transform: scale(1.05);
 }
 
 .milestone-content {
@@ -1556,9 +1492,7 @@ textarea:focus-visible {
 }
 
 .weekly-item:hover {
-  transform: translateY(-5px);
   border-color: var(--gold-rich);
-  box-shadow: var(--shadow-md);
 }
 
 .weekly-item span {
@@ -1626,27 +1560,13 @@ textarea:focus-visible {
 .gazette-cover-main h2 {
   font-family: var(--font-display);
   color: #FFFFFF;
-  font-size: clamp(2.2rem, 4.4vw, 3.5rem);
+  font-size: clamp(2rem, 4vw, 3.1rem);
   font-weight: 400;
-  margin: 0 0 16px;
+  margin: 0 0 28px;
   letter-spacing: -0.03em;
 }
 
-.gazette-cover-main h2 em {
-  color: var(--gold-bright);
-  font-style: italic;
-}
-
-.gazette-cover-main p {
-  font-family: var(--font-ui);
-  color: var(--text-body-light);
-  font-size: 1.08rem;
-  max-width: 640px;
-  margin: 0 auto 32px;
-  line-height: 1.6;
-}
-
-#read-gazette-btn {
+#read-yearbook-btn {
   font-family: var(--font-label);
   background: var(--gold-bright);
   color: var(--bg-navy);
@@ -1654,16 +1574,20 @@ textarea:focus-visible {
   font-size: 0.98rem;
   padding: 14px 34px;
   border-radius: var(--radius-full);
-  box-shadow: 0 8px 22px rgba(251, 191, 36, 0.35);
+  box-shadow: var(--shadow-sm);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   text-decoration: none;
 }
 
-#read-gazette-btn:hover {
+#read-yearbook-btn:hover {
   background: #FCD34D;
-  transform: translateY(-2px) scale(1.02);
+}
+
+.gazette-cover-main h2 em {
+  color: var(--gold-bright);
+  font-style: italic;
 }
 
 /* ---------------------------------------------------------
@@ -1709,7 +1633,6 @@ textarea:focus-visible {
 }
 
 .play-button:hover {
-  transform: translate(-50%, -50%) scale(1.1);
   background: var(--bg-navy);
 }
 
@@ -1861,11 +1784,6 @@ textarea:focus-visible {
   transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
 
-.placement-card:hover {
-  transform: translateY(-5px);
-  box-shadow: var(--shadow-hover);
-}
-
 .placement-card-image {
   height: 210px;
   overflow: hidden;
@@ -1876,11 +1794,6 @@ textarea:focus-visible {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.5s ease;
-}
-
-.placement-card:hover .placement-card-image img {
-  transform: scale(1.05);
 }
 
 .placement-card-content {
@@ -2254,7 +2167,6 @@ textarea:focus-visible {
 
 .submit-story-button:hover {
   background: var(--bg-navy-dark);
-  transform: translateY(-2px);
 }
 
 /* ---------------------------------------------------------

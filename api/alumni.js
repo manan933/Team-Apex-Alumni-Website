@@ -22,6 +22,20 @@ import {
   sanitizeImageUrl
 } from '../lib/security.mjs';
 
+const DIRECTORY_SELECT_COLS = `
+  uid, roll_no, email, personal_email, phone, grad_year, batch_label, degree, branch,
+  verified, featured, is_admin, role, admin_dept, is_system_account, is_active,
+  profile_complete, photo_url, headline, job_title, company, industry, city, country,
+  experience_years, bio, skills_json, achievements_json, career_history_json, higher_studies_json,
+  campus_clubs, linkedin, github, website, twitter, instagram,
+  show_phone, show_email, open_to_mentor, open_to_hire, open_to_speak,
+  extra_json, created_at, updated_at
+`;
+
+const FACETS_TTL_MS = 3 * 60 * 1000;
+let cachedFacets = null;
+let facetsExpiresAt = 0;
+
 function cleanArrayOfStrings(val, maxItems = 40) {
   let list = [];
   if (Array.isArray(val)) {
@@ -102,8 +116,13 @@ export default async function handler(req, res) {
         args.push(excludeUid);
       }
       if (batch) {
-        conditions.push('(CAST(grad_year AS TEXT) = ? OR batch_label = ?)');
-        args.push(batch, batch);
+        if (/^\d{4}$/.test(batch)) {
+          conditions.push('(grad_year = ? OR batch_label = ?)');
+          args.push(Number(batch), batch);
+        } else {
+          conditions.push('batch_label = ?');
+          args.push(batch);
+        }
       }
       if (company) {
         conditions.push('company = ?');
@@ -116,15 +135,11 @@ export default async function handler(req, res) {
       if (degree) {
         const acadFilter = normalizeAcademicProgram('', degree);
         if (acadFilter.programme && acadFilter.course) {
-          conditions.push(
-            `(LOWER(TRIM(COALESCE(degree, '') || ' ' || COALESCE(branch, ''))) = LOWER(?) OR LOWER(COALESCE(branch, '')) = LOWER(?))`
-          );
-          args.push(acadFilter.badge, acadFilter.course);
+          conditions.push('(LOWER(degree) = LOWER(?) AND LOWER(branch) = LOWER(?))');
+          args.push(acadFilter.programme, acadFilter.course);
         } else {
-          conditions.push(
-            `(LOWER(TRIM(COALESCE(degree, '') || CASE WHEN COALESCE(branch, '') != '' AND UPPER(COALESCE(branch, '')) != UPPER(COALESCE(degree, '')) THEN ' ' || branch ELSE '' END)) = LOWER(?) OR LOWER(COALESCE(branch, '')) = LOWER(?) OR LOWER(COALESCE(degree, '')) = LOWER(?))`
-          );
-          args.push(degree, degree, degree);
+          conditions.push('(LOWER(degree) = LOWER(?) OR LOWER(branch) = LOWER(?))');
+          args.push(degree, degree);
         }
       }
       if (branch) {
@@ -134,21 +149,19 @@ export default async function handler(req, res) {
       if (q) {
         const pattern = `%${q}%`;
         const searchCols = [
-          'name', 'roll_no', 'headline', 'job_title', 'company',
-          'degree', 'branch', 'city', 'country', 'industry',
-          'bio', 'skills_json', 'achievements_json'
+          'name', 'roll_no', 'job_title', 'company',
+          'degree', 'branch', 'city', 'industry', 'headline'
         ];
         const colChecks = searchCols.map(c => `LOWER(COALESCE(${c}, '')) LIKE ?`);
-        colChecks.push("LOWER(TRIM(COALESCE(degree, '') || ' ' || COALESCE(branch, ''))) LIKE ?");
         conditions.push(`(${colChecks.join(' OR ')})`);
-        colChecks.forEach(() => args.push(pattern));
+        searchCols.forEach(() => args.push(pattern));
       }
 
       const whereSql = conditions.length ? `WHERE ${conditions.join(' AND ')}` : '';
       const countSql = `SELECT COUNT(*) AS total FROM alumni ${whereSql}`;
       const listSql = `
-        SELECT * FROM alumni ${whereSql}
-        ORDER BY featured DESC, profile_complete DESC, (photo_url != '') DESC, grad_year DESC, name ASC
+        SELECT ${DIRECTORY_SELECT_COLS} FROM alumni ${whereSql}
+        ORDER BY featured DESC, profile_complete DESC, grad_year DESC, name ASC
         LIMIT ? OFFSET ?
       `;
 
@@ -157,7 +170,10 @@ export default async function handler(req, res) {
         { sql: listSql, args: [...args, limit, offset] }
       ];
 
-      if (includeFacets) {
+      const facetsValid = cachedFacets && Date.now() < facetsExpiresAt;
+      const needFacetsQuery = includeFacets && !facetsValid;
+
+      if (needFacetsQuery) {
         queries.push(
           { sql: 'SELECT DISTINCT grad_year FROM alumni WHERE COALESCE(is_system_account, 0) = 0 AND grad_year IS NOT NULL ORDER BY grad_year DESC', args: [] },
           {
@@ -175,7 +191,7 @@ export default async function handler(req, res) {
       const alumni = results[1].rows.map(r => serializeAlumnus(r, { includePrivate: false }));
 
       const payload = { alumni, total, page, limit, totalPages };
-      if (includeFacets) {
+      if (needFacetsQuery) {
         const normalizeFacetList = (rows, upperShort = false) => {
           const map = new Map();
           rows.forEach(r => {
@@ -201,12 +217,16 @@ export default async function handler(req, res) {
           .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
           .map(([val]) => val);
 
-        payload.facets = {
+        cachedFacets = {
           batches: results[2].rows.map(r => Number(r.grad_year)).filter(Boolean),
           degrees: sortedPrograms,
           industries: normalizeFacetList(results[4].rows, true),
           companies: results[5].rows.map(r => String(r.val || '')).filter(Boolean).sort()
         };
+        facetsExpiresAt = Date.now() + FACETS_TTL_MS;
+      }
+      if (includeFacets && cachedFacets) {
+        payload.facets = cachedFacets;
       }
 
       return sendJson(res, 200, payload);
@@ -316,6 +336,8 @@ export default async function handler(req, res) {
       });
 
       const updated = await db.execute({ sql: 'SELECT * FROM alumni WHERE uid = ? LIMIT 1', args: [targetUid] });
+      cachedFacets = null;
+      facetsExpiresAt = 0;
       return sendJson(res, 200, {
         alumnus: serializeAlumnus(updated.rows[0], { includePrivate: true })
       });

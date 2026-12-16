@@ -1,6 +1,6 @@
 /**
  * ==========================================================================
- * PAGE LOGIC: ALUMNI EVENTS & REUNIONS (events.html)
+ * PAGE LOGIC: ALUMNI EVENTS (events.html)
  * 100% DB-driven via /api/content?page=events
  * ==========================================================================
  */

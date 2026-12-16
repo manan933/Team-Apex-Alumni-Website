@@ -14,7 +14,7 @@
   padding-bottom: clamp(2rem, 4vw, 3rem);
   border-bottom: 2px solid rgba(212, 175, 55, 0.55);
   background: linear-gradient(135deg, rgba(7, 17, 32, 0.94) 0%, rgba(11, 25, 44, 0.87) 58%, rgba(20, 44, 78, 0.82) 100%),
-              url('../../hero-bg.webp') center 45% / cover no-repeat;
+              url('../../hero-convocation-2.webp') center 38% / cover no-repeat;
   position: relative;
   overflow: hidden;
   color: #FFFFFF;
@@ -439,8 +439,7 @@
 }
 
 .alumni-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 18px 36px -12px rgba(11, 25, 44, 0.22);
+  box-shadow: 0 12px 26px -10px rgba(11, 25, 44, 0.14);
   border-color: #B4C0DE;
 }
 
@@ -524,11 +523,6 @@
   object-fit: cover;
   object-position: center 18%;
   display: block;
-  transition: transform 0.4s ease;
-}
-
-.alumni-card:hover .alumni-card-photo {
-  transform: scale(1.04);
 }
 
 /* Right Identity Text Stack */
@@ -650,8 +644,6 @@
 .id-view-profile-btn:hover {
   color: #FFFFFF;
   background: linear-gradient(135deg, #231D9A 0%, #19147A 100%);
-  transform: translateY(-1px);
-  box-shadow: 0 6px 16px rgba(45, 38, 186, 0.34);
 }
 
 /* --------------------------------------------------------------------------
@@ -1460,5 +1452,94 @@
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
   }
+}
+
+/* --------------------------------------------------------------------------
+   9. FILTER LOADING INDICATOR & SKELETON FEEDBACK
+   -------------------------------------------------------------------------- */
+.directory-loading-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  margin-bottom: var(--space-4);
+  background: #FFFFFF;
+  border: 1px solid #CBD5E1;
+  border-left: 3px solid var(--color-primary);
+  border-radius: var(--radius-xs);
+  font-size: var(--text-xs);
+  font-weight: var(--font-semibold);
+  color: var(--color-primary);
+  box-shadow: var(--shadow-xs);
+}
+
+.directory-loading-banner[hidden] {
+  display: none !important;
+}
+
+.directory-spinner {
+  width: 15px;
+  height: 15px;
+  border: 2px solid rgba(11, 25, 44, 0.16);
+  border-top-color: var(--color-primary);
+  border-radius: 50%;
+  flex-shrink: 0;
+  animation: directorySpin 0.7s linear infinite;
+}
+
+@keyframes directorySpin {
+  to { transform: rotate(360deg); }
+}
+
+.directory-main.is-loading #directory-grid,
+.directory-main.is-loading #directory-table-container {
+  opacity: 0.48;
+  pointer-events: none;
+  transition: opacity 0.15s ease;
+}
+
+.alumni-skeleton-card {
+  background: #ECEEF7;
+  border: 1.5px solid #D9DFEE;
+  border-radius: 20px;
+  padding: 20px;
+  min-height: 170px;
+  display: flex;
+  gap: 14px;
+  align-items: center;
+}
+
+.alumni-skeleton-avatar {
+  width: 82px;
+  height: 98px;
+  border-radius: 10px;
+  background: linear-gradient(90deg, #DDE2F0 25%, #E9ECF5 50%, #DDE2F0 75%);
+  background-size: 200% 100%;
+  animation: directoryShimmer 1.2s ease-in-out infinite;
+  flex-shrink: 0;
+}
+
+.alumni-skeleton-lines {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.alumni-skeleton-line {
+  height: 12px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #DDE2F0 25%, #E9ECF5 50%, #DDE2F0 75%);
+  background-size: 200% 100%;
+  animation: directoryShimmer 1.2s ease-in-out infinite;
+}
+
+.alumni-skeleton-line.short { width: 45%; }
+.alumni-skeleton-line.wide { width: 85%; height: 16px; }
+.alumni-skeleton-line.mid { width: 68%; }
+
+@keyframes directoryShimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
 }
 

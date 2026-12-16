@@ -11,7 +11,7 @@
   padding-top: clamp(3rem, 6vw, 4.25rem);
   padding-bottom: clamp(2.5rem, 5vw, 3.5rem);
   background: linear-gradient(135deg, rgba(7, 17, 32, 0.94) 0%, rgba(11, 25, 44, 0.87) 58%, rgba(18, 40, 72, 0.83) 100%),
-              url('../../hero-bg.webp') center 40% / cover no-repeat;
+              url('../../hero-convocation-1.webp') center 35% / cover no-repeat;
   border-bottom: 2px solid rgba(212, 175, 55, 0.55);
   color: #FFFFFF;
 }
@@ -214,8 +214,6 @@
 
 .tier-card:hover {
   border-color: var(--color-accent-ink);
-  transform: translateY(-1px);
-  box-shadow: var(--shadow-xs);
 }
 
 .tier-card.active {
@@ -992,8 +990,7 @@
 
 .giet-donor-card:hover,
 .giet-donor-card:focus-visible {
-  transform: translateY(-5px);
-  box-shadow: 0 12px 28px rgba(15, 43, 72, 0.12);
+  box-shadow: 0 6px 18px rgba(15, 43, 72, 0.08);
   border-color: #d4a373;
 }
 
@@ -1014,12 +1011,7 @@
   object-fit: cover;
   border: 3px solid var(--color-cream);
   box-shadow: 0 2px 8px rgba(15, 43, 72, 0.08);
-  transition: transform 0.3s ease;
   background: #0B0F14;
-}
-
-.giet-donor-card:hover .giet-donor-photo {
-  transform: scale(1.05);
 }
 
 .giet-donor-badge {

@@ -16,9 +16,8 @@ import {
 
 let videos = [];
 let videoMap = new Map();
-let activeCategory = 'All';
 let currentPage = 1;
-const VIDEOS_PER_PAGE = 6;
+const VIDEOS_PER_PAGE = 3;
 
 document.addEventListener('DOMContentLoaded', async () => {
   try {
@@ -37,53 +36,22 @@ document.addEventListener('DOMContentLoaded', async () => {
     console.error('Error loading videos from Turso:', err);
   }
 
-  buildPills();
   renderGrid();
   initModal();
 });
-
-function buildPills() {
-  const container = document.getElementById('video-category-pills');
-  if (!container) return;
-
-  const categories = ['All', ...new Set(videos.map(v => v.category).filter(Boolean))];
-  container.innerHTML = categories.map(cat => `
-    <button
-      class="category-pill${cat === activeCategory ? ' active' : ''}"
-      data-cat="${escapeHTML(cat)}"
-      aria-pressed="${cat === activeCategory}"
-      type="button"
-    >${escapeHTML(cat)}</button>
-  `).join('');
-
-  container.addEventListener('click', e => {
-    const pill = e.target.closest('.category-pill');
-    if (!pill || pill.dataset.cat === activeCategory) return;
-    activeCategory = pill.dataset.cat;
-    currentPage = 1;
-    container.querySelectorAll('.category-pill').forEach(p => {
-      const active = p === pill;
-      p.classList.toggle('active', active);
-      p.setAttribute('aria-pressed', String(active));
-    });
-    renderGrid();
-  });
-}
 
 function renderGrid() {
   const grid = document.getElementById('videos-grid');
   if (!grid) return;
 
-  const list = activeCategory === 'All'
-    ? videos
-    : videos.filter(v => v.category === activeCategory);
+  const list = videos;
 
   if (!list.length) {
     grid.innerHTML = `
       <div class="vg-empty-state" role="status">
         <div class="vg-empty-icon" aria-hidden="true">🎬</div>
         <h3 class="vg-empty-title">No Videos Found</h3>
-        <p class="vg-empty-text">No recordings have been added in this category yet.</p>
+        <p class="vg-empty-text">Administrators have not published any campus videos yet.</p>
       </div>
     `;
     renderPagination(0);

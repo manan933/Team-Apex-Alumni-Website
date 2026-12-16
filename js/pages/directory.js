@@ -25,10 +25,13 @@ let totalPagesGlobal = 1;
 let totalNetworkAlumni = 0;
 let facetsLoaded = false;
 let activeRequestSeq = 0;
+let activeAbortController = null;
 let currentViewMode = 'grid';
 let searchDebounceTimer = null;
 let currentPage = 1;
 const itemsPerPage = 12;
+const FACET_CACHE_KEY = 'giet_dir_facets_v1';
+const FACET_CACHE_TTL_MS = 3 * 60 * 1000;
 
 let filterState = {
   search: '',
@@ -45,7 +48,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     bindViewModeSwitcher();
     bindPaginationEvents();
     initDetailModal();
-    await applyFilters(true);
+    await applyFilters(false);
   } catch (err) {
     console.error('Error loading alumni directory:', err);
     const countSpan = document.getElementById('results-count');
@@ -63,6 +66,60 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   }
 });
+
+function loadCachedFacets() {
+  try {
+    const raw = sessionStorage.getItem(FACET_CACHE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (!parsed || !parsed.facets || Date.now() > Number(parsed.expiresAt || 0)) return null;
+    return parsed.facets;
+  } catch {
+    return null;
+  }
+}
+
+function saveCachedFacets(facets) {
+  try {
+    if (!facets) return;
+    sessionStorage.setItem(FACET_CACHE_KEY, JSON.stringify({ facets, expiresAt: Date.now() + FACET_CACHE_TTL_MS }));
+  } catch {}
+}
+
+function setDirectoryLoading(isLoading, message = 'Filtering alumni records...') {
+  const mainEl = document.getElementById('directory-main');
+  const banner = document.getElementById('directory-loading-banner');
+  const textEl = document.getElementById('directory-loading-text');
+  const countSpan = document.getElementById('results-count');
+
+  if (mainEl) {
+    mainEl.classList.toggle('is-loading', isLoading);
+    mainEl.setAttribute('aria-busy', isLoading ? 'true' : 'false');
+  }
+  if (banner) {
+    banner.hidden = !isLoading;
+  }
+  if (isLoading && textEl) {
+    textEl.textContent = message;
+  }
+  if (isLoading && countSpan) {
+    countSpan.textContent = message;
+  }
+
+  const grid = document.getElementById('directory-grid');
+  if (isLoading && grid && !pageAlumni.length && currentViewMode === 'grid') {
+    grid.innerHTML = Array.from({ length: 6 }, () => `
+      <div class="alumni-skeleton-card" aria-hidden="true">
+        <div class="alumni-skeleton-avatar"></div>
+        <div class="alumni-skeleton-lines">
+          <div class="alumni-skeleton-line short"></div>
+          <div class="alumni-skeleton-line wide"></div>
+          <div class="alumni-skeleton-line mid"></div>
+        </div>
+      </div>
+    `).join('');
+  }
+}
 
 function checkURLParams() {
   const urlParams = new URLSearchParams(window.location.search);
@@ -124,7 +181,7 @@ function bindFilterEvents() {
       filterState.search = val.toLowerCase();
       currentPage = 1;
       applyFilters();
-    }, 150);
+    }, 220);
   });
 
   clearSearchBtn?.addEventListener('click', () => {
@@ -233,37 +290,60 @@ function renderCurrentView() {
 
 async function applyFilters(forceFacets = false) {
   const reqSeq = ++activeRequestSeq;
-  const countSpan = document.getElementById('results-count');
-  if (countSpan && !facetsLoaded) countSpan.textContent = 'Loading alumni directory...';
-
-  const res = await getAlumniPage({
-    q: filterState.search,
-    batch: filterState.batch,
-    company: filterState.company,
-    industry: filterState.industry,
-    degree: filterState.degree,
-    page: currentPage,
-    limit: itemsPerPage,
-    includeFacets: (!facetsLoaded || forceFacets) ? '1' : ''
-  });
-
-  if (reqSeq !== activeRequestSeq) return;
-
-  pageAlumni = res.alumni || [];
-  totalMatched = Number(res.total || 0);
-  totalPagesGlobal = Number(res.totalPages || 1);
-  if (currentPage > totalPagesGlobal) {
-    currentPage = totalPagesGlobal;
+  if (activeAbortController) {
+    try { activeAbortController.abort(); } catch {}
   }
+  activeAbortController = new AbortController();
 
-  if (res.facets) {
-    populateFilterDropdowns(res.facets);
-    if (!totalNetworkAlumni && !Object.values(filterState).some(v => v !== '')) {
-      totalNetworkAlumni = totalMatched;
+  if (!facetsLoaded) {
+    const cachedFacets = loadCachedFacets();
+    if (cachedFacets) {
+      populateFilterDropdowns(cachedFacets);
     }
   }
 
-  renderCurrentView();
+  const hasFilters = Object.values(filterState).some(v => v !== '');
+  setDirectoryLoading(true, hasFilters ? 'Filtering alumni records...' : 'Loading alumni directory...');
+
+  try {
+    const res = await getAlumniPage({
+      q: filterState.search,
+      batch: filterState.batch,
+      company: filterState.company,
+      industry: filterState.industry,
+      degree: filterState.degree,
+      page: currentPage,
+      limit: itemsPerPage,
+      includeFacets: (!facetsLoaded || forceFacets) ? '1' : ''
+    }, { signal: activeAbortController.signal });
+
+    if (reqSeq !== activeRequestSeq) return;
+
+    pageAlumni = res.alumni || [];
+    totalMatched = Number(res.total || 0);
+    totalPagesGlobal = Number(res.totalPages || 1);
+    if (currentPage > totalPagesGlobal) {
+      currentPage = totalPagesGlobal;
+    }
+
+    if (res.facets) {
+      saveCachedFacets(res.facets);
+      populateFilterDropdowns(res.facets);
+      if (!totalNetworkAlumni && !hasFilters) {
+        totalNetworkAlumni = totalMatched;
+      }
+    }
+
+    setDirectoryLoading(false);
+    renderCurrentView();
+  } catch (err) {
+    if (err?.name === 'AbortError') return;
+    if (reqSeq !== activeRequestSeq) return;
+    setDirectoryLoading(false);
+    const countSpan = document.getElementById('results-count');
+    if (countSpan) countSpan.textContent = 'Could not filter records right now.';
+    throw err;
+  }
 }
 
 function renderResultsCounter(startIndex = 0, endIndex = 0) {

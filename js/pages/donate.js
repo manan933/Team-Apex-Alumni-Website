@@ -38,13 +38,6 @@ function formatINR(amount) {
   }).format(num);
 }
 
-function formatLakhsSummary(total) {
-  if (total >= 100000) {
-    return `₹${(total / 100000).toFixed(1)}L+`;
-  }
-  return formatINR(total);
-}
-
 function mapCmsDonor(item) {
   return {
     id: item.id,
@@ -61,14 +54,6 @@ function mapCmsDonor(item) {
     verified: Boolean(item.verified),
     isAnonymous: false
   };
-}
-
-function updateMetricsBar() {
-  const countEl = document.getElementById('metric-donor-count');
-  const totalEl = document.getElementById('metric-donor-total');
-  const totalAmount = currentDonorsList.reduce((acc, d) => acc + Number(d.amount || 0), 0);
-  if (countEl) countEl.textContent = String(currentDonorsList.length);
-  if (totalEl) totalEl.textContent = formatLakhsSummary(totalAmount);
 }
 
 async function loadDonorsFromDb() {
@@ -94,7 +79,6 @@ async function loadDonorsFromDb() {
     console.error('Error loading donors:', err);
     currentDonorsList = [];
   }
-  updateMetricsBar();
   renderDonorCards();
 }
 
@@ -412,7 +396,6 @@ function initDonationFormModal() {
       openReceiptModal(saved);
 
       currentDonorsList.unshift(saved);
-      updateMetricsBar();
       renderDonorCards();
       broadcastNewDonation(saved);
       triggerRecentGiftNotification(saved);

@@ -14,12 +14,12 @@
   <meta property="og:title" content="GIET University Alumni Network — Official Community" />
   <meta property="og:description" content="Official alumni portal of GIET University, Gunupur. Explore our alumni directory, campus events, stories, and giving." />
   <meta property="og:url" content="https://apexalumni.vercel.app/" />
-  <meta property="og:image" content="https://apexalumni.vercel.app/hero-bg.webp" />
+  <meta property="og:image" content="https://apexalumni.vercel.app/hero-convocation-1.webp" />
   <meta property="og:locale" content="en_US" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="GIET University Alumni Network — Official Community" />
   <meta name="twitter:description" content="Official alumni portal of GIET University, Gunupur — directory, events, stories, and student support." />
-  <meta name="twitter:image" content="https://apexalumni.vercel.app/hero-bg.webp" />
+  <meta name="twitter:image" content="https://apexalumni.vercel.app/hero-convocation-1.webp" />
 
   <!-- Structured Data (Organization & Sitelinks SearchBox) -->
   <script type="application/ld+json">
@@ -54,8 +54,54 @@
   }
   </script>
 
-  <!-- Critical Asset Preloads & Non-Blocking Google Fonts -->
-  <link rel="preload" as="image" href="hero-bg.webp" fetchpriority="high" />
+  <!-- Active 12-Hour Alternating Hero Photo Selector & Preload (loads only 1 active WebP per visit) -->
+  <script>
+    (function () {
+      var TWELVE_HOURS_MS = 43200000;
+      var SLOTS = [
+        { file: 'hero-convocation-1.webp', pos: 'center 24%' },
+        { file: 'hero-convocation-2.webp', pos: 'center 32%' }
+      ];
+      var timerId = 0;
+
+      function applyHeroSlot() {
+        var now = Date.now();
+        var localMs = now - new Date(now).getTimezoneOffset() * 60000;
+        var param = '';
+        try {
+          param = new URLSearchParams(window.location.search).get('hero') || '';
+        } catch (_) {}
+        var idx = (param === '1' || param === '2')
+          ? (Number(param) - 1)
+          : (Math.floor(localMs / TWELVE_HOURS_MS) % SLOTS.length);
+        var slot = SLOTS[idx] || SLOTS[0];
+        var rootStyle = document.documentElement.style;
+        rootStyle.setProperty('--hero-bg-image', "url('/" + slot.file + "')");
+        rootStyle.setProperty('--hero-bg-pos', slot.pos);
+
+        var preload = document.getElementById('hero-preload-link');
+        if (!preload) {
+          preload = document.createElement('link');
+          preload.id = 'hero-preload-link';
+          preload.rel = 'preload';
+          preload.as = 'image';
+          preload.setAttribute('fetchpriority', 'high');
+          document.head.appendChild(preload);
+        }
+        if (preload.getAttribute('href') !== slot.file) {
+          preload.setAttribute('href', slot.file);
+        }
+
+        if (!param) {
+          window.clearTimeout(timerId);
+          var waitMs = TWELVE_HOURS_MS - (localMs % TWELVE_HOURS_MS) + 250;
+          timerId = window.setTimeout(applyHeroSlot, Math.min(waitMs, 2147483647));
+        }
+      }
+
+      applyHeroSlot();
+    })();
+  </script>
   <link rel="preload" as="image" href="giet-logo.webp" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -158,7 +204,7 @@
           </h1>
 
           <div class="hero-actions-wrap">
-            <a href="directory.html" class="btn btn-primary btn-lg">Explore Alumni Directory &rarr;</a>
+            <a href="directory.html" class="btn btn-primary btn-lg">Browse Alumni &rarr;</a>
             <a href="signup.html" class="btn btn-outline btn-lg">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="8.5" cy="7" r="4"></circle><line x1="20" y1="8" x2="20" y2="14"></line><line x1="23" y1="11" x2="17" y2="11"></line></svg>
               Join Network
@@ -170,11 +216,6 @@
             <span class="credential-item">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
               Since 1997
-            </span>
-            <span class="credential-bullet">&bull;</span>
-            <span class="credential-item">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
-              Verified Alumni Directory
             </span>
             <span class="credential-bullet">&bull;</span>
             <span class="credential-item">
@@ -206,21 +247,18 @@
             <span id="stat-total-alumni">9</span>
           </div>
           <div class="stat-label">Featured Alumni</div>
-          <div class="stat-sublabel">Verified Profiles in Directory</div>
         </div>
         <div class="stat-item">
           <div class="stat-value">
             <span id="stat-countries">6</span>
           </div>
           <div class="stat-label">City Hubs</div>
-          <div class="stat-sublabel">Angul to Bengaluru &amp; Pune</div>
         </div>
         <div class="stat-item">
           <div class="stat-value">
-            <span id="stat-chapters">11</span>
+            <span id="stat-chapters">5</span>
           </div>
           <div class="stat-label">Verified Donors</div>
-          <div class="stat-sublabel">Alumni &amp; Campus Support</div>
         </div>
         <div class="stat-item">
           <div class="stat-value">
@@ -228,7 +266,6 @@
             <span class="stat-suffix">yrs</span>
           </div>
           <div class="stat-label">Years of Legacy</div>
-          <div class="stat-sublabel">Founded 1997 &bull; Gunupur, Odisha</div>
         </div>
       </div>
     </section>
@@ -243,24 +280,20 @@
 
 
     <!-- ======================================================================
-         4. ALUMNI SPOTLIGHT (Stitch Bento + Filter Pills)
+         4. ALUMNI SPOTLIGHT (Admin-Curated Bento + Pagination)
          System Contract: #spotlight-container
          ====================================================================== -->
     <section class="section spotlight-section" id="alumni-spotlight">
       <div class="container">
         <div class="stitch-spotlight-header reveal">
           <h2 class="section-title" style="margin-bottom: 0;">Alumni Spotlight</h2>
-          <div class="stitch-filter-pills" id="spotlight-filter-pills" role="group" aria-label="Filter spotlight alumni by domain">
-            <button type="button" class="stitch-pill active" data-domain="all" aria-pressed="true">All Alumni</button>
-            <button type="button" class="stitch-pill" data-domain="tech" aria-pressed="false">Software &amp; IT</button>
-            <button type="button" class="stitch-pill" data-domain="business" aria-pressed="false">Core &amp; Engineering</button>
-            <button type="button" class="stitch-pill" data-domain="impact" aria-pressed="false">Telecom &amp; Consulting</button>
-          </div>
+          <a href="directory.html" class="btn btn-outline btn-sm">View Full Directory &rarr;</a>
         </div>
 
         <div id="spotlight-container" class="reveal reveal-delay-1">
           <!-- Bento spotlight + 2x2 alumni grid rendered dynamically by js/pages/home.js -->
         </div>
+        <nav id="spotlight-pagination" class="spotlight-pagination" aria-label="Alumni Spotlight Pagination" hidden></nav>
       </div>
     </section>
 
@@ -317,30 +350,69 @@
 
         <div class="chapters-map-frame reveal reveal-delay-1">
           <div class="chapters-map-canvas" aria-hidden="true">
-            <svg class="chapters-world-svg" viewBox="0 0 960 320" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet">
-              <!-- Stylized India Network Backdrop & Grid Arcs -->
-              <path d="M475 28 L528 52 L548 92 L585 110 L620 124 L610 154 L568 178 L528 214 L496 278 L474 294 L452 262 L422 204 L388 158 L412 128 L434 94 L452 54 Z" fill="#18273E" />
+            <svg class="chapters-world-svg" viewBox="170 25 520 380" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet">
+              <defs>
+                <pattern id="india-map-grid" width="32" height="32" patternUnits="userSpaceOnUse">
+                  <path d="M 32 0 L 0 0 0 32" fill="none" stroke="rgba(148, 163, 184, 0.08)" stroke-width="1" />
+                </pattern>
+              </defs>
+              <rect x="170" y="25" width="520" height="380" fill="url(#india-map-grid)" />
 
-              <!-- Network Connection Arcs from Gunupur Campus -->
-              <path d="M538 172 Q 554 166 566 164" stroke="#F59E0B" stroke-width="1.8" stroke-dasharray="4 4" stroke-opacity="0.85" />
-              <path d="M538 172 Q 510 182 486 198" stroke="#10B981" stroke-width="1.8" stroke-dasharray="5 5" stroke-opacity="0.8" />
-              <path d="M538 172 Q 490 218 474 248" stroke="#3B82F6" stroke-width="1.8" stroke-dasharray="5 5" stroke-opacity="0.8" />
-              <path d="M538 172 Q 478 164 432 192" stroke="#8B5CF6" stroke-width="1.8" stroke-dasharray="5 5" stroke-opacity="0.75" />
-              <path d="M538 172 Q 524 218 504 248" stroke="#D4AF37" stroke-width="1.6" stroke-dasharray="5 5" stroke-opacity="0.8" />
+              <!-- Accurate India Geographic Silhouette (Mainland + Island Groups) -->
+              <path d="M375.3 380.7 L368.9 376.1 L361.7 359.4 L356.5 344.2 L346.6 325.6 L342.3 308 L335.4 295.4 L329.6 278.2 L325.3 255.5 L324.4 239 L322.7 224.6 L319 218.5 L308.9 233.5 L295.6 231.5 L284 217.8 L292.4 210.5 L278.1 203.1 L275.7 199.3 L289.8 192.4 L306.8 188.9 L297.2 164.8 L290.8 156.2 L304.6 146.4 L327.5 130.3 L337 118.8 L343.4 109.6 L349.3 101.5 L339.2 92.9 L334.9 80.9 L341.3 71.6 L329.1 61.9 L343.9 49.8 L360.9 47.5 L377.9 64.2 L396.5 77.4 L391.8 98.1 L386.4 113 L397.1 118.8 L411.4 126.9 L402.4 140.7 L418.3 152.2 L447 157.9 L477.3 165.9 L487.9 163.7 L487.9 152.7 L495.3 152.2 L495.9 161.9 L506 164.8 L523.5 164.2 L529.9 154.4 L549 147.5 L564.9 137.2 L585.7 148.7 L579.8 159.6 L564.4 164.2 L560.2 175.2 L555.9 193 L544.2 202.2 L541 220 L534.7 200.4 L528.3 196.4 L520.3 199.3 L520.8 209.1 L528.3 187.2 L534.1 184.4 L509.7 183.2 L506 171.7 L495.9 171.7 L489.5 183.2 L495.9 195.9 L497.5 223.4 L487.4 224.6 L478.3 225.8 L475.2 236.1 L464 246.4 L453.9 253.4 L436.4 270.3 L425.2 278.6 L410.3 291.3 L402.9 310.3 L404.3 323.2 L399.7 338.5 L399.7 355.4 L392.3 366.9 L381.7 373 Z"
+                fill="#182C46" stroke="#3B5B82" stroke-width="1.6" stroke-linejoin="round" />
 
-              <!-- Glowing Hub Anchor Nodes -->
-              <circle cx="538" cy="172" r="14" fill="#D4AF37" fill-opacity="0.24" />
-              <circle cx="538" cy="172" r="6" fill="#D4AF37" />
-              <circle cx="566" cy="164" r="9" fill="#F59E0B" fill-opacity="0.22" />
-              <circle cx="566" cy="164" r="4.5" fill="#FBBF24" />
-              <circle cx="486" cy="198" r="10" fill="#10B981" fill-opacity="0.24" />
-              <circle cx="486" cy="198" r="4.5" fill="#34D399" />
-              <circle cx="474" cy="248" r="10" fill="#3B82F6" fill-opacity="0.24" />
-              <circle cx="474" cy="248" r="4.5" fill="#60A5FA" />
-              <circle cx="432" cy="192" r="9" fill="#8B5CF6" fill-opacity="0.22" />
-              <circle cx="432" cy="192" r="4.5" fill="#A78BFA" />
-              <circle cx="504" cy="248" r="9" fill="#D4AF37" fill-opacity="0.22" />
-              <circle cx="504" cy="248" r="4.5" fill="#FDE68A" />
+              <!-- Lakshadweep & Andaman-Nicobar Island Chains -->
+              <g fill="#264063" stroke="#3B5B82" stroke-width="0.9">
+                <circle cx="322" cy="348" r="2.2" />
+                <circle cx="326" cy="358" r="1.8" />
+                <circle cx="324" cy="367" r="1.6" />
+                <ellipse cx="534" cy="316" rx="2.4" ry="5.5" />
+                <ellipse cx="535" cy="328" rx="2.2" ry="6" />
+                <ellipse cx="537" cy="342" rx="1.8" ry="4" />
+                <circle cx="539" cy="363" r="2" />
+                <circle cx="542" cy="374" r="2.2" />
+              </g>
+
+              <!-- Network Connection Arcs Radiating from GIET Gunupur (441.8, 254.2) -->
+              <path d="M441.8 254.2 Q 454 244 463.1 240.1" stroke="#F59E0B" stroke-width="1.9" stroke-dasharray="4 3.5" stroke-opacity="0.9" />
+              <path d="M441.8 254.2 Q 412 256 385.3 273.6" stroke="#10B981" stroke-width="1.9" stroke-dasharray="4.5 4" stroke-opacity="0.88" />
+              <path d="M441.8 254.2 Q 402 288 375.7 324.4" stroke="#3B82F6" stroke-width="1.9" stroke-dasharray="4.5 4" stroke-opacity="0.88" />
+              <path d="M441.8 254.2 Q 388 238 336.1 260.6" stroke="#8B5CF6" stroke-width="1.8" stroke-dasharray="4.5 4" stroke-opacity="0.85" />
+              <path d="M441.8 254.2 Q 434 294 404.2 323.2" stroke="#D4AF37" stroke-width="1.8" stroke-dasharray="4.5 4" stroke-opacity="0.85" />
+
+              <!-- Campus & Alumni City Nodes -->
+              <g font-family="Inter, sans-serif" font-size="10.5" font-weight="600">
+                <!-- GIET Gunupur Home Campus -->
+                <circle cx="441.8" cy="254.2" r="11" fill="#D4AF37" fill-opacity="0.24" />
+                <circle cx="441.8" cy="254.2" r="5" fill="#D4AF37" stroke="#0B192C" stroke-width="1.4" />
+                <text x="451" y="259" fill="#FDE68A" font-weight="700">GIET Gunupur</text>
+
+                <!-- Bhubaneswar -->
+                <circle cx="463.1" cy="240.1" r="8" fill="#F59E0B" fill-opacity="0.22" />
+                <circle cx="463.1" cy="240.1" r="4" fill="#FBBF24" stroke="#0B192C" stroke-width="1.2" />
+                <text x="472" y="243" fill="#E2E8F0">Bhubaneswar</text>
+
+                <!-- Hyderabad -->
+                <circle cx="385.3" cy="273.6" r="8" fill="#10B981" fill-opacity="0.22" />
+                <circle cx="385.3" cy="273.6" r="4" fill="#34D399" stroke="#0B192C" stroke-width="1.2" />
+                <text x="382" y="288" text-anchor="middle" fill="#E2E8F0">Hyderabad</text>
+
+                <!-- Pune -->
+                <circle cx="336.1" cy="260.6" r="8" fill="#8B5CF6" fill-opacity="0.22" />
+                <circle cx="336.1" cy="260.6" r="4" fill="#A78BFA" stroke="#0B192C" stroke-width="1.2" />
+                <text x="326" y="263" text-anchor="end" fill="#E2E8F0">Pune</text>
+
+                <!-- Bengaluru -->
+                <circle cx="375.7" cy="324.4" r="8" fill="#3B82F6" fill-opacity="0.22" />
+                <circle cx="375.7" cy="324.4" r="4" fill="#60A5FA" stroke="#0B192C" stroke-width="1.2" />
+                <text x="366" y="328" text-anchor="end" fill="#E2E8F0">Bengaluru</text>
+
+                <!-- Chennai -->
+                <circle cx="404.2" cy="323.2" r="8" fill="#D4AF37" fill-opacity="0.22" />
+                <circle cx="404.2" cy="323.2" r="4" fill="#FDE68A" stroke="#0B192C" stroke-width="1.2" />
+                <text x="414" y="327" fill="#E2E8F0">Chennai</text>
+              </g>
             </svg>
           </div>
 
@@ -356,8 +428,9 @@
          ====================================================================== -->
     <section class="section voices-section" id="alumni-voices">
       <div class="container">
-        <div class="section-header text-center reveal" style="margin-bottom: var(--space-8);">
+        <div class="section-header text-center reveal voices-section-head" style="margin-bottom: var(--space-8); display: flex; flex-direction: column; align-items: center; gap: var(--space-3);">
           <h2 class="section-title" style="margin-bottom: 0;">Forever Connected. Forever Proud.</h2>
+          <button type="button" id="open-add-voice-btn" class="btn btn-outline btn-sm">+ Add Your Voice</button>
         </div>
 
         <div class="voice-card-carousel reveal reveal-delay-1" id="voices-carousel">
@@ -415,6 +488,35 @@
     </section>
 
   </main>
+
+  <!-- Alumni Voice Submission Modal (Alumni Add Only) -->
+  <div id="add-voice-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="add-voice-modal-title">
+    <div class="modal-content" style="max-width: 540px;">
+      <div class="modal-header">
+        <h3 id="add-voice-modal-title" class="modal-title">Add Your Voice</h3>
+        <button type="button" id="close-add-voice-modal" class="modal-close-btn" aria-label="Close modal">&times;</button>
+      </div>
+      <form id="add-voice-form">
+        <div class="modal-body" style="display: flex; flex-direction: column; gap: var(--space-4);">
+          <p style="font-size: var(--text-sm); color: var(--color-text-secondary); margin: 0;">
+            Share a brief reflection from your time at GIET University or your journey since graduation.
+          </p>
+          <div class="form-group" style="margin-bottom: 0;">
+            <label for="voice-location-input" class="form-label">Current City / Hub (Optional)</label>
+            <input type="text" id="voice-location-input" class="form-control" maxlength="120" placeholder="e.g. Bengaluru, India" />
+          </div>
+          <div class="form-group" style="margin-bottom: 0;">
+            <label for="voice-quote-input" class="form-label">Your Reflection <span class="required">*</span></label>
+            <textarea id="voice-quote-input" class="form-control" rows="4" minlength="10" maxlength="600" required placeholder="How has GIET shaped your career or friendships? (10-600 characters)"></textarea>
+          </div>
+        </div>
+        <div class="modal-footer" style="display: flex; justify-content: flex-end; gap: var(--space-2);">
+          <button type="button" id="cancel-add-voice-btn" class="btn btn-outline btn-sm">Cancel</button>
+          <button type="submit" id="submit-voice-btn" class="btn btn-primary btn-sm">Publish Reflection</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <!-- ========================================================================
        PERSISTENT SITE FOOTER
