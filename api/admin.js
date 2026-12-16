@@ -9,18 +9,21 @@
 import {
   getDb,
   ensureSchema,
+  safeJsonParse,
   serializeAlumnus,
   serializeContentItem,
   serializeSubmission
 } from '../lib/db.mjs';
 import {
-  guardAdmin,
+  guardAdminVerified,
+  verifySameOrigin,
   hashPassword,
   hashPasswordAsync,
   readJsonBody,
   sendJson,
   sanitizeText,
   sanitizeExternalUrl,
+  sanitizeContentLink,
   sanitizeImageUrl
 } from '../lib/security.mjs';
 
@@ -31,17 +34,22 @@ function normalizeStringArray(val) {
 }
 
 export default async function handler(req, res) {
-  const guard = guardAdmin(req);
-  if (!guard.ok) {
-    return sendJson(res, guard.status || 401, { error: guard.error || 'Unauthorized' });
-  }
-
   const url = new URL(req.url, 'http://localhost');
   const section = sanitizeText(url.searchParams.get('section') || 'overview', 80);
 
   try {
     const db = getDb();
     await ensureSchema(db);
+    const guard = await guardAdminVerified(req, db);
+    if (!guard.ok) {
+      return sendJson(res, guard.status || 401, { error: guard.error || 'Unauthorized' });
+    }
+    if (req.method !== 'GET') {
+      const originCheck = verifySameOrigin(req);
+      if (!originCheck.ok) {
+        return sendJson(res, 403, { error: originCheck.error });
+      }
+    }
     if (req.method === 'GET') {
       if (section === 'overview') {
         const [alumCnt, pendingCnt, approvedCnt, contentCounts, pledgeCnt, subCnt] = await db.batch([
@@ -313,8 +321,8 @@ export default async function handler(req, res) {
           sanitizeText(body.city ?? existing.rows[0]?.city ?? '', 120),
           sanitizeText(body.country ?? existing.rows[0]?.country ?? '', 120),
           sanitizeText(body.bio ?? existing.rows[0]?.bio ?? '', 2500),
-          JSON.stringify(normalizeStringArray(body.skills ?? (existing.rows[0] ? JSON.parse(existing.rows[0].skills_json || '[]') : []))),
-          JSON.stringify(normalizeStringArray(body.achievements ?? (existing.rows[0] ? JSON.parse(existing.rows[0].achievements_json || '[]') : []))),
+          JSON.stringify(normalizeStringArray(body.skills ?? (existing.rows[0] ? safeJsonParse(existing.rows[0].skills_json, []) : []))),
+          JSON.stringify(normalizeStringArray(body.achievements ?? (existing.rows[0] ? safeJsonParse(existing.rows[0].achievements_json, []) : []))),
           body.linkedin !== undefined ? sanitizeExternalUrl(body.linkedin) : (existing.rows[0]?.linkedin || ''),
           sanitizeText(body.phone ?? existing.rows[0]?.phone ?? '', 40),
           existing.rows[0]?.created_at || now,
@@ -425,10 +433,10 @@ export default async function handler(req, res) {
         body.imageURL !== undefined ? sanitizeImageUrl(body.imageURL) : (cur.image_url || ''),
         body.mediaUrl !== undefined ? sanitizeExternalUrl(body.mediaUrl) : (cur.media_url || ''),
         sanitizeText(body.embedId ?? cur.embed_id ?? '', 80),
-        body.externalUrl !== undefined ? sanitizeText(body.externalUrl, 400) : (cur.external_url || ''),
+        body.externalUrl !== undefined ? sanitizeContentLink(body.externalUrl) : (cur.external_url || ''),
         sanitizeText(body.statusBadge ?? cur.status_badge ?? '', 140),
         Number(body.verified !== undefined ? Boolean(body.verified) : (cur.verified ?? 1)),
-        JSON.stringify(body.metadata !== undefined ? body.metadata : (cur.metadata_json ? JSON.parse(cur.metadata_json) : {})),
+        JSON.stringify(body.metadata !== undefined ? body.metadata : safeJsonParse(cur.metadata_json, {})),
         cur.created_at || now,
         now
       ];

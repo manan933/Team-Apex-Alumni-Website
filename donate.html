@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
   <title>Giving &amp; Endowment — GIET University Alumni Network</title>
   <meta name="description" content="Support GIET University endowments, student scholarships, and campus innovation labs through verified 80G-eligible alumni philanthropy." />
   <meta name="robots" content="index, follow" />
@@ -81,7 +81,7 @@
       </nav>
       <div class="header-actions">
         <div id="nav-auth-container">
-          <a href="login.html" class="btn btn-outline btn-sm">Alumni Login</a>
+          <a href="login.html" class="btn btn-outline btn-sm"><span class="nav-auth-prefix">Alumni </span>Login</a>
         </div>
         <button class="mobile-toggle" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="mobile-nav-drawer">
           <span></span><span></span><span></span>
@@ -232,7 +232,7 @@
                 <label for="custom-amount-input" class="custom-amount-label">Or Enter a Custom Amount (₹ INR)</label>
                 <div class="custom-amount-input-wrap">
                   <span class="currency-symbol">₹</span>
-                  <input type="number" id="custom-amount-input" class="custom-amount-input" placeholder="Enter custom amount (e.g. 10000)" min="100" step="500" />
+                  <input type="number" inputmode="numeric" pattern="[0-9]*" id="custom-amount-input" class="custom-amount-input" placeholder="Enter custom amount (e.g. 10000)" min="100" step="500" />
                 </div>
               </div>
 
@@ -363,17 +363,17 @@
         <div class="form-row-2">
           <div class="form-group">
             <label for="donor-full-name" class="form-label">Full Name <span class="required">*</span></label>
-            <input type="text" id="donor-full-name" class="form-input" placeholder="e.g. Nagendra Kumar Subudhi" required />
+            <input type="text" id="donor-full-name" class="form-input" placeholder="e.g. Nagendra Kumar Subudhi" autocomplete="name" required />
           </div>
           <div class="form-group">
             <label for="donor-grad-year" class="form-label">Batch / Graduation Year</label>
-            <input type="text" id="donor-grad-year" class="form-input" placeholder="e.g. 2021-22" />
+            <input type="text" inputmode="numeric" id="donor-grad-year" class="form-input" placeholder="e.g. 2021-22" />
           </div>
         </div>
 
         <div class="form-group">
           <label for="donor-email" class="form-label">Official Email <span class="required">*</span></label>
-          <input type="email" id="donor-email" class="form-input" placeholder="e.g. nagendra@giet.edu" required />
+          <input type="email" id="donor-email" class="form-input" placeholder="e.g. nagendra@giet.edu" autocomplete="email" required />
         </div>
 
         <div class="form-group">

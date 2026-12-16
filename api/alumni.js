@@ -7,9 +7,12 @@
  * ==========================================================================
  */
 
-import { getDb, ensureSchema, serializeAlumnus } from '../lib/db.mjs';
+import { getDb, ensureSchema, safeJsonParse, serializeAlumnus } from '../lib/db.mjs';
 import {
   getSession,
+  getVerifiedSession,
+  clearSessionCookie,
+  verifySameOrigin,
   readJsonBody,
   sendJson,
   sanitizeText,
@@ -50,7 +53,6 @@ function cleanTimelineArray(val, keys, maxItems = 15) {
 
 export default async function handler(req, res) {
   const url = new URL(req.url, 'http://localhost');
-  const session = getSession(req);
 
   try {
     const db = getDb();
@@ -63,6 +65,7 @@ export default async function handler(req, res) {
         if (!rs.rows.length) {
           return sendJson(res, 404, { error: 'Alumni profile not found.' });
         }
+        const session = getSession(req)?.uid ? await getVerifiedSession(req, db) : null;
         const includePrivate = Boolean(session && (session.uid === uid || session.isAdmin));
         return sendJson(res, 200, {
           alumnus: serializeAlumnus(rs.rows[0], { includePrivate })
@@ -179,7 +182,14 @@ export default async function handler(req, res) {
     }
 
     if (req.method === 'PUT') {
+      const originCheck = verifySameOrigin(req);
+      if (!originCheck.ok) {
+        return sendJson(res, 403, { error: originCheck.error });
+      }
+      const rawSession = getSession(req);
+      const session = await getVerifiedSession(req, db);
       if (!session?.uid) {
+        if (rawSession?.uid) clearSessionCookie(res, req);
         return sendJson(res, 401, { error: 'Please sign in to update your profile.' });
       }
 
@@ -211,10 +221,10 @@ export default async function handler(req, res) {
       const experienceYears = body.experienceYears !== undefined ? sanitizeText(body.experienceYears, 40) : cur.experience_years;
       const bio = body.bio !== undefined ? sanitizeText(body.bio, 2500) : cur.bio;
       const campusClubs = body.campusClubs !== undefined ? sanitizeText(body.campusClubs, 400) : cur.campus_clubs;
-      const skills = body.skills !== undefined ? cleanArrayOfStrings(body.skills, 30) : JSON.parse(cur.skills_json || '[]');
-      const achievements = body.achievements !== undefined ? cleanArrayOfStrings(body.achievements, 20) : JSON.parse(cur.achievements_json || '[]');
-      const careerHistory = body.careerHistory !== undefined ? cleanTimelineArray(body.careerHistory, ['role', 'company', 'period', 'summary']) : JSON.parse(cur.career_history_json || '[]');
-      const higherStudies = body.higherStudies !== undefined ? cleanTimelineArray(body.higherStudies, ['degree', 'institution', 'year']) : JSON.parse(cur.higher_studies_json || '[]');
+      const skills = body.skills !== undefined ? cleanArrayOfStrings(body.skills, 30) : safeJsonParse(cur.skills_json, []);
+      const achievements = body.achievements !== undefined ? cleanArrayOfStrings(body.achievements, 20) : safeJsonParse(cur.achievements_json, []);
+      const careerHistory = body.careerHistory !== undefined ? cleanTimelineArray(body.careerHistory, ['role', 'company', 'period', 'summary']) : safeJsonParse(cur.career_history_json, []);
+      const higherStudies = body.higherStudies !== undefined ? cleanTimelineArray(body.higherStudies, ['degree', 'institution', 'year']) : safeJsonParse(cur.higher_studies_json, []);
       const linkedin = body.linkedin !== undefined ? sanitizeExternalUrl(body.linkedin) : cur.linkedin;
       const github = body.github !== undefined ? sanitizeExternalUrl(body.github) : cur.github;
       const website = body.website !== undefined ? sanitizeExternalUrl(body.website) : cur.website;
@@ -267,6 +277,6 @@ export default async function handler(req, res) {
     return sendJson(res, 405, { error: 'Method not allowed.' });
   } catch (err) {
     console.error('[/api/alumni] Error:', err);
-    return sendJson(res, 500, { error: err.message || 'Alumni API error.' });
+    return sendJson(res, err.statusCode || 500, { error: err.message || 'Alumni API error.' });
   }
 }

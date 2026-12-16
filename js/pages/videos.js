@@ -9,6 +9,7 @@ import { getContentSection } from '../storage-service.js';
 import {
   escapeHTML,
   safeImageURL,
+  extractYouTubeId,
   openAccessibleModal,
   closeAccessibleModal
 } from '../nav.js';
@@ -18,21 +19,6 @@ let videoMap = new Map();
 let activeCategory = 'All';
 let currentPage = 1;
 const VIDEOS_PER_PAGE = 6;
-
-function extractYouTubeId(input) {
-  if (!input) return '';
-  const str = String(input).trim();
-  if (!/^https?:\/\//i.test(str)) return str;
-  try {
-    const url = new URL(str);
-    if (url.hostname.includes('youtu.be')) return url.pathname.split('/').filter(Boolean)[0] || '';
-    if (url.searchParams.get('v')) return url.searchParams.get('v');
-    const match = url.pathname.match(/^\/(?:live|shorts|embed)\/([^/?#]+)/);
-    return match ? match[1] : str;
-  } catch {
-    return str;
-  }
-}
 
 document.addEventListener('DOMContentLoaded', async () => {
   try {
@@ -195,6 +181,11 @@ function initModal() {
   const grid = document.getElementById('videos-grid');
   if (!modal) return;
 
+  const resetPlayer = () => {
+    const iframe = document.getElementById('theater-iframe');
+    if (iframe) iframe.src = 'about:blank';
+  };
+
   const activate = e => {
     const card = e.target.closest('.video-card');
     if (!card) return;
@@ -206,12 +197,18 @@ function initModal() {
     const catEl = document.getElementById('theater-video-cat');
 
     if (iframe) {
-      iframe.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(vid.youtubeId)}?autoplay=1&rel=0&modestbranding=1`;
+      iframe.src = vid.youtubeId
+        ? `https://www.youtube-nocookie.com/embed/${encodeURIComponent(vid.youtubeId)}?autoplay=1&rel=0&modestbranding=1`
+        : 'about:blank';
     }
     if (titleEl) titleEl.textContent = vid.title;
     if (descEl) descEl.textContent = vid.description;
     if (catEl) catEl.textContent = vid.category;
-    openAccessibleModal(modal, closeBtn, card);
+    openAccessibleModal(modal, {
+      initialFocusEl: closeBtn,
+      triggerEl: card,
+      onClose: resetPlayer
+    });
   };
 
   grid?.addEventListener('click', activate);
@@ -223,13 +220,11 @@ function initModal() {
   });
 
   const closeModal = () => {
-    const iframe = document.getElementById('theater-iframe');
-    if (iframe) iframe.src = '';
+    resetPlayer();
     closeAccessibleModal(modal);
   };
 
   closeBtn?.addEventListener('click', closeModal);
-  modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
 }
 
 function initScrollReveal() {

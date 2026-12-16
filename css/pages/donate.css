@@ -808,11 +808,14 @@
   position: absolute;
   top: 4px;
   right: 4px;
-  min-width: 36px;
-  min-height: 36px;
+  min-width: 44px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   background: none;
   border: none;
-  font-size: 18px;
+  font-size: 20px;
   color: var(--color-text-secondary);
   cursor: pointer;
   padding: 2px 6px;
@@ -1106,11 +1109,11 @@
   color: var(--color-text-secondary);
 }
 
-@media (max-width: 480px) {
+@media (max-width: 768px) {
   .recent-donor-toast {
-    bottom: 16px;
-    left: 16px;
-    right: 16px;
+    bottom: calc(76px + env(safe-area-inset-bottom));
+    left: 12px;
+    right: 12px;
     width: auto;
   }
 }
@@ -1180,38 +1183,81 @@
 }
 
 @media (max-width: 640px) {
+  .giving-hero-section,
+  .giving-hero-section.section-cream {
+    padding-top: var(--space-8);
+    padding-bottom: var(--space-6);
+  }
+
+  .giving-hero-content {
+    margin-bottom: var(--space-5);
+  }
+
   .giving-metrics-bar {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
-    gap: var(--space-4);
+    gap: var(--space-3) var(--space-4);
     padding: var(--space-4);
   }
+
+  .metric-val {
+    font-size: 1.5rem;
+  }
+
   .metric-divider {
     display: none;
   }
+
   .giving-form-card {
-    padding: var(--space-5);
+    padding: var(--space-5) var(--space-4);
   }
+
   .donation-tiers-grid,
   .form-row-2,
   .donor-modal-stat-grid {
     grid-template-columns: 1fr;
   }
+
+  .tier-card {
+    padding: var(--space-4);
+  }
+
+  .payment-pill {
+    min-height: 44px;
+    flex: 1 1 calc(50% - 4px);
+    text-align: center;
+  }
+
   .custom-amount-input,
   #donation-form .form-input {
-    min-height: 44px;
+    min-height: 46px;
     font-size: 16px;
   }
-  .donor-details-card {
-    padding: var(--space-5);
+
+  .modal-gift-summary {
+    flex-direction: column;
+    gap: 8px;
   }
+
+  .gift-summary-fund {
+    max-width: 100%;
+    text-align: left;
+  }
+
+  .donor-details-card,
+  .donation-modal-box,
+  .receipt-modal-box {
+    padding: var(--space-5) var(--space-4) calc(var(--space-5) + env(safe-area-inset-bottom));
+  }
+
   .modal-footer {
     flex-direction: column;
     align-items: stretch;
   }
+
   .modal-footer .btn {
     width: 100%;
-    min-height: 44px;
+    min-height: 46px;
   }
 }
 

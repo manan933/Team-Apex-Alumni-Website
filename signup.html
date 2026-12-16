@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
   <title>Join the Alumni Network — GIET University</title>
   <meta name="description" content="Register your official GIET University alumni profile to connect with classmates, find mentors, and share career milestones." />
   <meta name="robots" content="noindex, nofollow" />
@@ -50,7 +50,7 @@
       </nav>
       <div class="header-actions">
         <div id="nav-auth-container">
-          <a href="login.html" class="btn btn-outline btn-sm">Alumni Login</a>
+          <a href="login.html" class="btn btn-outline btn-sm"><span class="nav-auth-prefix">Alumni </span>Login</a>
         </div>
         <button type="button" class="mobile-toggle" aria-label="Open navigation menu" aria-expanded="false" aria-controls="mobile-nav-drawer">
           <span></span><span></span><span></span>
@@ -134,6 +134,9 @@
                   placeholder="e.g. 19CSE001" 
                   required 
                   autocomplete="username"
+                  autocapitalize="characters"
+                  autocorrect="off"
+                  spellcheck="false"
                 />
               </div>
               <div class="form-group">
@@ -163,6 +166,7 @@
                 <label for="signup-gradyear" class="form-label">Class Year <span class="required">*</span></label>
                 <input 
                   type="number" 
+                  inputmode="numeric"
                   id="signup-gradyear" 
                   class="form-control" 
                   placeholder="2022" 
@@ -194,8 +198,9 @@
                     type="password" 
                     id="signup-password" 
                     class="form-control" 
-                    placeholder="Min. 6 chars" 
-                    minlength="6"
+                    placeholder="Min. 8 chars" 
+                    minlength="8"
+                    maxlength="128"
                     required 
                     autocomplete="new-password"
                   />
@@ -220,6 +225,8 @@
                     id="signup-confirm-password" 
                     class="form-control" 
                     placeholder="Repeat password" 
+                    minlength="8"
+                    maxlength="128"
                     required 
                     autocomplete="new-password"
                   />
@@ -232,6 +239,9 @@
                 </div>
               </div>
             </div>
+
+            <div id="signup-match-hint" class="pwd-match-hint" aria-live="polite" style="margin-top: -8px; margin-bottom: 10px;"></div>
+            <div id="signup-pwd-meter" style="margin-bottom: 12px;"></div>
 
             <button type="submit" class="btn btn-primary auth-submit-btn">
               Create Alumni Profile

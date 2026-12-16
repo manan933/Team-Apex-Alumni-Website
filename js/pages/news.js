@@ -9,6 +9,7 @@ import { getCurrentUser } from '../auth.js';
 import {
   escapeHTML,
   safeImageURL,
+  extractYouTubeId,
   showToast,
   getFallbackAvatarDataURI,
   openAccessibleModal,
@@ -565,7 +566,10 @@ function openReader(story, triggerEl = null) {
 function openNewsVideoModal(vid, triggerEl = null) {
   const modal = document.getElementById('video-modal');
   const container = document.getElementById('news-video-player-container');
-  const videoId = vid?.embedId || 'kbz_m7rsxtg';
+  const videoId = extractYouTubeId(vid?.embedId || vid?.mediaUrl) || 'kbz_m7rsxtg';
+  const clearPlayer = () => {
+    if (container) container.innerHTML = '';
+  };
   if (container) {
     container.innerHTML = `
       <h3 id="news-video-modal-title" style="margin-bottom: 12px; font-family: var(--font-display); color: var(--text-heading-dark);">${escapeHTML(vid?.title || 'Campus Highlights')}</h3>
@@ -574,7 +578,11 @@ function openNewsVideoModal(vid, triggerEl = null) {
       </div>
     `;
   }
-  openAccessibleModal(modal, document.getElementById('close-video-modal'), triggerEl);
+  openAccessibleModal(modal, {
+    initialFocusEl: document.getElementById('close-video-modal'),
+    triggerEl,
+    onClose: clearPlayer
+  });
 }
 
 function initStaticBindings() {
@@ -659,9 +667,12 @@ function initStaticBindings() {
   const imgInput = document.getElementById('story-image');
   const imgPreview = document.getElementById('story-image-preview');
   imgInput?.addEventListener('input', () => {
-    const url = imgInput.value.trim();
-    if (!url || !imgPreview) { if (imgPreview) imgPreview.innerHTML = ''; return; }
-    imgPreview.innerHTML = `<img src="${escapeHTML(url)}" alt="Story preview" />`;
+    const safeUrl = safeImageURL(imgInput.value.trim(), '');
+    if (!safeUrl || !imgPreview) {
+      if (imgPreview) imgPreview.innerHTML = '';
+      return;
+    }
+    imgPreview.innerHTML = `<img src="${escapeHTML(safeUrl)}" alt="Story preview" />`;
   });
 
   const subForm = document.getElementById('story-submission-form');

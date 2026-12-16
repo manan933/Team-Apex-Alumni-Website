@@ -151,6 +151,16 @@ function bindFilterEvents() {
   });
 
   document.getElementById('clear-filters-btn')?.addEventListener('click', resetAllFilters);
+
+  const mobileFiltersBtn = document.getElementById('mobile-filters-toggle-btn');
+  const filterGroup = document.getElementById('sidebar-filter-group');
+  if (mobileFiltersBtn && filterGroup) {
+    mobileFiltersBtn.addEventListener('click', () => {
+      const nextOpen = !filterGroup.classList.contains('is-open');
+      filterGroup.classList.toggle('is-open', nextOpen);
+      mobileFiltersBtn.setAttribute('aria-expanded', String(nextOpen));
+    });
+  }
 }
 
 function toggleClearSearchBtn(visible) {
@@ -267,6 +277,13 @@ function renderResultsCounter(startIndex = 0, endIndex = 0) {
       const to = Math.min(endIndex, totalMatched);
       countSpan.textContent = `Showing ${from.toLocaleString()}–${to.toLocaleString()} of ${totalMatched.toLocaleString()} alumni`;
     }
+  }
+
+  const activeDropdownCount = ['batch', 'company', 'industry', 'degree'].filter(k => Boolean(filterState[k])).length;
+  const mobileCountEl = document.getElementById('mobile-filters-count');
+  if (mobileCountEl) {
+    mobileCountEl.textContent = String(activeDropdownCount);
+    mobileCountEl.hidden = activeDropdownCount === 0;
   }
 
   const hasActiveFilters = Object.values(filterState).some(val => val !== '');

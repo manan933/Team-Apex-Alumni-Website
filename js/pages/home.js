@@ -6,7 +6,9 @@
  */
 
 import { getPageContent } from '../storage-service.js';
-import { escapeHTML, safeImageURL, safeExternalURL, getFallbackAvatarDataURI } from '../nav.js';
+import { escapeHTML, safeImageURL, safeExternalURL, safeLinkURL, getFallbackAvatarDataURI } from '../nav.js';
+
+const safeColorHex = (val, fallback) => (/^#[0-9a-fA-F]{3,8}$/.test(String(val || '').trim()) ? String(val).trim() : fallback);
 
 function formatDate(isoString) {
   if (!isoString) return '';
@@ -266,7 +268,7 @@ function initVoicesCarousel(voiceItems, alumniList) {
     const applyUpdate = () => {
       quoteEl.textContent = item.quote;
       if (pillEl) pillEl.textContent = item.chapter || 'GIET Alumni Network';
-      if (linkEl) linkEl.href = item.uid || 'directory.html';
+      if (linkEl) linkEl.href = safeLinkURL(item.uid, 'directory.html');
       if (nameEl) nameEl.textContent = item.name;
       if (roleEl) roleEl.textContent = item.role || 'GIET University Alumnus';
       if (counterEl) counterEl.textContent = `${idx + 1} / ${voices.length}`;
@@ -431,10 +433,10 @@ function renderHubs(hubs) {
   if (!grid || !hubs.length) return;
 
   grid.innerHTML = hubs.map(h => `
-    <a href="${escapeHTML(h.externalUrl || 'directory.html')}" class="chapter-stat-card">
+    <a href="${escapeHTML(safeLinkURL(h.externalUrl, 'directory.html'))}" class="chapter-stat-card">
       <div class="chapter-card-top">
-        <span class="chapter-country" style="color: ${escapeHTML(h.description || '#FCD34D')};">${escapeHTML(h.subtitle || 'Alumni Hub')}</span>
-        <span class="chapter-dot" style="background: ${escapeHTML(h.badgeText || '#D4AF37')};"></span>
+        <span class="chapter-country" style="color: ${escapeHTML(safeColorHex(h.description, '#FCD34D'))};">${escapeHTML(h.subtitle || 'Alumni Hub')}</span>
+        <span class="chapter-dot" style="background: ${escapeHTML(safeColorHex(h.badgeText, '#D4AF37'))};"></span>
       </div>
       <div class="chapter-hub">${escapeHTML(h.title)}</div>
     </a>
@@ -450,6 +452,6 @@ function renderGivingBanner(item) {
   if (descEl && item.description) descEl.textContent = item.description;
   if (ctaEl) {
     if (item.badgeText) ctaEl.textContent = item.badgeText;
-    if (item.externalUrl) ctaEl.href = item.externalUrl;
+    if (item.externalUrl) ctaEl.href = safeLinkURL(item.externalUrl, 'donate.html');
   }
 }

@@ -6,7 +6,14 @@
  * ==========================================================================
  */
 
-import { onAuthStateChange, changePassword, syncCachedUser } from '../auth.js';
+import {
+  onAuthStateChange,
+  changePassword,
+  syncCachedUser,
+  evaluatePasswordPolicy,
+  bindPasswordToggles,
+  bindPasswordStrengthWidget
+} from '../auth.js';
 import { getAlumni, getAlumniById, saveAlumniProfile, uploadProfilePhoto, getSubmissions } from '../storage-service.js';
 import {
   showToast,
@@ -30,6 +37,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initFormListeners();
   initPhotoUpload();
   initRepeaters();
+  bindPasswordToggles();
   initPasswordForm();
 
   onAuthStateChange(async (user) => {
@@ -507,15 +515,15 @@ function initModeSwitchers() {
   const switchToPublicBtn = document.getElementById('switch-to-public-btn');
 
   switchToEditBtn?.addEventListener('click', () => {
-    publicView.style.display = 'none';
-    editView.style.display = 'block';
+    if (publicView) publicView.style.display = 'none';
+    if (editView) editView.style.display = 'block';
     populateEditForm(activeAlumnus);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   });
 
   switchToPublicBtn?.addEventListener('click', () => {
-    editView.style.display = 'none';
-    publicView.style.display = 'block';
+    if (editView) editView.style.display = 'none';
+    if (publicView) publicView.style.display = 'block';
     loadPublicProfile(activeAlumnus.uid, true);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   });
@@ -718,7 +726,6 @@ function initFormListeners() {
 
       if (currentLoggedUser && currentLoggedUser.uid === activeAlumnus.uid) {
         syncCachedUser(activeAlumnus);
-        initGlobalNavUI();
       }
 
       showToast('Profile saved and live in Directory!', 'success');
@@ -833,25 +840,86 @@ function initPasswordForm() {
   const form = document.getElementById('change-password-form');
   if (!form) return;
 
+  const curEl = document.getElementById('pwd-current');
+  const newEl = document.getElementById('pwd-new');
+  const confirmEl = document.getElementById('pwd-confirm');
+  const alertEl = document.getElementById('pwd-change-alert');
+  const btn = document.getElementById('change-password-btn');
+
+  const showPwdAlert = (msg, type = 'error') => {
+    if (!alertEl) return;
+    if (!msg) {
+      alertEl.className = 'profile-pwd-alert';
+      alertEl.textContent = '';
+      return;
+    }
+    alertEl.className = `profile-pwd-alert show is-${type}`;
+    alertEl.textContent = msg;
+  };
+
+  const refreshStrength = bindPasswordStrengthWidget({
+    input: newEl,
+    confirmInput: confirmEl,
+    container: document.getElementById('profile-pwd-meter'),
+    matchHintEl: document.getElementById('profile-pwd-match'),
+    getContext: () => ({
+      alumniId: activeAlumnus?.rollNo || currentLoggedUser?.rollNo || '',
+      email: activeAlumnus?.email || currentLoggedUser?.email || ''
+    })
+  });
+
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
-    const curPwd = document.getElementById('pwd-current')?.value || '';
-    const newPwd = document.getElementById('pwd-new')?.value || '';
-    const btn = document.getElementById('change-password-btn');
+    const curPwd = curEl?.value || '';
+    const newPwd = newEl?.value || '';
+    const confirmPwd = confirmEl?.value || '';
 
-    if (newPwd.length < 6) {
-      showToast('New password must be at least 6 characters.', 'warning');
+    [curEl, newEl, confirmEl].forEach(el => el?.removeAttribute('aria-invalid'));
+    showPwdAlert('');
+
+    if (!curPwd) {
+      curEl?.setAttribute('aria-invalid', 'true');
+      showPwdAlert('Please enter your current password.', 'error');
+      curEl?.focus();
+      return;
+    }
+
+    if (newPwd === curPwd) {
+      newEl?.setAttribute('aria-invalid', 'true');
+      showPwdAlert('Choose a new password different from your current password.', 'error');
+      newEl?.focus();
+      return;
+    }
+
+    const policy = evaluatePasswordPolicy(newPwd, {
+      confirmPassword: confirmPwd,
+      alumniId: activeAlumnus?.rollNo || currentLoggedUser?.rollNo || '',
+      email: activeAlumnus?.email || currentLoggedUser?.email || ''
+    });
+    if (!policy.valid) {
+      if (newPwd !== confirmPwd && confirmEl) {
+        confirmEl.setAttribute('aria-invalid', 'true');
+        confirmEl.focus();
+      } else if (newEl) {
+        newEl.setAttribute('aria-invalid', 'true');
+        newEl.focus();
+      }
+      showPwdAlert(policy.error, 'error');
       return;
     }
 
     try {
       btn.disabled = true;
       btn.textContent = 'Updating...';
-      await changePassword(curPwd, newPwd);
+      const data = await changePassword(curPwd, newPwd, confirmPwd);
       form.reset();
-      showToast('Login password updated successfully!', 'success');
+      refreshStrength();
+      const okMsg = data?.message || 'Login password updated successfully!';
+      showPwdAlert(okMsg, 'success');
+      showToast(okMsg, 'success');
     } catch (err) {
-      showToast(err.message || 'Unable to update password.', 'danger');
+      const errMsg = err.message || 'Unable to update password.';
+      showPwdAlert(errMsg, 'error');
     } finally {
       btn.disabled = false;
       btn.textContent = 'Update Password';

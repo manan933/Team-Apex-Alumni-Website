@@ -13,7 +13,8 @@ import {
   serializeSubmission
 } from '../lib/db.mjs';
 import {
-  getSession,
+  getVerifiedSession,
+  verifySameOrigin,
   readJsonBody,
   sendJson,
   sanitizeText,
@@ -83,7 +84,7 @@ export default async function handler(req, res) {
         let subSql = 'SELECT * FROM submissions';
         const subArgs = [];
         if (authorUid) {
-          const session = getSession(req);
+          const session = await getVerifiedSession(req, db);
           if (session?.uid === authorUid || session?.isAdmin) {
             subSql += ' WHERE author_uid = ?';
             subArgs.push(authorUid);
@@ -152,9 +153,13 @@ export default async function handler(req, res) {
     }
 
     if (req.method === 'POST') {
+      const originCheck = verifySameOrigin(req);
+      if (!originCheck.ok) {
+        return sendJson(res, 403, { error: originCheck.error });
+      }
       const type = sanitizeText(url.searchParams.get('type'), 40).toLowerCase();
       const body = await readJsonBody(req);
-      const session = getSession(req);
+      const session = await getVerifiedSession(req, db);
 
       if (type === 'submission') {
         const title = sanitizeText(body.title, 220);

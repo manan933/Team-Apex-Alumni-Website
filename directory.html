@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
   <title>Alumni Directory — GIET University</title>
   <meta name="description" content="Search and connect with verified GIET University alumni by batch, company, degree, and field." />
   <meta name="robots" content="index, follow" />
@@ -76,7 +76,7 @@
 
       <div class="header-actions">
         <div id="nav-auth-container">
-          <a href="login.html" class="btn btn-outline btn-sm">Alumni Login</a>
+          <a href="login.html" class="btn btn-outline btn-sm"><span class="nav-auth-prefix">Alumni </span>Login</a>
         </div>
 
         <button type="button" class="mobile-toggle" aria-label="Open navigation menu" aria-expanded="false" aria-controls="mobile-nav-drawer">
@@ -153,8 +153,19 @@
               </div>
             </div>
 
+            <!-- Filter Controls Toggle (Mobile <= 768px) -->
+            <div class="mobile-filters-bar">
+              <button type="button" id="mobile-filters-toggle-btn" class="mobile-filters-toggle-btn" aria-expanded="false" aria-controls="sidebar-filter-group">
+                <span>Filter by Batch, Org &amp; Degree</span>
+                <span class="mobile-filters-meta">
+                  <span id="mobile-filters-count" class="mobile-filters-count" hidden>0</span>
+                  <svg class="mobile-filters-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                </span>
+              </button>
+            </div>
+
             <!-- Filter Controls in Sidebar -->
-            <div class="sidebar-filter-group">
+            <div id="sidebar-filter-group" class="sidebar-filter-group">
               <div class="filter-field">
                 <label for="filter-batch" class="sidebar-label">Graduation Batch</label>
                 <select id="filter-batch" class="filter-select" aria-label="Filter by graduation year">

@@ -17,7 +17,7 @@
   align-items: center;
   gap: 6px;
   padding: 4px 12px;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-full);
   background: rgba(16, 185, 129, 0.12);
   color: #065F46;
   font-size: 0.72rem;
@@ -283,6 +283,30 @@
   }
   .admin-nav-item {
     width: auto;
+    min-height: 44px;
+  }
+
+  .admin-section-select,
+  .admin-list-search,
+  .moderation-actions .btn {
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 768px) {
+  /* Native top <select id="admin-section-select"> replaces bulky duplicate pill sidebar on phones */
+  .admin-sidebar {
+    display: none;
+  }
+  .admin-overview-strip {
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--space-2);
+  }
+  .admin-stat-tile {
+    padding: var(--space-3);
+  }
+  .admin-stat-val {
+    font-size: 1.35rem;
   }
 }
 
@@ -295,7 +319,23 @@
   .admin-list-box {
     padding: var(--space-4);
   }
+  .admin-bulk-head .btn,
+  .admin-editor-header .btn,
+  #admin-item-form button[type="submit"] {
+    width: 100%;
+    min-height: 46px;
+  }
+  .admin-upload-inline {
+    flex-wrap: wrap;
+  }
   .admin-list-search {
     max-width: 100%;
+  }
+  .moderation-actions {
+    width: 100%;
+  }
+  .moderation-actions .btn {
+    flex: 1 1 110px;
+    min-height: 44px;
   }
 }

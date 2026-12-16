@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
   <title>Alumni Profile — GIET University Alumni Network</title>
   <meta name="description" content="View verified academic and career records or update your GIET University alumni profile and dossier." />
   <meta name="robots" content="noindex, follow" />
@@ -59,7 +59,7 @@
 
       <div class="header-actions">
         <div id="nav-auth-container">
-          <a href="login.html" class="btn btn-outline btn-sm">Alumni Login</a>
+          <a href="login.html" class="btn btn-outline btn-sm"><span class="nav-auth-prefix">Alumni </span>Login</a>
         </div>
         <button type="button" class="mobile-toggle" aria-label="Open navigation menu" aria-expanded="false" aria-controls="mobile-nav-drawer">
           <span></span><span></span><span></span>
@@ -242,7 +242,7 @@
                 <!-- 1. Profile Picture -->
                 <div class="avatar-upload-row">
                   <div class="avatar-preview-wrap">
-                    <img id="avatar-preview-img" src="" alt="Profile Photo Preview" class="avatar-preview-img" />
+                    <img id="avatar-preview-img" src="data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20160%20160%27%3E%3Crect%20width%3D%27160%27%20height%3D%27160%27%20fill%3D%27%23E2E8F0%27%2F%3E%3Ccircle%20cx%3D%2780%27%20cy%3D%2760%27%20r%3D%2727%27%20fill%3D%27%2394A3B8%27%2F%3E%3Cpath%20d%3D%27M32%20146c0-26.5%2021.5-44%2048-44s48%2017.5%2048%2044%27%20fill%3D%27%2394A3B8%27%2F%3E%3C%2Fsvg%3E" alt="Profile Photo Preview" class="avatar-preview-img" />
                   </div>
                   <div class="avatar-upload-info">
                     <div style="display: flex; gap: var(--space-2); flex-wrap: wrap;">
@@ -254,7 +254,7 @@
                       </button>
                     </div>
                     <input type="file" id="avatar-file-input" class="avatar-file-input" accept="image/*" />
-                    <span class="form-hint">Optional portrait photo (WebP, JPG, or PNG, max 2 MB — automatically resized cleanly).</span>
+                    <span class="form-hint">Optional portrait photo (WebP, JPG, or PNG, max 4 MB — automatically resized cleanly).</span>
                   </div>
                 </div>
 
@@ -263,7 +263,7 @@
                 <div class="form-row-2">
                   <div class="form-group">
                     <label for="profile-name" class="form-label">Full Name <span class="required">*</span></label>
-                    <input type="text" id="profile-name" class="form-control" required />
+                    <input type="text" id="profile-name" class="form-control" autocomplete="name" required />
                   </div>
                   <div class="form-group">
                     <label for="profile-rollno" class="form-label">Alumni ID</label>
@@ -274,7 +274,7 @@
                 <div class="form-row-2">
                   <div class="form-group">
                     <label for="profile-gradyear" class="form-label">Graduation Year</label>
-                    <input type="number" id="profile-gradyear" class="form-control" min="1997" max="2035" placeholder="e.g. 2022" />
+                    <input type="number" inputmode="numeric" id="profile-gradyear" class="form-control" min="1997" max="2035" placeholder="e.g. 2022" />
                   </div>
                   <div class="form-group">
                     <label for="profile-degree" class="form-label">Degree / Program</label>
@@ -400,29 +400,29 @@
                 <div class="form-row-2">
                   <div class="form-group">
                     <label for="profile-linkedin" class="form-label">LinkedIn Profile URL</label>
-                    <input type="url" id="profile-linkedin" class="form-control" placeholder="https://linkedin.com/in/username" />
+                    <input type="url" id="profile-linkedin" class="form-control" placeholder="https://linkedin.com/in/username" autocapitalize="none" autocorrect="off" />
                   </div>
                   <div class="form-group">
                     <label for="profile-github" class="form-label">GitHub Profile URL</label>
-                    <input type="url" id="profile-github" class="form-control" placeholder="https://github.com/username" />
+                    <input type="url" id="profile-github" class="form-control" placeholder="https://github.com/username" autocapitalize="none" autocorrect="off" />
                   </div>
                 </div>
 
                 <div class="form-row-2">
                   <div class="form-group">
                     <label for="profile-website" class="form-label">Personal Website / Portfolio</label>
-                    <input type="url" id="profile-website" class="form-control" placeholder="https://yoursite.com" />
+                    <input type="url" id="profile-website" class="form-control" placeholder="https://yoursite.com" autocapitalize="none" autocorrect="off" />
                   </div>
                   <div class="form-group">
                     <label for="profile-twitter" class="form-label">X (Twitter) / Instagram URL</label>
-                    <input type="url" id="profile-twitter" class="form-control" placeholder="https://x.com/username" />
+                    <input type="url" id="profile-twitter" class="form-control" placeholder="https://x.com/username" autocapitalize="none" autocorrect="off" />
                   </div>
                 </div>
 
                 <div class="form-row-2">
                   <div class="form-group">
                     <label for="profile-phone" class="form-label">Phone / WhatsApp</label>
-                    <input type="text" id="profile-phone" class="form-control" placeholder="+91 98..." />
+                    <input type="tel" inputmode="tel" id="profile-phone" class="form-control" autocomplete="tel" placeholder="+91 98..." />
                     <label class="privacy-opt-in">
                       <input type="checkbox" id="profile-show-phone" />
                       <span>Show phone on public Directory Dossier</span>
@@ -440,10 +440,10 @@
 
                 <div class="form-group">
                   <label for="profile-personal-email" class="form-label">Alternate / Work Contact Email (only shown if "Show email" is checked above)</label>
-                  <input type="email" id="profile-personal-email" class="form-control" placeholder="work@company.com" />
+                  <input type="email" id="profile-personal-email" class="form-control" autocomplete="email" placeholder="work@company.com" />
                 </div>
 
-                <div style="display: flex; justify-content: flex-end; gap: var(--space-3); margin-top: var(--space-6);">
+                <div class="profile-form-submit-row">
                   <button type="submit" id="save-profile-btn" class="btn btn-primary btn-lg">
                     Save Profile &amp; Update Directory
                   </button>
@@ -452,17 +452,53 @@
 
               <!-- Optional Password Update Form -->
               <div class="password-update-box">
-                <h2 class="editor-section-heading" style="margin-top: 0;">Change Login Password (Optional)</h2>
-                <form id="change-password-form" class="form-row-2" style="align-items: end;">
-                  <div class="form-group" style="margin-bottom: 0;">
+                <h2 class="editor-section-heading" style="margin-top: 0;">Change Login Password</h2>
+                <p style="font-size: var(--text-xs); color: var(--color-text-secondary); margin-bottom: var(--space-4);">
+                  Changing your password saves immediately and signs out all other active sessions.
+                </p>
+                <div id="pwd-change-alert" class="profile-pwd-alert" role="alert" aria-live="polite"></div>
+                <form id="change-password-form" novalidate>
+                  <div class="form-group">
                     <label for="pwd-current" class="form-label">Current Password</label>
-                    <input type="password" id="pwd-current" class="form-control" placeholder="Spreadsheet or current password" required />
+                    <div class="pwd-field-wrap">
+                      <input type="password" id="pwd-current" class="form-control" autocomplete="current-password" placeholder="Current or spreadsheet password" required />
+                      <button type="button" class="pwd-toggle-btn" data-toggle-pwd="pwd-current" aria-label="Show current password" aria-pressed="false">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                          <circle cx="12" cy="12" r="3"></circle>
+                        </svg>
+                      </button>
+                    </div>
                   </div>
-                  <div class="form-group" style="margin-bottom: 0;">
-                    <label for="pwd-new" class="form-label">New Password (min 6 chars)</label>
-                    <input type="password" id="pwd-new" class="form-control" minlength="6" placeholder="Choose new password" required />
+                  <div class="form-row-2">
+                    <div class="form-group">
+                      <label for="pwd-new" class="form-label">New Password (min 8 chars)</label>
+                      <div class="pwd-field-wrap">
+                        <input type="password" id="pwd-new" class="form-control" minlength="8" maxlength="128" autocomplete="new-password" placeholder="Min. 8 chars (A-Z, a-z, 0-9)" required />
+                        <button type="button" class="pwd-toggle-btn" data-toggle-pwd="pwd-new" aria-label="Show new password" aria-pressed="false">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                            <circle cx="12" cy="12" r="3"></circle>
+                          </svg>
+                        </button>
+                      </div>
+                    </div>
+                    <div class="form-group">
+                      <label for="pwd-confirm" class="form-label">Confirm New Password</label>
+                      <div class="pwd-field-wrap">
+                        <input type="password" id="pwd-confirm" class="form-control" minlength="8" maxlength="128" autocomplete="new-password" placeholder="Repeat new password" required />
+                        <button type="button" class="pwd-toggle-btn" data-toggle-pwd="pwd-confirm" aria-label="Show confirm password" aria-pressed="false">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                            <circle cx="12" cy="12" r="3"></circle>
+                          </svg>
+                        </button>
+                      </div>
+                      <div id="profile-pwd-match" class="pwd-match-hint" aria-live="polite"></div>
+                    </div>
                   </div>
-                  <button type="submit" id="change-password-btn" class="btn btn-outline btn-sm" style="height: 44px;">
+                  <div id="profile-pwd-meter" style="margin-bottom: var(--space-4);"></div>
+                  <button type="submit" id="change-password-btn" class="btn btn-outline btn-sm" style="min-height: 44px;">
                     Update Password
                   </button>
                 </form>

@@ -68,17 +68,70 @@ export function safeImageURL(url, fallback = '') {
   return raw;
 }
 
+const INVALID_EXTERNAL_TOKENS = /^(n\/?a|na|none|nil|null|undefined|not available|not applicable|-+|_+|\.+)$/i;
+
 /**
- * Validates external anchor URLs safely
+ * Validates and normalizes external anchor URLs safely
  */
 export function safeExternalURL(url, fallback = '#') {
   const raw = typeof url === 'string' ? url.trim() : '';
-  if (!raw) return fallback;
+  if (!raw || INVALID_EXTERNAL_TOKENS.test(raw) || /\s/.test(raw)) return fallback;
   const lower = raw.toLowerCase();
+  if (lower.startsWith('javascript:') || lower.startsWith('vbscript:') || lower.startsWith('data:')) {
+    return fallback;
+  }
   if (lower.startsWith('https://') || lower.startsWith('http://') || lower.startsWith('mailto:') || raw.startsWith('/')) {
     return raw;
   }
+  if (/^[a-z0-9.-]+\.[a-z]{2,}(?:\/[^\s]*)?$/i.test(raw)) {
+    return `https://${raw}`;
+  }
   return fallback;
+}
+
+/**
+ * Validates internal relative links (.html, #hash, /) and external URLs safely
+ */
+export function safeLinkURL(url, fallback = '#') {
+  const raw = typeof url === 'string' ? url.trim() : '';
+  if (!raw || INVALID_EXTERNAL_TOKENS.test(raw)) return fallback;
+  const lower = raw.toLowerCase();
+  if (lower.startsWith('javascript:') || lower.startsWith('vbscript:') || lower.startsWith('data:')) {
+    return fallback;
+  }
+  if (/^#[\w-]+$/.test(raw)) return raw;
+  if (/^[a-zA-Z0-9_-]+\.html(?:[?#][^\s]*)?$/i.test(raw) && !raw.includes('..')) {
+    return raw;
+  }
+  return safeExternalURL(raw, fallback);
+}
+
+/**
+ * Extracts a validated 6+ character YouTube video ID from a URL or ID string
+ */
+export function extractYouTubeId(input) {
+  if (!input) return '';
+  const trimmed = String(input).trim();
+  if (!/^https?:\/\//i.test(trimmed)) {
+    return /^[a-zA-Z0-9_-]{6,}$/.test(trimmed) ? trimmed : '';
+  }
+  try {
+    const parsed = new URL(trimmed);
+    const host = parsed.hostname.replace(/^www\.|^m\./gi, '');
+    if (host === 'youtu.be') {
+      const id = parsed.pathname.split('/').filter(Boolean)[0] || '';
+      return /^[a-zA-Z0-9_-]{6,}$/.test(id) ? id : '';
+    }
+    if (host === 'youtube.com' || host === 'youtube-nocookie.com') {
+      if (parsed.pathname === '/watch') {
+        const id = parsed.searchParams.get('v') || '';
+        return /^[a-zA-Z0-9_-]{6,}$/.test(id) ? id : '';
+      }
+      const match = parsed.pathname.match(/^\/(?:live|shorts|embed)\/([^/?#]+)/);
+      if (match && /^[a-zA-Z0-9_-]{6,}$/.test(match[1])) return match[1];
+    }
+  } catch {}
+  return '';
 }
 
 /**
@@ -201,6 +254,7 @@ export function initGlobalNavUI() {
   initScrollProgressAndTopBtn();
   initCommandPalette();
   initMobileDrawer();
+  initMobileBottomNav();
   initActiveNavLink();
   initAuthUI();
   initNewsletter();
@@ -271,10 +325,69 @@ function initMobileDrawer() {
     link.addEventListener('click', () => setDrawerState(false));
   });
 
+  // Swipe right to dismiss mobile drawer cleanly
+  let touchStartX = 0;
+  let touchStartY = 0;
+  drawer.addEventListener('touchstart', (e) => {
+    if (e.touches.length !== 1) return;
+    touchStartX = e.touches[0].clientX;
+    touchStartY = e.touches[0].clientY;
+  }, { passive: true });
+  drawer.addEventListener('touchend', (e) => {
+    if (!drawer.classList.contains('open') || !e.changedTouches.length) return;
+    const dx = e.changedTouches[0].clientX - touchStartX;
+    const dy = Math.abs(e.changedTouches[0].clientY - touchStartY);
+    if (dx > 72 && dy < 60) setDrawerState(false);
+  }, { passive: true });
+
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && drawer.classList.contains('open')) {
       setDrawerState(false);
     }
+  });
+}
+
+/**
+ * Thumb-Zone Mobile Bottom Tab Bar (<= 768px on main portal pages)
+ */
+function initMobileBottomNav() {
+  const seg = (window.location.pathname.split('/').pop() || 'index.html').replace(/\.html$/i, '') || 'index';
+  const hiddenPages = new Set(['login', 'signup', 'offline', '404']);
+  if (hiddenPages.has(seg)) return;
+  if (!document.querySelector('.mobile-toggle') || document.querySelector('.mobile-bottom-nav')) return;
+
+  const drawerMoreActive = ['videos', 'donate', 'profile', 'admin'].includes(seg);
+  const nav = document.createElement('nav');
+  nav.className = 'mobile-bottom-nav';
+  nav.setAttribute('aria-label', 'Mobile Quick Navigation');
+  nav.innerHTML = `
+    <a href="index.html" class="mbn-item${seg === 'index' ? ' is-active' : ''}"${seg === 'index' ? ' aria-current="page"' : ''}>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+      <span>Home</span>
+    </a>
+    <a href="directory.html" class="mbn-item${seg === 'directory' ? ' is-active' : ''}"${seg === 'directory' ? ' aria-current="page"' : ''}>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+      <span>Directory</span>
+    </a>
+    <a href="news.html" class="mbn-item${seg === 'news' ? ' is-active' : ''}"${seg === 'news' ? ' aria-current="page"' : ''}>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"></path><path d="M18 14h-8"></path><path d="M15 18h-5"></path><path d="M10 6h8v4h-8V6Z"></path></svg>
+      <span>News</span>
+    </a>
+    <a href="events.html" class="mbn-item${seg === 'events' ? ' is-active' : ''}"${seg === 'events' ? ' aria-current="page"' : ''}>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+      <span>Events</span>
+    </a>
+    <button type="button" class="mbn-item mbn-more-btn${drawerMoreActive ? ' is-active' : ''}" aria-label="Open full portal menu">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg>
+      <span>More</span>
+    </button>
+  `;
+
+  document.body.appendChild(nav);
+  document.body.classList.add('has-mobile-bottom-nav');
+
+  nav.querySelector('.mbn-more-btn')?.addEventListener('click', () => {
+    document.querySelector('.mobile-toggle')?.click();
   });
 }
 
@@ -381,17 +494,12 @@ function initAuthUI() {
             </div>
           </div>
         `;
-        const navAvatarImg = navAuthContainer.querySelector('.user-avatar-img');
-        navAvatarImg?.addEventListener('error', () => {
-          const fb = navAvatarImg.getAttribute('data-fallback');
-          if (fb && navAvatarImg.src !== fb) navAvatarImg.src = fb;
-        }, { once: true });
       }
 
       bindUserMenuEvents();
     } else {
       if (navAuthContainer) {
-        navAuthContainer.innerHTML = `<a href="login.html" class="btn btn-outline btn-sm">Alumni Login</a>`;
+        navAuthContainer.innerHTML = `<a href="login.html" class="btn btn-outline btn-sm"><span class="nav-auth-prefix">Alumni </span>Login</a>`;
       }
       if (mobileAuthContainer) {
         mobileAuthContainer.innerHTML = `
@@ -400,11 +508,6 @@ function initAuthUI() {
             <a href="signup.html" class="btn btn-accent btn-block">Join Network</a>
           </div>
         `;
-        const navAvatarImg = navAuthContainer.querySelector('.user-avatar-img');
-        navAvatarImg?.addEventListener('error', () => {
-          const fb = navAvatarImg.getAttribute('data-fallback');
-          if (fb && navAvatarImg.src !== fb) navAvatarImg.src = fb;
-        }, { once: true });
       }
     }
   });

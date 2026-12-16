@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
   <title>Alumni Sign In — GIET University</title>
   <meta name="description" content="Sign in to your official GIET University alumni account to manage your directory profile and submit news stories." />
   <meta name="robots" content="noindex, nofollow" />
@@ -126,9 +126,12 @@
                   type="text" 
                   id="login-alumni-id" 
                   class="form-control" 
-                  placeholder="Enter your Alumni ID (e.g. 13EE007)" 
+                  placeholder="Alumni ID (e.g. 13EE007)" 
                   required 
                   autocomplete="username"
+                  autocapitalize="characters"
+                  autocorrect="off"
+                  spellcheck="false"
                 />
               </div>
             </div>
@@ -189,18 +192,126 @@
         <h3 id="forgot-modal-title" class="modal-title">Reset Password</h3>
         <button type="button" id="close-forgot-modal" class="modal-close-btn" aria-label="Close password reset dialog">&times;</button>
       </div>
-      <form id="forgot-password-form">
+
+      <div class="modal-body" style="padding-bottom: 0;">
+        <div class="forgot-steps" aria-label="Password reset progress">
+          <div id="forgot-step-pill-1" class="forgot-step-pill is-active">1. Verify Identity</div>
+          <div id="forgot-step-pill-2" class="forgot-step-pill">2. New Password</div>
+        </div>
+        <div id="forgot-alert" class="auth-alert" role="alert" aria-live="polite"></div>
+      </div>
+
+      <!-- Step 1: Multi-Factor Record Verification -->
+      <form id="forgot-verify-form" novalidate>
         <div class="modal-body">
           <p style="font-size: var(--text-sm); color: var(--color-text-secondary); margin-bottom: var(--space-4);">
-            Enter your Alumni ID or contact the GIET Alumni Cell to recover your password. Once signed in, you can update your password anytime from your Profile page.
+            Verify your Alumni ID, graduation year, and the private mobile number or email from your college record.
           </p>
           <div class="form-group">
-            <label for="forgot-alumni-id" class="form-label">Alumni ID</label>
-            <input type="text" id="forgot-alumni-id" class="form-control" placeholder="Enter your Alumni ID" required />
+            <label for="forgot-alumni-id" class="form-label">Alumni ID <span class="required">*</span></label>
+            <input
+              type="text"
+              id="forgot-alumni-id"
+              class="form-control"
+              placeholder="e.g. 13EE007"
+              required
+              autocomplete="username"
+              autocapitalize="characters"
+              autocorrect="off"
+              spellcheck="false"
+            />
+          </div>
+          <div class="form-group">
+            <label for="forgot-grad-year" class="form-label">Graduation / Class Year <span class="required">*</span></label>
+            <input
+              type="number"
+              inputmode="numeric"
+              id="forgot-grad-year"
+              class="form-control"
+              placeholder="e.g. 2017"
+              min="1997"
+              max="2035"
+              required
+            />
+          </div>
+          <div class="form-group" style="margin-bottom: 0;">
+            <label for="forgot-contact" class="form-label">Registered Mobile or Email <span class="required">*</span></label>
+            <input
+              type="text"
+              id="forgot-contact"
+              class="form-control"
+              placeholder="10-digit mobile or registered email"
+              required
+              autocomplete="email"
+              autocapitalize="none"
+              autocorrect="off"
+              spellcheck="false"
+            />
+            <p class="forgot-field-hint">Need help updating old contact details? Contact the GIET Alumni Cell.</p>
           </div>
         </div>
         <div class="modal-footer">
-          <button type="submit" class="btn btn-primary btn-sm">Request Help</button>
+          <button type="submit" id="forgot-verify-btn" class="btn btn-primary btn-sm">Verify &amp; Continue</button>
+        </div>
+      </form>
+
+      <!-- Step 2: Set Strong New Password -->
+      <form id="forgot-reset-form" hidden novalidate>
+        <div class="modal-body">
+          <div class="forgot-verified-banner">
+            <span id="forgot-verified-text">Identity verified</span>
+            <span id="forgot-expiry-badge" class="forgot-expiry-badge">10:00</span>
+          </div>
+
+          <div class="form-group">
+            <label for="forgot-new-password" class="form-label">New Password <span class="required">*</span></label>
+            <div class="pwd-field-wrap">
+              <input
+                type="password"
+                id="forgot-new-password"
+                class="form-control"
+                placeholder="Min. 8 chars with A-Z, a-z, 0-9"
+                minlength="8"
+                maxlength="128"
+                required
+                autocomplete="new-password"
+              />
+              <button type="button" class="pwd-toggle-btn" data-toggle-pwd="forgot-new-password" aria-label="Show new password" aria-pressed="false">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+              </button>
+            </div>
+            <div id="forgot-pwd-meter"></div>
+          </div>
+
+          <div class="form-group" style="margin-bottom: 0;">
+            <label for="forgot-confirm-password" class="form-label">Confirm New Password <span class="required">*</span></label>
+            <div class="pwd-field-wrap">
+              <input
+                type="password"
+                id="forgot-confirm-password"
+                class="form-control"
+                placeholder="Re-enter new password"
+                minlength="8"
+                maxlength="128"
+                required
+                autocomplete="new-password"
+              />
+              <button type="button" class="pwd-toggle-btn" data-toggle-pwd="forgot-confirm-password" aria-label="Show confirm password" aria-pressed="false">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+              </button>
+            </div>
+            <div id="forgot-match-hint" class="pwd-match-hint" aria-live="polite"></div>
+          </div>
+        </div>
+        <div class="modal-footer forgot-modal-actions">
+          <button type="button" id="forgot-back-btn" class="btn btn-outline btn-sm">Back</button>
+          <button type="submit" id="forgot-reset-btn" class="btn btn-primary btn-sm">Save New Password</button>
         </div>
       </form>
     </div>

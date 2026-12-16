@@ -9,7 +9,16 @@
 
 import crypto from 'node:crypto';
 import { getDb, ensureSchema } from '../lib/db.mjs';
-import { getSession, guardAdmin, readJsonBody, sendJson, sanitizeText } from '../lib/security.mjs';
+import {
+  getSession,
+  getVerifiedSession,
+  clearSessionCookie,
+  verifySameOrigin,
+  guardAdminVerified,
+  readJsonBody,
+  sendJson,
+  sanitizeText
+} from '../lib/security.mjs';
 
 const ALLOWED_MIMES = new Set(['image/webp', 'image/jpeg', 'image/png', 'image/gif']);
 const MAX_RAW_BYTES = 2 * 1024 * 1024; // 2 MB
@@ -22,16 +31,22 @@ export default async function handler(req, res) {
   try {
     const db = getDb();
     await ensureSchema(db);
+    const originCheck = verifySameOrigin(req);
+    if (!originCheck.ok) {
+      return sendJson(res, 403, { error: originCheck.error });
+    }
     const body = await readJsonBody(req, 3_500_000);
 
     const folder = sanitizeText(body.folder, 40) === 'cms' ? 'cms' : 'alumni';
     if (folder === 'cms') {
-      const guard = guardAdmin(req);
+      const guard = await guardAdminVerified(req, db);
       if (!guard.ok) return sendJson(res, guard.status, { error: guard.error });
     } else {
-      const session = getSession(req);
-      const adminOk = guardAdmin(req).ok;
-      if (!session?.uid && !adminOk) {
+      const rawSession = getSession(req);
+      const session = await getVerifiedSession(req, db);
+      const adminGuard = await guardAdminVerified(req, db);
+      if (!session?.uid && !adminGuard.ok) {
+        if (rawSession?.uid) clearSessionCookie(res, req);
         return sendJson(res, 401, { error: 'Please sign in to upload your profile picture.' });
       }
     }

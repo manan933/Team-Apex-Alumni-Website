@@ -10,6 +10,7 @@ import {
   escapeHTML,
   safeImageURL,
   safeExternalURL,
+  extractYouTubeId,
   openAccessibleModal,
   closeAccessibleModal
 } from '../nav.js';
@@ -230,25 +231,6 @@ function renderPaginationControls(type, totalItems, pageSize, currentPage) {
   });
 }
 
-function extractYouTubeId(url) {
-  if (!url) return '';
-  const trimmed = String(url).trim();
-  if (!/^https?:\/\//i.test(trimmed)) {
-    return /^[a-zA-Z0-9_-]{6,}$/.test(trimmed) ? trimmed : '';
-  }
-  try {
-    const parsed = new URL(trimmed);
-    const host = parsed.hostname.replace(/^www\.|^m\./gi, '');
-    if (host === 'youtu.be') return parsed.pathname.split('/').filter(Boolean)[0] || '';
-    if (host === 'youtube.com' || host === 'youtube-nocookie.com') {
-      if (parsed.pathname === '/watch') return parsed.searchParams.get('v') || '';
-      const match = parsed.pathname.match(/^\/(?:live|shorts|embed)\/([^/?#]+)/);
-      if (match) return match[1];
-    }
-  } catch {}
-  return '';
-}
-
 function getYouTubeEmbedSrc(event) {
   const videoId = extractYouTubeId(event.mediaUrl) || extractYouTubeId(event.embedUrl);
   return videoId ? `https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&rel=0&modestbranding=1` : '';
@@ -259,14 +241,25 @@ function openMediaModal(event, triggerBtn = null) {
   if (mediaModalTitle) mediaModalTitle.textContent = `${event.title} — Event Media`;
   if (mediaModalBadge) mediaModalBadge.textContent = event.mediaType === 'Instagram' ? 'Instagram Reel' : 'Event Highlight';
 
-  const safeExtUrl = safeExternalURL(event.mediaUrl) || '#';
+  const safeExtUrl = safeExternalURL(event.mediaUrl, '');
   if (mediaExternalLink) {
-    mediaExternalLink.href = safeExtUrl;
-    mediaExternalLink.textContent = event.mediaType === 'Instagram' ? 'Open Reel on Instagram ↗' : 'Open Link ↗';
-    mediaExternalLink.style.display = safeExtUrl === '#' ? 'none' : 'inline-flex';
+    if (safeExtUrl) {
+      mediaExternalLink.href = safeExtUrl;
+      mediaExternalLink.hidden = false;
+      mediaExternalLink.textContent = event.mediaType === 'Instagram' ? 'Open Reel on Instagram ↗' : 'Open Link ↗';
+    } else {
+      mediaExternalLink.removeAttribute('href');
+      mediaExternalLink.hidden = true;
+    }
   }
 
-  openAccessibleModal(mediaModal, closeMediaModalBtn, triggerBtn);
+  openAccessibleModal(mediaModal, {
+    initialFocusEl: closeMediaModalBtn,
+    triggerEl: triggerBtn,
+    onClose: () => {
+      if (mediaModalBody) mediaModalBody.innerHTML = '';
+    }
+  });
 
   if (mediaModalBody) {
     const embedSrc = getYouTubeEmbedSrc(event);
@@ -326,7 +319,6 @@ async function initEventsPage() {
 
   closeMediaModalBtn?.addEventListener('click', closeMediaModal);
   mediaModalCloseBtn?.addEventListener('click', closeMediaModal);
-  mediaModal?.addEventListener('click', (e) => { if (e.target === mediaModal) closeMediaModal(); });
 }
 
 if (document.readyState === 'loading') {
