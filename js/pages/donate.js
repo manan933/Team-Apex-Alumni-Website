@@ -94,33 +94,67 @@ function renderDonorCards() {
   container.innerHTML = currentDonorsList.map((d, index) => {
     const isAnon = Boolean(d.isAnonymous);
     const displayName = isAnon ? 'Anonymous Benefactor' : (d.name || 'GIET Alumnus');
-    const cardFallback = getFallbackAvatarDataURI(displayName);
+    const isAssociation = !isAnon && /giet alumni association/i.test(displayName);
+    const cardFallback = isAssociation ? 'giet-logo.webp' : getFallbackAvatarDataURI(displayName);
     const photoPath = (isAnon || !d.photo) ? cardFallback : safeImageURL(d.photo, cardFallback);
+    const isCrest = photoPath === 'giet-logo.webp';
     const isVerified = Boolean(d.verified);
     const batchYear = d.batch ? `Batch ${d.batch}` : '';
     const purpose = d.donationItem || d.fund || 'Alumni Contribution';
-    const roleOrg = d.organization || d.currentRole || d.department || '';
+    const contributionType = d.donationType || 'Alumni Contribution';
+    const isEquipment = /equipment/i.test(contributionType);
+    const categoryNote = d.department && d.department.toLowerCase() !== contributionType.toLowerCase() ? d.department : '';
+    const subtitleLine = (!isAnon && d.currentRole && d.organization && !/benefactor/i.test(d.currentRole))
+      ? `${d.currentRole} · ${d.organization}`
+      : (d.organization || d.currentRole || 'GIET University Endowment');
     const locationStr = d.location || '';
 
     const targetAmount = Number(d.amount || 0);
     const initialAmountDisplay = targetAmount > 0 ? formatINR(targetAmount) : escapeHTML(purpose);
 
     return `
-      <div class="giet-donor-card" tabindex="0" role="button" aria-haspopup="dialog" aria-label="View donation details for ${escapeHTML(displayName)}" data-donor-id="${escapeHTML(String(d.id))}" data-index="${index}">
-        <div class="giet-donor-photo-wrap">
-          <img src="${escapeHTML(photoPath)}" data-fallback="${escapeHTML(cardFallback)}" alt="${escapeHTML(displayName)}" class="giet-donor-photo" />
-          ${isVerified ? '<span class="giet-donor-badge" title="Verified Contribution" aria-label="Verified Contribution">✓</span>' : ''}
+      <article class="giet-donor-card" tabindex="0" role="button" aria-haspopup="dialog" aria-label="View donation details for ${escapeHTML(displayName)}" data-donor-id="${escapeHTML(String(d.id))}" data-index="${index}">
+        <div class="giet-donor-accent-bar" aria-hidden="true"></div>
+        <div class="giet-donor-card-inner">
+          <div class="giet-donor-top-row">
+            <span class="giet-donor-type-chip ${isEquipment ? 'is-equipment' : ''}">${escapeHTML(contributionType)}</span>
+            ${isVerified ? `
+              <span class="giet-donor-verified-pill" aria-label="Verified Contribution">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                Verified
+              </span>` : ''}
+          </div>
+
+          <div class="giet-donor-identity">
+            <div class="giet-donor-photo-wrap ${isCrest ? 'is-crest' : ''}">
+              <img src="${escapeHTML(photoPath)}" data-fallback="${escapeHTML(cardFallback)}" alt="${escapeHTML(displayName)}" class="giet-donor-photo" loading="lazy" decoding="async" />
+            </div>
+            <div class="giet-donor-head-text">
+              ${batchYear ? `<span class="giet-meta-batch">${escapeHTML(batchYear)}</span>` : ''}
+              <h3 class="giet-donor-name">${escapeHTML(displayName)}</h3>
+              ${subtitleLine ? `<p class="giet-meta-org">${escapeHTML(subtitleLine)}</p>` : ''}
+            </div>
+          </div>
+
+          <div class="giet-donor-impact-box">
+            <div class="giet-donor-impact-head">
+              <span class="giet-donor-impact-kicker">${categoryNote ? escapeHTML(categoryNote) : 'Contribution'}</span>
+            </div>
+            <div class="giet-donor-amount" data-target-amount="${targetAmount}">${initialAmountDisplay}</div>
+            <div class="giet-donor-purpose">${escapeHTML(purpose)}</div>
+          </div>
+
+          <div class="giet-donor-footer">
+            <span class="giet-meta-location">
+              ${locationStr ? `
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                ${escapeHTML(locationStr)}
+              ` : 'GIET University'}
+            </span>
+            <span class="giet-donor-details-cue">Details &rarr;</span>
+          </div>
         </div>
-        <h3 class="giet-donor-name">${escapeHTML(displayName)}</h3>
-        <div class="giet-donor-amount-pill" data-target-amount="${targetAmount}">${initialAmountDisplay}</div>
-        <div class="giet-donor-item-box">${escapeHTML(purpose)}</div>
-        <div class="giet-donor-divider"></div>
-        <div class="giet-donor-meta-info">
-          ${batchYear ? `<div class="giet-meta-batch">${escapeHTML(batchYear)}</div>` : ''}
-          ${roleOrg ? `<div class="giet-meta-org">${escapeHTML(roleOrg)}</div>` : ''}
-          ${locationStr ? `<div class="giet-meta-location">📍 ${escapeHTML(locationStr)}</div>` : ''}
-        </div>
-      </div>
+      </article>
     `;
   }).join('');
 
@@ -150,7 +184,7 @@ function renderDonorCards() {
 }
 
 function setupAmountCountupAnimations() {
-  const amountEls = document.querySelectorAll('.giet-donor-amount-pill');
+  const amountEls = document.querySelectorAll('.giet-donor-amount');
   if (!amountEls.length) return;
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -208,13 +242,20 @@ function openDonorDetailsModal(donor, triggerEl = null) {
 
   const isAnon = Boolean(donor.isAnonymous);
   const displayName = isAnon ? 'Anonymous Benefactor' : (donor.name || 'GIET Alumnus');
-  const fallbackPhoto = getFallbackAvatarDataURI(displayName);
+  const isAssociation = !isAnon && /giet alumni association/i.test(displayName);
+  const fallbackPhoto = isAssociation ? 'giet-logo.webp' : getFallbackAvatarDataURI(displayName);
   const photoPath = (isAnon || !donor.photo) ? fallbackPhoto : safeImageURL(donor.photo, fallbackPhoto);
 
   if (photoEl) {
     photoEl.src = photoPath;
     photoEl.alt = displayName;
-    photoEl.onerror = () => { if (photoEl.src !== fallbackPhoto) photoEl.src = fallbackPhoto; };
+    photoEl.classList.toggle('is-crest', photoPath === 'giet-logo.webp');
+    photoEl.onerror = () => {
+      if (photoEl.src !== fallbackPhoto) {
+        photoEl.src = fallbackPhoto;
+        photoEl.classList.toggle('is-crest', fallbackPhoto === 'giet-logo.webp');
+      }
+    };
   }
   if (nameEl) nameEl.textContent = displayName;
   if (badgeEl) badgeEl.hidden = !donor.verified;

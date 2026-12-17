@@ -31,7 +31,7 @@
 
 .giving-hero-content {
   max-width: 820px;
-  margin-bottom: var(--space-8);
+  margin-bottom: 0;
 }
 
 /* Display LG: 52/58 -1px desktop -> 30/36 mobile */
@@ -56,51 +56,7 @@
   margin-bottom: var(--space-8);
 }
 
-/* Institutional Metrics Strip (Elevated White Card on Dark Hero) */
-.giving-metrics-bar {
-  display: flex;
-  align-items: center;
-  gap: var(--space-6);
-  padding: var(--space-5) var(--space-6);
-  background: rgba(255, 255, 255, 0.98);
-  border: 1px solid rgba(212, 175, 55, 0.45);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-lg);
-  flex-wrap: wrap;
-}
-
-.metric-pill {
-  display: flex;
-  flex-direction: column;
-}
-
-/* Oversized Endowment Counter: Outfit ExtraBold */
-.metric-val {
-  font-family: var(--font-display);
-  font-variant-numeric: tabular-nums;
-  font-size: clamp(1.75rem, 2.5vw, 2.35rem);
-  font-weight: 800;
-  letter-spacing: -0.6px;
-  color: var(--color-primary);
-  line-height: 1.12;
-}
-
-.metric-label {
-  font-family: var(--font-sans);
-  font-size: 0.75rem; /* Label SM: 12px / 16px */
-  line-height: 1rem;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--color-text-secondary);
-  font-weight: 600;
-  margin-top: 2px;
-}
-
-.metric-divider {
-  width: 1px;
-  height: 36px;
-  background: var(--color-border-warm);
-}
+/* Hero Title spacing cleaned up after metrics bar removal */
 
 /* 2-Column Giving Layout */
 .giving-layout-grid {
@@ -594,9 +550,6 @@
     grid-template-columns: 1fr;
     gap: var(--space-8);
   }
-  .giving-metrics-bar {
-    gap: var(--space-4);
-  }
 }
 
 /* Modal close button & Verified badge */
@@ -681,11 +634,19 @@
 .donor-modal-avatar {
   width: 72px;
   height: 72px;
-  border-radius: 50%;
+  border-radius: 16px;
   object-fit: cover;
-  border: 3px solid var(--color-cream);
+  object-position: top center;
+  border: 1.5px solid var(--color-border-warm);
   box-shadow: var(--shadow-sm);
-  background: #0B0F14;
+  background: var(--color-cream);
+}
+
+.donor-modal-avatar.is-crest {
+  object-fit: contain;
+  object-position: center;
+  padding: 6px;
+  background: #FFFFFF;
 }
 
 .donor-modal-title-wrap {
@@ -949,156 +910,263 @@
   line-height: var(--leading-relaxed);
 }
 
-/* 3-Column Responsive Donor Cards Grid */
+/* Centered Balanced Card Grid (3 cols desktop, 2 tablet, 1 mobile) */
 .giet-donor-cards-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: var(--space-6);
 }
 
-@media (max-width: 992px) {
-  .giet-donor-cards-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-
-@media (max-width: 640px) {
-  .giet-donor-cards-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
-/* Individual Donor Card matching Reference Specs */
+/* Individual Honor Roll Donor Card */
 .giet-donor-card {
+  flex: 0 1 calc((100% - (var(--space-6) * 2)) / 3);
+  min-width: 0;
   background: #FFFFFF;
-  border: 1.5px solid rgba(212, 163, 115, 0.4);
+  border: 1px solid var(--color-border-warm);
   border-radius: 16px;
-  padding: 24px 20px;
-  text-align: center;
-  box-shadow: 0 4px 16px rgba(15, 43, 72, 0.05);
+  text-align: left;
+  box-shadow: 0 4px 16px rgba(11, 25, 44, 0.05);
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: space-between;
   position: relative;
+  overflow: hidden;
   cursor: pointer;
   outline: none;
-  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
-              box-shadow 0.25s ease,
-              border-color 0.25s ease;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
 }
 
 .giet-donor-card:hover,
 .giet-donor-card:focus-visible {
-  box-shadow: 0 6px 18px rgba(15, 43, 72, 0.08);
-  border-color: #d4a373;
+  border-color: var(--color-accent-ink);
+}
+
+.giet-donor-card:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.giet-donor-accent-bar {
+  height: 4px;
+  width: 100%;
+  background: linear-gradient(90deg, var(--color-primary) 0%, var(--color-accent) 100%);
+  flex-shrink: 0;
+}
+
+.giet-donor-card-inner {
+  padding: 20px 22px 18px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: 16px;
+}
+
+.giet-donor-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.giet-donor-type-chip {
+  font-family: var(--font-heading);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-primary);
+  background: #F1F5F9;
+  border: 1px solid var(--color-border);
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.giet-donor-type-chip.is-equipment {
+  background: var(--color-accent-light);
+  border-color: rgba(124, 92, 8, 0.22);
+  color: var(--color-accent-ink);
+}
+
+.giet-donor-verified-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--color-success-ink);
+  background: var(--color-success-bg);
+  border: 1px solid rgba(4, 120, 87, 0.18);
+  padding: 3px 9px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+.giet-donor-identity {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
 }
 
 .giet-donor-photo-wrap {
-  position: relative;
-  margin-bottom: 14px;
-  width: 90px;
-  height: 90px;
+  width: 64px;
+  height: 64px;
   flex-shrink: 0;
-  border-radius: 50%;
-  background: #0B0F14;
+  border-radius: 14px;
+  background: var(--color-cream);
+  border: 1.5px solid var(--color-border-warm);
+  overflow: hidden;
 }
 
 .giet-donor-photo {
-  width: 90px;
-  height: 90px;
-  border-radius: 50%;
+  width: 100%;
+  height: 100%;
   object-fit: cover;
-  border: 3px solid var(--color-cream);
-  box-shadow: 0 2px 8px rgba(15, 43, 72, 0.08);
-  background: #0B0F14;
+  object-position: top center;
+  display: block;
 }
 
-.giet-donor-badge {
-  position: absolute;
-  bottom: 2px;
-  right: 2px;
-  background: #15803D;
-  color: #FFFFFF;
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
+.giet-donor-photo-wrap.is-crest {
+  background: #FFFFFF;
+}
+
+.giet-donor-photo-wrap.is-crest .giet-donor-photo {
+  object-fit: contain;
+  object-position: center;
+  padding: 6px;
+}
+
+.giet-donor-head-text {
+  min-width: 0;
+  flex: 1;
+}
+
+.giet-meta-batch {
+  display: inline-block;
+  font-family: var(--font-heading);
   font-size: 11px;
   font-weight: 700;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: 2px solid #FFFFFF;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--color-accent-ink);
+  margin-bottom: 2px;
 }
 
 .giet-donor-name {
   font-family: var(--font-heading);
-  font-size: 16px;
+  font-size: 1.0625rem;
   font-weight: 700;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.015em;
   color: var(--color-primary);
-  margin-bottom: 8px;
-  line-height: 1.25;
-}
-
-.giet-donor-amount-pill {
-  background: #FDFBF7;
-  border: 1px solid rgba(124, 92, 8, 0.35);
-  color: var(--color-accent-ink);
-  font-family: var(--font-heading);
-  font-variant-numeric: tabular-nums;
-  font-size: 15px;
-  font-weight: 800;
-  padding: 5px 16px;
-  border-radius: 20px;
-  display: inline-block;
-  margin-bottom: 12px;
-}
-
-.giet-donor-item-box {
-  background: #F8FAFC;
-  border: 1px solid #E2E8F0;
-  border-radius: 10px;
-  padding: 10px 14px;
-  width: 100%;
-  font-size: 13px;
-  font-weight: 600;
-  color: #1e293b;
-  margin-bottom: 14px;
-  text-align: center;
-}
-
-.giet-donor-divider {
-  width: 100%;
-  height: 1px;
-  background: var(--color-border-warm);
-  margin-bottom: 12px;
-}
-
-.giet-donor-meta-info {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  font-size: 12px;
-  color: var(--color-text-secondary);
-  align-items: center;
-  width: 100%;
-}
-
-.giet-meta-batch {
-  font-weight: 700;
-  color: var(--color-primary);
+  margin: 0 0 3px;
+  line-height: 1.28;
 }
 
 .giet-meta-org {
+  font-size: 0.8125rem;
   font-weight: 500;
   color: var(--color-text-secondary);
+  margin: 0;
+  line-height: 1.35;
+}
+
+.giet-donor-impact-box {
+  background: var(--color-cream);
+  border: 1px solid var(--color-border-warm);
+  border-radius: 12px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.giet-donor-impact-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.giet-donor-impact-kicker {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--color-text-muted);
+}
+
+.giet-donor-amount {
+  font-family: var(--font-display);
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(1.4rem, 1.8vw, 1.65rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--color-primary);
+  line-height: 1.15;
+}
+
+.giet-donor-purpose {
+  font-family: var(--font-heading);
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  line-height: 1.35;
+}
+
+.giet-donor-footer {
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid var(--color-border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
 }
 
 .giet-meta-location {
-  font-size: 11px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.75rem;
+  font-weight: 500;
   color: var(--color-text-secondary);
+  min-width: 0;
+}
+
+.giet-meta-location svg {
+  flex-shrink: 0;
+  color: var(--color-accent-ink);
+}
+
+.giet-donor-details-cue {
+  font-family: var(--font-heading);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--color-primary);
+  flex-shrink: 0;
+}
+
+@media (max-width: 992px) {
+  .giet-donor-card {
+    flex: 0 1 calc((100% - var(--space-6)) / 2);
+  }
+}
+
+@media (max-width: 640px) {
+  .giet-donor-card {
+    flex: 1 1 100%;
+  }
+
+  .giet-donor-card-inner {
+    padding: 18px 16px 16px;
+    gap: 14px;
+  }
+
+  .giet-donor-photo-wrap {
+    width: 58px;
+    height: 58px;
+  }
 }
 
 @media (max-width: 768px) {
@@ -1182,22 +1250,7 @@
   }
 
   .giving-hero-content {
-    margin-bottom: var(--space-5);
-  }
-
-  .giving-metrics-bar {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: var(--space-3) var(--space-4);
-    padding: var(--space-4);
-  }
-
-  .metric-val {
-    font-size: 1.5rem;
-  }
-
-  .metric-divider {
-    display: none;
+    margin-bottom: 0;
   }
 
   .giving-form-card {

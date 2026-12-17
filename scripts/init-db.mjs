@@ -311,8 +311,7 @@ export const SEED_CONTENT_ITEMS = [
     subtitle: 'Computer Science & Engineering',
     batch_label: 'Batch: 2015–2016',
     company_or_org: 'Tata Consultancy Services',
-    badge_text: 'Senior Systems Eng.',
-    image_url: 'donateImages/donor-6.webp'
+    badge_text: 'Senior Systems Eng.'
   }),
   cItem('place-5', 'placement', 5, {
     title: 'Soumya Ranjan Tripathy',
@@ -536,7 +535,7 @@ export const SEED_CONTENT_ITEMS = [
     organizer_or_role: 'Alumni Benefactor',
     company_or_org: 'GIET University, Gunupur',
     location: 'Gunupur, Odisha, India',
-    image_url: 'donateImages/alumni-rep-1.webp',
+    image_url: 'giet-logo.webp',
     badge_text: 'Alumni Contribution',
     subtitle: 'Alumni Student Contributions',
     verified: 1
@@ -549,7 +548,7 @@ export const SEED_CONTENT_ITEMS = [
     organizer_or_role: 'Alumni Benefactor',
     company_or_org: 'GIET University, Gunupur',
     location: 'Gunupur, Odisha, India',
-    image_url: 'donateImages/alumni-rep-2.webp',
+    image_url: 'giet-logo.webp',
     badge_text: 'Equipment',
     subtitle: 'CCTV Cameras & Surveillance',
     verified: 1
@@ -562,7 +561,7 @@ export const SEED_CONTENT_ITEMS = [
     organizer_or_role: 'Alumni Benefactor',
     company_or_org: 'GIET University, Gunupur',
     location: 'Gunupur, Odisha, India',
-    image_url: 'donateImages/alumni-rep-3.webp',
+    image_url: 'giet-logo.webp',
     badge_text: 'Equipment',
     subtitle: 'Water Purifier & Cooler',
     verified: 1
@@ -575,7 +574,7 @@ export const SEED_CONTENT_ITEMS = [
     organizer_or_role: 'Alumni Benefactor',
     company_or_org: 'GIET University, Gunupur',
     location: 'Gunupur, Odisha, India',
-    image_url: 'donateImages/alumni-rep-4.webp',
+    image_url: 'giet-logo.webp',
     badge_text: 'Equipment',
     subtitle: 'Digital Classroom Projector',
     verified: 1
