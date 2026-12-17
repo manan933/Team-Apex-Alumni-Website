@@ -6,7 +6,7 @@
  * ==========================================================================
  */
 
-const CACHE_NAME = 'giet-alumni-v2.2.0';
+const CACHE_NAME = 'giet-alumni-v2.2.1';
 
 const PRECACHE_ASSETS = [
   './',
@@ -83,7 +83,7 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) {
     return;
   }
-  if (url.pathname.startsWith('/api/')) {
+  if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/_vercel/')) {
     return;
   }
 

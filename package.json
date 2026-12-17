@@ -12,6 +12,7 @@
   "dependencies": {
     "@libsql/client": "^0.15.15",
     "@vercel/blob": "^1.1.1",
+    "@vercel/speed-insights": "^2.1.1",
     "xlsx": "^0.18.5"
   },
   "engines": {

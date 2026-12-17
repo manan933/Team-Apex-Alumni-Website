@@ -1,9 +1,33 @@
 /**
  * ==========================================================================
- * PWA CLIENT MANAGER (`js/pwa.js`)
- * Service Worker Registration & Network Status Alerts
+ * PWA CLIENT MANAGER & VERCEL SPEED INSIGHTS (`js/pwa.js`)
+ * Service Worker Registration, Network Status Alerts & Web Vitals Telemetry
  * ==========================================================================
  */
+
+(function initVercelSpeedInsights() {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return;
+  if (!window.si) {
+    window.si = function siQueue(...params) {
+      window.siq = window.siq || [];
+      window.siq.push(params);
+    };
+  }
+  const host = String(window.location.hostname || '').toLowerCase();
+  if (!host || host === 'localhost' || host === '127.0.0.1' || host === '0.0.0.0') {
+    return;
+  }
+  const src = '/_vercel/speed-insights/script.js';
+  if (document.head.querySelector(`script[src*="${src}"]`)) return;
+
+  const script = document.createElement('script');
+  script.src = src;
+  script.defer = true;
+  script.dataset.sdkn = '@vercel/speed-insights';
+  script.dataset.sdkv = '2.1.1';
+  script.dataset.route = window.location.pathname || '/';
+  document.head.appendChild(script);
+})();
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
