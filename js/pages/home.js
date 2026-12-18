@@ -1,10 +1,3 @@
-/**
- * ==========================================================================
- * PAGE LOGIC: HOMEPAGE (index.html)
- * 100% DB-driven hydration via /api/content?page=home
- * ==========================================================================
- */
-
 import { getPageContent, createVoice } from '../storage-service.js';
 import { getCurrentUser, onAuthStateChange } from '../auth.js';
 import {
@@ -204,7 +197,6 @@ function renderTicker(spotlightItems = [], fallbackItems = []) {
 
   track.replaceChildren(firstGroup, secondGroup);
 
-  // Scale marquee duration proportionally to rendered text length so scroll pace stays steady
   const approxChars = firstGroup.textContent?.length || 120;
   const durationSec = Math.round(Math.min(120, Math.max(24, approxChars * 0.14)));
   track.style.setProperty('--ticker-duration', `${durationSec}s`);
@@ -454,7 +446,6 @@ function initVoicesCarousel(voiceItems = []) {
     renderVoice(index, true);
   });
 
-  // Alumni-Add Modal Wiring (hidden for admins)
   const addBtn = document.getElementById('open-add-voice-btn');
   const modal = document.getElementById('add-voice-modal');
   const closeBtn = document.getElementById('close-add-voice-modal');

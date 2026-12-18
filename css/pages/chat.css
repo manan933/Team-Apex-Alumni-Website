@@ -1,9 +1,3 @@
-/* ==========================================================================
-   PAGE: DEPARTMENT CHAT (chat.html)
-   Secure, Text-Only Department Group Chat Workspace
-   Follows GIET Oxford Navy (#0B192C) & Heritage Gold (#D4AF37) Design Tokens
-   ========================================================================== */
-
 .chat-page-body {
   background: var(--color-bg-main);
   min-height: 100vh;
@@ -18,7 +12,6 @@
   min-height: 0;
 }
 
-/* Auth / Unmapped / Loading Gate Cards */
 .chat-gate-wrap {
   flex: 1;
   display: flex;
@@ -97,7 +90,6 @@
   to { transform: rotate(360deg); }
 }
 
-/* Main Workspace Shell */
 .chat-shell {
   flex: 1;
   display: flex;
@@ -122,7 +114,6 @@
   margin: 0 auto;
 }
 
-/* Super Admin Department Switcher Sidebar */
 .chat-sidebar {
   background: var(--color-surface);
   border: 1px solid var(--color-border-warm);
@@ -260,7 +251,6 @@
   flex-shrink: 0;
 }
 
-/* Main Chat Panel */
 .chat-panel {
   background: var(--color-surface);
   border: 1px solid var(--color-border-warm);
@@ -390,7 +380,6 @@
   border: 1px solid var(--color-border);
 }
 
-/* Message Feed Area */
 .chat-messages-scroll {
   flex: 1;
   overflow-y: auto;
@@ -477,7 +466,6 @@
   background: var(--color-border);
 }
 
-/* Individual Message Card */
 .chat-msg-row {
   display: flex;
   align-items: flex-start;
@@ -636,7 +624,6 @@ a.chat-sender-name:hover {
   margin: 0;
 }
 
-/* Jump to Latest Floating Cue */
 .chat-jump-latest-wrap {
   position: absolute;
   left: 50%;
@@ -662,7 +649,6 @@ a.chat-sender-name:hover {
   cursor: pointer;
 }
 
-/* Sticky Bottom Text-Only Composer */
 .chat-composer {
   display: flex;
   align-items: flex-end;
@@ -732,7 +718,6 @@ a.chat-sender-name:hover {
   font-weight: 700;
 }
 
-/* Tablet & Mobile Responsive Layout */
 @media (max-width: 899px) {
   .chat-workspace {
     grid-template-columns: minmax(0, 1fr);

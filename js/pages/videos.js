@@ -1,10 +1,3 @@
-/**
- * ==========================================================================
- * PAGE LOGIC: VIDEOS (videos.html)
- * 100% DB-driven via /api/content?section=video
- * ==========================================================================
- */
-
 import { getContentSection } from '../storage-service.js';
 import {
   escapeHTML,

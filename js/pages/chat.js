@@ -1,10 +1,3 @@
-/**
- * ==========================================================================
- * PAGE LOGIC: DEPARTMENT CHAT (chat.html)
- * Text-Only Group Chat scoped strictly by Server RBAC (/api/chat)
- * ==========================================================================
- */
-
 import { refreshSession } from '../auth.js';
 import {
   getDepartmentChat,

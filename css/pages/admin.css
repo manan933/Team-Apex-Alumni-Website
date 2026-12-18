@@ -1,8 +1,3 @@
-/* ==========================================================================
-   PAGE: UNIFIED ADMIN STUDIO (admin.html)
-   GIET University Alumni Network
-   ========================================================================== */
-
 .admin-topbar {
   display: flex;
   justify-content: space-between;
@@ -457,7 +452,7 @@
 }
 
 @media (max-width: 768px) {
-  /* Native top <select id="admin-section-select"> replaces bulky duplicate pill sidebar on phones */
+
   .admin-sidebar {
     display: none;
   }

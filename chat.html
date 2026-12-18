@@ -7,14 +7,12 @@
   <meta name="description" content="Secure department-wise group chat for verified GIET University alumni, department representatives, and university administration." />
   <meta name="robots" content="noindex, nofollow" />
 
-  <!-- Non-Blocking Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@700;800&family=Plus+Jakarta+Sans:wght@600;700&display=swap" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@700;800&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
   <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@700;800&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet" /></noscript>
 
-  <!-- PWA Manifest & Icons -->
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#0B192C" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -23,7 +21,6 @@
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
   <link rel="icon" type="image/png" href="favicon.png" />
 
-  <!-- CSS Design System -->
   <link rel="stylesheet" href="css/tokens.css" />
   <link rel="stylesheet" href="css/base.css" />
   <link rel="stylesheet" href="css/components.css" />
@@ -31,7 +28,6 @@
 </head>
 <body class="chat-page-body">
 
-  <!-- Persistent Site Header -->
   <header class="site-header">
     <div class="container header-inner">
       <a href="index.html" class="brand" aria-label="GIET University Alumni Network Home">
@@ -66,7 +62,6 @@
     </div>
   </header>
 
-  <!-- Mobile Drawer -->
   <div class="mobile-drawer-backdrop" aria-hidden="true"></div>
   <div id="mobile-nav-drawer" class="mobile-drawer" role="dialog" aria-modal="true" aria-label="Mobile Navigation">
     <div class="mobile-drawer-header">
@@ -96,7 +91,7 @@
   </div>
 
   <main class="main-content chat-main">
-    <!-- Loading State -->
+
     <section id="chat-loading" class="chat-gate-wrap" aria-live="polite">
       <div class="chat-gate-card">
         <div class="chat-loading-spinner" aria-hidden="true"></div>
@@ -105,15 +100,12 @@
       </div>
     </section>
 
-    <!-- Unauthenticated / Unmapped / Forbidden Gate -->
     <section id="chat-gate" class="chat-gate-wrap" hidden></section>
 
-    <!-- Active Chat Workspace -->
     <section id="chat-shell" class="chat-shell" hidden>
       <div class="container chat-container">
         <div id="chat-workspace-grid" class="chat-workspace">
 
-          <!-- Super Admin Only Department Switcher Sidebar -->
           <aside id="chat-dept-sidebar" class="chat-sidebar" aria-label="Department Chat Rooms" hidden>
             <div class="chat-sidebar-header">
               <h2>Departments</h2>
@@ -122,9 +114,8 @@
             <div id="chat-dept-list" class="chat-dept-list"></div>
           </aside>
 
-          <!-- Main Chat Panel -->
           <div class="chat-panel">
-            <!-- Room Header -->
+
             <header class="chat-room-header" id="chat-room-header">
               <div class="chat-room-info">
                 <div class="chat-room-title-row">
@@ -146,7 +137,6 @@
               </div>
             </header>
 
-            <!-- Scrollable Messages Timeline -->
             <div id="chat-messages-scroll" class="chat-messages-scroll" aria-live="polite" aria-label="Department messages">
               <div id="chat-load-older-wrap" class="chat-load-older-wrap" hidden>
                 <button type="button" id="chat-load-older-btn" class="btn btn-outline btn-sm">
@@ -165,14 +155,12 @@
               <div id="chat-messages-list" class="chat-messages-list"></div>
             </div>
 
-            <!-- Jump to Latest Button (appears if user scrolls up while new messages arrive) -->
             <div id="chat-jump-latest-wrap" class="chat-jump-latest-wrap" hidden>
               <button type="button" id="chat-jump-latest-btn" class="chat-jump-latest-btn">
                 New messages &darr;
               </button>
             </div>
 
-            <!-- Sticky Bottom Text-Only Composer -->
             <form id="chat-composer-form" class="chat-composer" novalidate>
               <div class="chat-composer-input-wrap">
                 <label for="chat-input" class="sr-only">Write a message</label>
@@ -199,7 +187,6 @@
     </section>
   </main>
 
-  <!-- Persistent Site Footer -->
   <footer class="site-footer chat-footer">
     <div class="container">
       <div class="footer-grid">
@@ -265,7 +252,6 @@
     </div>
   </footer>
 
-  <!-- Scripts -->
   <script type="module" src="js/pwa.js"></script>
   <script type="module" src="js/nav.js"></script>
   <script type="module" src="js/pages/chat.js"></script>

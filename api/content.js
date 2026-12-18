@@ -1,10 +1,3 @@
-/**
- * ==========================================================================
- * VERCEL API: /api/content
- * Unified public content feed & submission/donation/subscriber endpoints
- * ==========================================================================
- */
-
 import {
   getDb,
   ensureSchema,
@@ -80,7 +73,6 @@ export default async function handler(req, res) {
 
       const payload = { bySection };
 
-      // Attach submissions & stats for home / news
       if (!page || page === 'all' || page === 'home' || page === 'news') {
         const authorUid = sanitizeText(url.searchParams.get('authorUid'), 120);
         const statusFilter = sanitizeText(url.searchParams.get('status') || 'approved', 40);

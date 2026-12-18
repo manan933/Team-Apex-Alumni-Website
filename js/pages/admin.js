@@ -1,14 +1,3 @@
-/**
- * ==========================================================================
- * UNIFIED WEBSITE MANAGEMENT STUDIO (admin.html)
- * Role-Based Admin Console:
- *   - super_admin: Full access across all sections, departments, bulk import,
- *     Google Sheet sync, donations, subscribers, admin accounts & audit logs.
- *   - dept_admin: Scoped to their assigned academic department for News,
- *     Events, Videos, Placements, Story Submissions, and department alumni.
- * ==========================================================================
- */
-
 import {
   adminGetOverview,
   adminGetSection,
@@ -524,7 +513,6 @@ function initSectionPicker() {
   const selectEl = document.getElementById('admin-section-select');
   const sidebarEl = document.getElementById('admin-quick-sidebar');
 
-  // Remove unauthorized options and empty optgroups for dept_admin
   if (selectEl) {
     Array.from(selectEl.querySelectorAll('option')).forEach(opt => {
       if (!isSectionAllowedForRole(opt.value, currentActor.role)) {
@@ -538,7 +526,6 @@ function initSectionPicker() {
     });
   }
 
-  // Build role-scoped quick sidebar links
   if (sidebarEl) {
     const groups = {};
     Object.entries(SECTION_SCHEMAS).forEach(([key, cfg]) => {
@@ -1123,9 +1110,6 @@ function renderItemsList() {
   });
 }
 
-/* ==========================================================================
-   ADMIN OWN PASSWORD ROTATION MODAL (/api/auth?action=change-password)
-   ========================================================================== */
 function initPasswordModal() {
   const triggerBtn = document.getElementById('admin-change-pwd-btn');
   const modal = document.getElementById('admin-pwd-modal');
@@ -1206,9 +1190,6 @@ function initPasswordModal() {
   });
 }
 
-/* ==========================================================================
-   BUILT-IN READ-ONLY CSV / XLSX BULK IMPORTER IN ADMIN (Super Admin Only)
-   ========================================================================== */
 function parseSimpleCsv(text) {
   const rows = [];
   let row = [];

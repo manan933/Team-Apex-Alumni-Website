@@ -1,10 +1,3 @@
-/**
- * ==========================================================================
- * VERCEL API: /api/media?id=...
- * Serves fallback Turso-stored uploaded images with aggressive HTTP caching.
- * ==========================================================================
- */
-
 import { getDb, ensureSchema } from '../lib/db.mjs';
 import { sanitizeText } from '../lib/security.mjs';
 

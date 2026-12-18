@@ -1,9 +1,3 @@
-/* ==========================================================================
-   PAGE: ALUMNI PROFILE (profile.html)
-   Public Editorial Feature Profile + Private Self-Service Record Editor
-   ========================================================================== */
-
-/* --- Public Editorial Profile Styles (Dark Oxford Architectural Masthead) --- */
 .profile-hero-section,
 .profile-hero-section.section-cream {
   position: relative;
@@ -114,7 +108,6 @@
   border: 1px solid rgba(255, 255, 255, 0.22);
 }
 
-/* Headline LG: 34/42 desktop -> 24/30 mobile */
 .profile-display-name {
   font-family: var(--font-heading);
   font-size: clamp(1.5rem, 2.5vw, 2.125rem);
@@ -181,7 +174,6 @@
   color: #FFFFFF;
 }
 
-/* --- Editorial Layout Columns --- */
 .profile-columns-grid {
   display: grid;
   grid-template-columns: 1.5fr 1fr;
@@ -189,7 +181,6 @@
   align-items: start;
 }
 
-/* Narrative Pull Quote Card */
 .profile-narrative-card {
   background: var(--color-cream);
   border: 1px solid var(--color-border-warm);
@@ -207,7 +198,6 @@
   margin: 0;
 }
 
-/* Visual Career Timeline */
 .profile-timeline-card {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
@@ -275,7 +265,6 @@
   margin: 0;
 }
 
-/* Right Column Cards */
 .institutional-record-card {
   background: var(--color-primary-dark);
   color: #fff;
@@ -348,7 +337,6 @@
   text-align: right;
 }
 
-/* Related Alumni Network Card */
 .related-alumni-card {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
@@ -427,7 +415,6 @@
   color: var(--color-accent-ink);
 }
 
-/* --- Mode B: Editor Layout Specifics --- */
 .profile-layout {
   display: grid;
   grid-template-columns: 1.3fr 1fr;
@@ -532,7 +519,6 @@
   border-color: var(--color-accent);
 }
 
-/* Responsive Media Queries */
 @media (max-width: 992px) {
   .profile-hero-grid {
     grid-template-columns: 1fr;
@@ -669,7 +655,6 @@
   margin-top: var(--space-6);
 }
 
-/* --- Conditional Profile Sections & Optional Editor Enhancements --- */
 .profile-detail-card {
   background: var(--color-surface);
   border: 1px solid var(--color-border);

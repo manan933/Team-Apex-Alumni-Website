@@ -6,15 +6,13 @@
   <title>Join the Alumni Network — GIET University</title>
   <meta name="description" content="Register your official GIET University alumni profile to connect with classmates, find mentors, and share career milestones." />
   <meta name="robots" content="noindex, nofollow" />
-  
-  <!-- Non-Blocking Google Fonts -->
+
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@700;800&family=Plus+Jakarta+Sans:wght@600;700&display=swap" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@700;800&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
   <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@700;800&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet" /></noscript>
 
-  <!-- PWA Manifest & Meta Tags -->
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#0B192C" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -30,7 +28,6 @@
 </head>
 <body>
 
-  <!-- Site Header -->
   <header class="site-header">
     <div class="container header-inner">
       <a href="index.html" class="brand">
@@ -59,7 +56,6 @@
     </div>
   </header>
 
-  <!-- Mobile Drawer -->
   <div class="mobile-drawer-backdrop" aria-hidden="true"></div>
   <div id="mobile-nav-drawer" class="mobile-drawer" role="dialog" aria-modal="true" aria-label="Mobile Navigation">
     <div class="mobile-drawer-header">
@@ -114,12 +110,12 @@
           <form id="signup-form" novalidate>
             <div class="form-group">
               <label for="signup-name" class="form-label">Full Name <span class="required">*</span></label>
-              <input 
-                type="text" 
-                id="signup-name" 
-                class="form-control" 
-                placeholder="Rajesh Pattnaik" 
-                required 
+              <input
+                type="text"
+                id="signup-name"
+                class="form-control"
+                placeholder="Rajesh Pattnaik"
+                required
                 autocomplete="name"
               />
             </div>
@@ -127,12 +123,12 @@
             <div class="auth-form-row">
               <div class="form-group">
                 <label for="signup-rollno" class="form-label">Alumni ID <span class="required">*</span></label>
-                <input 
-                  type="text" 
-                  id="signup-rollno" 
-                  class="form-control" 
-                  placeholder="e.g. 19CSE001" 
-                  required 
+                <input
+                  type="text"
+                  id="signup-rollno"
+                  class="form-control"
+                  placeholder="e.g. 19CSE001"
+                  required
                   autocomplete="username"
                   autocapitalize="characters"
                   autocorrect="off"
@@ -141,22 +137,22 @@
               </div>
               <div class="form-group">
                 <label for="signup-branch" class="form-label">Course / Branch</label>
-                <input 
-                  type="text" 
-                  id="signup-branch" 
-                  class="form-control" 
-                  placeholder="e.g. CSE / EE / MECH" 
+                <input
+                  type="text"
+                  id="signup-branch"
+                  class="form-control"
+                  placeholder="e.g. CSE / EE / MECH"
                 />
               </div>
             </div>
 
             <div class="form-group">
               <label for="signup-email" class="form-label">Email Address (Optional)</label>
-              <input 
-                type="email" 
-                id="signup-email" 
-                class="form-control" 
-                placeholder="name@example.com" 
+              <input
+                type="email"
+                id="signup-email"
+                class="form-control"
+                placeholder="name@example.com"
                 autocomplete="email"
               />
             </div>
@@ -164,24 +160,24 @@
             <div class="auth-form-row">
               <div class="form-group">
                 <label for="signup-gradyear" class="form-label">Class Year <span class="required">*</span></label>
-                <input 
-                  type="number" 
+                <input
+                  type="number"
                   inputmode="numeric"
-                  id="signup-gradyear" 
-                  class="form-control" 
-                  placeholder="2022" 
-                  min="1997" 
-                  max="2035" 
-                  required 
+                  id="signup-gradyear"
+                  class="form-control"
+                  placeholder="2022"
+                  min="1997"
+                  max="2035"
+                  required
                 />
               </div>
               <div class="form-group">
                 <label for="signup-degree" class="form-label">Programme</label>
-                <input 
-                  type="text" 
-                  id="signup-degree" 
-                  class="form-control" 
-                  placeholder="BTECH / MTECH / MBA" 
+                <input
+                  type="text"
+                  id="signup-degree"
+                  class="form-control"
+                  placeholder="BTECH / MTECH / MBA"
                 />
               </div>
             </div>
@@ -194,14 +190,14 @@
                     <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
                     <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
                   </svg>
-                  <input 
-                    type="password" 
-                    id="signup-password" 
-                    class="form-control" 
-                    placeholder="Min. 8 chars" 
+                  <input
+                    type="password"
+                    id="signup-password"
+                    class="form-control"
+                    placeholder="Min. 8 chars"
                     minlength="8"
                     maxlength="128"
-                    required 
+                    required
                     autocomplete="new-password"
                   />
                   <button type="button" class="pwd-toggle-btn" data-toggle-pwd="signup-password" aria-label="Show password" aria-pressed="false">
@@ -220,14 +216,14 @@
                     <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
                     <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
                   </svg>
-                  <input 
-                    type="password" 
-                    id="signup-confirm-password" 
-                    class="form-control" 
-                    placeholder="Repeat password" 
+                  <input
+                    type="password"
+                    id="signup-confirm-password"
+                    class="form-control"
+                    placeholder="Repeat password"
                     minlength="8"
                     maxlength="128"
-                    required 
+                    required
                     autocomplete="new-password"
                   />
                   <button type="button" class="pwd-toggle-btn" data-toggle-pwd="signup-confirm-password" aria-label="Show confirm password" aria-pressed="false">

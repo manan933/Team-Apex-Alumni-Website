@@ -1,12 +1,3 @@
-/**
- * ==========================================================================
- * GIET UNIVERSITY ALUMNI NETWORK — ALUMNI DIRECTORY ENGINE
- * Conditional Rendering:
- * - Shows ONLY the basic spreadsheet details for un-edited alumni
- * - Dynamically displays uploaded photo + all optional dossier fields added by alumni
- * ==========================================================================
- */
-
 import { getAlumniPage } from '../storage-service.js';
 import {
   escapeHTML,
@@ -450,7 +441,6 @@ function renderAlumniGrid(alumniList = null) {
     card.className = 'alumni-card id-badge-card';
     card.setAttribute('data-uid', alumnus.uid || '');
 
-    // Show role/company OR headline ONLY when filled in
     const roleText = (alumnus.jobTitle && alumnus.company)
       ? `${alumnus.jobTitle} \u00B7 ${alumnus.company}`
       : (alumnus.jobTitle || alumnus.company || alumnus.headline || '');

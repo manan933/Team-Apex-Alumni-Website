@@ -28,14 +28,12 @@
   }
   </script>
 
-  <!-- Non-Blocking Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@700;800&family=Plus+Jakarta+Sans:wght@600;700&display=swap" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@700;800&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
   <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@700;800&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet" /></noscript>
 
-  <!-- PWA Manifest & Meta Tags -->
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#0B192C" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -44,7 +42,6 @@
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
   <link rel="icon" type="image/png" href="favicon.png" />
 
-  <!-- CSS Design System -->
   <link rel="stylesheet" href="css/tokens.css" />
   <link rel="stylesheet" href="css/base.css" />
   <link rel="stylesheet" href="css/components.css" />
@@ -52,7 +49,6 @@
 </head>
 <body>
 
-  <!-- Persistent Site Header -->
   <header class="site-header">
     <div class="container header-inner">
       <a href="index.html" class="brand" aria-label="GIET University Alumni Network Home">
@@ -86,7 +82,6 @@
     </div>
   </header>
 
-  <!-- Mobile Drawer -->
   <div class="mobile-drawer-backdrop" aria-hidden="true"></div>
   <div id="mobile-nav-drawer" class="mobile-drawer" role="dialog" aria-modal="true" aria-label="Mobile Navigation">
     <div class="mobile-drawer-header">
@@ -115,8 +110,7 @@
   </div>
 
   <main class="main-content">
-    
-    <!-- Directory Masthead Header -->
+
     <section class="directory-header section-cream">
       <div class="container">
         <div class="directory-header-content">
@@ -125,14 +119,12 @@
       </div>
     </section>
 
-    <!-- Directory Section with Left Sidebar & Results Main Area -->
     <section class="directory-section">
       <div class="container directory-layout">
-        
-        <!-- Left Filter Sidebar -->
+
         <aside class="directory-sidebar" aria-label="Search and Directory Filters">
           <div class="sidebar-sticky-inner">
-            
+
             <div class="sidebar-header">
               <h2 class="sidebar-title">Filter Records</h2>
               <button type="button" id="clear-filters-btn" class="clear-filters-btn" style="display: none;">
@@ -140,7 +132,6 @@
               </button>
             </div>
 
-            <!-- Search Box in Sidebar -->
             <div class="sidebar-search-group">
               <label for="search-name" class="sidebar-label">Search Directory</label>
               <div class="search-box">
@@ -153,7 +144,6 @@
               </div>
             </div>
 
-            <!-- Filter Controls Toggle (Mobile <= 768px) -->
             <div class="mobile-filters-bar">
               <button type="button" id="mobile-filters-toggle-btn" class="mobile-filters-toggle-btn" aria-expanded="false" aria-controls="sidebar-filter-group">
                 <span>Filter by Batch, Org &amp; Programme</span>
@@ -164,7 +154,6 @@
               </button>
             </div>
 
-            <!-- Filter Controls in Sidebar -->
             <div id="sidebar-filter-group" class="sidebar-filter-group">
               <div class="filter-field">
                 <label for="filter-batch" class="sidebar-label">Graduation Batch</label>
@@ -195,16 +184,13 @@
               </div>
             </div>
 
-            <!-- Active Filters Tags in Sidebar -->
             <div id="active-filter-tags" class="active-filter-tags"></div>
 
           </div>
         </aside>
 
-        <!-- Main Results Column -->
         <div class="directory-main" id="directory-main">
-          
-          <!-- Top Results Bar: Counter & View Mode Switcher -->
+
           <div class="directory-results-bar">
             <span id="results-count" class="results-count">Loading alumni records...</span>
 
@@ -220,20 +206,17 @@
             </div>
           </div>
 
-          <!-- Active Request Loading Strip -->
           <div id="directory-loading-banner" class="directory-loading-banner" role="status" aria-live="polite" hidden>
             <span class="directory-spinner" aria-hidden="true"></span>
             <span id="directory-loading-text">Loading alumni records...</span>
           </div>
 
-          <!-- Mode 1: Editorial Cards Grid -->
           <div id="directory-grid" class="directory-grid">
             <div class="directory-empty-state" style="padding: var(--space-10) var(--space-6);">
               <p class="directory-empty-desc" style="margin-bottom: 0;">Loading verified alumni records...</p>
             </div>
           </div>
 
-          <!-- Mode 2: Dense Table View -->
           <div id="directory-table-container" class="directory-table-container" style="display: none;">
             <table class="dense-directory-table">
               <thead>
@@ -248,18 +231,17 @@
                 </tr>
               </thead>
               <tbody id="directory-table-body">
-                <!-- Dynamically populated rows -->
+
               </tbody>
             </table>
           </div>
 
-          <!-- Pagination Controls -->
           <nav class="directory-pagination" id="directory-pagination" aria-label="Alumni directory pagination">
             <button type="button" class="pagination-btn pagination-prev" id="pagination-prev" aria-label="Previous page">
               &larr; Prev
             </button>
             <div class="pagination-numbers" id="pagination-numbers">
-              <!-- Dynamically populated page buttons -->
+
             </div>
             <button type="button" class="pagination-btn pagination-next" id="pagination-next" aria-label="Next page">
               Next &rarr;
@@ -273,14 +255,11 @@
 
   </main>
 
-  <!-- ========================================================================
-       ALUMNI PROFILE QUICK DETAIL MODAL
-       ======================================================================== -->
   <div id="alumni-detail-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="dossier-modal-title" tabindex="-1">
     <div class="modal-content directory-modal-content">
       <button type="button" class="modal-close-icon-btn" id="modal-close-top-btn" aria-label="Close dossier">&times;</button>
       <div id="alumni-modal-content-body">
-        <!-- Dynamically injected alumni details -->
+
       </div>
       <div class="modal-footer">
         <button type="button" id="close-alumni-modal" class="btn btn-outline btn-sm">Close Preview</button>
@@ -288,7 +267,6 @@
     </div>
   </div>
 
-  <!-- Persistent Site Footer -->
   <footer class="site-footer">
     <div class="container">
       <div class="footer-grid">
@@ -353,7 +331,6 @@
     </div>
   </footer>
 
-  <!-- Scripts -->
   <script type="module" src="js/pwa.js"></script>
   <script type="module" src="js/nav.js"></script>
   <script type="module" src="js/pages/directory.js"></script>

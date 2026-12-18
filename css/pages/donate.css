@@ -1,9 +1,3 @@
-/* ==========================================================================
-   PAGE: DONATE & PHILANTHROPY (donate.html)
-   GIET University Endowment & Institutional Giving Portal
-   ========================================================================== */
-
-/* Masthead Hero: Dark Oxford Endowment Backdrop */
 .giving-hero-section,
 .giving-hero-section.section-cream {
   position: relative;
@@ -34,7 +28,6 @@
   margin-bottom: 0;
 }
 
-/* Display LG: 52/58 -1px desktop -> 30/36 mobile */
 .giving-hero-title {
   font-family: var(--font-display);
   font-size: clamp(1.875rem, 3.6vw, 3.25rem);
@@ -56,9 +49,6 @@
   margin-bottom: var(--space-8);
 }
 
-/* Hero Title spacing cleaned up after metrics bar removal */
-
-/* 2-Column Giving Layout */
 .giving-layout-grid {
   display: grid;
   grid-template-columns: 1.15fr 0.85fr;
@@ -71,7 +61,6 @@
   min-width: 0;
 }
 
-/* Giving Configuration Card */
 .giving-form-card {
   background: var(--color-surface);
   border: 1px solid var(--color-border-warm);
@@ -116,7 +105,6 @@
   line-height: var(--leading-normal);
 }
 
-/* Frequency Toggle */
 .frequency-toggle-group {
   display: inline-flex;
   background: var(--color-cream);
@@ -145,7 +133,6 @@
   box-shadow: var(--shadow-xs);
 }
 
-/* Tiers Grid */
 .donation-tiers-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -216,7 +203,6 @@
   line-height: var(--leading-normal);
 }
 
-/* Custom Amount Box */
 .custom-amount-box {
   margin-bottom: var(--space-8);
   padding: var(--space-4);
@@ -268,7 +254,6 @@
   box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.18);
 }
 
-/* Fund Options List */
 .fund-options-list {
   display: flex;
   flex-direction: column;
@@ -319,7 +304,6 @@
   line-height: var(--leading-normal);
 }
 
-/* Dynamic Impact Banner */
 .impact-preview-banner {
   display: flex;
   align-items: flex-start;
@@ -352,7 +336,6 @@
   line-height: var(--leading-normal);
 }
 
-/* Modal Form Styles */
 .donation-modal-box {
   max-width: 580px;
 }
@@ -447,7 +430,6 @@
   font-weight: 700;
 }
 
-/* Receipt Modal Box */
 .receipt-modal-box {
   max-width: 520px;
   text-align: center;
@@ -544,7 +526,6 @@
   margin-bottom: var(--space-6);
 }
 
-/* Responsive */
 @media (max-width: 992px) {
   .giving-layout-grid {
     grid-template-columns: 1fr;
@@ -552,7 +533,6 @@
   }
 }
 
-/* Modal close button & Verified badge */
 .modal-close {
   position: absolute;
   top: 12px;
@@ -612,7 +592,6 @@
   transform: translateX(-50%) translateY(0);
 }
 
-/* Requirement 2: Donor Details Modal Styling */
 .donor-details-card {
   max-width: 520px;
   border-radius: var(--radius-md);
@@ -732,7 +711,6 @@
   text-align: right;
 }
 
-/* Recent Gift Toast Notification Container */
 .recent-donor-toast {
   position: fixed;
   bottom: 24px;
@@ -854,7 +832,6 @@
   margin-top: 2px;
 }
 
-/* Requirement 7: Search Empty State */
 .donor-empty-state {
   text-align: center;
   padding: var(--space-10) var(--space-6);
@@ -876,9 +853,6 @@
   margin-bottom: 4px;
 }
 
-/* ==========================================================================
-   GIET UNIVERSITY NEW DONOR CARD GRID SECTION (REFERENCE DESIGN)
-   ========================================================================== */
 .new-giet-donor-section {
   margin-top: var(--space-12);
   margin-bottom: var(--space-8);
@@ -892,7 +866,6 @@
   margin-right: auto;
 }
 
-/* Display MD: 40/46 -0.6px desktop -> 28/34 mobile */
 .giet-donors-title {
   font-family: var(--font-display);
   font-size: clamp(1.75rem, 2.8vw, 2.5rem);
@@ -910,7 +883,6 @@
   line-height: var(--leading-relaxed);
 }
 
-/* Centered Balanced Card Grid (3 cols desktop, 2 tablet, 1 mobile) */
 .giet-donor-cards-grid {
   display: flex;
   flex-wrap: wrap;
@@ -918,7 +890,6 @@
   gap: var(--space-6);
 }
 
-/* Individual Honor Roll Donor Card */
 .giet-donor-card {
   flex: 0 1 calc((100% - (var(--space-6) * 2)) / 3);
   min-width: 0;
@@ -1178,9 +1149,6 @@
   }
 }
 
-/* ==========================================================================
-   SUPPORT IMPACT FLOW ("Your Support Shapes the Future")
-   ========================================================================== */
 .support-intro-block {
   margin-top: var(--space-8, 32px);
   margin-bottom: var(--space-4, 16px);

@@ -1,13 +1,3 @@
-/**
- * ==========================================================================
- * VERCEL API & CRON: /api/sync-sheet
- * Strictly read-only Google Sheet sync -> non-destructive Turso alumni merge.
- *   GET  /api/sync-sheet?mode=status -> Returns config state & last sync summary
- *   GET  /api/sync-sheet             -> Automated Vercel Cron sync (Bearer CRON_SECRET)
- *   POST /api/sync-sheet             -> Manual Admin Studio "Sync Google Sheet Now"
- * ==========================================================================
- */
-
 import { getDb, ensureSchema, safeJsonParse } from '../lib/db.mjs';
 import {
   guardAdminVerified,

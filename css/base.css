@@ -1,9 +1,3 @@
-/* ==========================================================================
-   BASE & RESET STYLES
-   Editorial Typography Foundation, Modern Reset, View Transitions & Motion
-   ========================================================================== */
-
-/* Cross-Document Smooth View Transitions (MPA Native Chrome/Edge/Safari) */
 @view-transition {
   navigation: auto;
 }
@@ -23,7 +17,6 @@
   animation: none;
 }
 
-/* --- Modern CSS Reset --- */
 *, *::before, *::after {
   box-sizing: border-box;
   margin: 0;
@@ -42,9 +35,9 @@ html {
 
 body {
   font-family: var(--font-sans);
-  font-size: 1rem; /* Body MD: 16px */
+  font-size: 1rem;
   font-weight: var(--font-normal);
-  line-height: 1.5; /* 24px */
+  line-height: 1.5;
   color: var(--color-text-secondary);
   background-color: var(--color-bg-main);
   min-height: 100vh;
@@ -55,13 +48,11 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 
-/* Selection Highlight */
 ::selection {
   background-color: var(--color-accent);
   color: var(--color-primary-dark);
 }
 
-/* --- Typography Defaults --- */
 h1, h2 {
   font-family: var(--font-display);
   color: var(--color-text-primary);
@@ -73,7 +64,7 @@ h3 {
   font-family: var(--font-heading);
   color: var(--color-text-primary);
   font-weight: var(--font-bold);
-  font-size: clamp(1.25rem, 2.1vw, 1.5rem); /* Headline SM 20/28 -> MD 24/32 */
+  font-size: clamp(1.25rem, 2.1vw, 1.5rem);
   line-height: clamp(1.75rem, 2.5vw, 2rem);
   letter-spacing: -0.015em;
   text-wrap: balance;
@@ -82,7 +73,7 @@ h3 {
 h4 {
   font-family: var(--font-heading);
   color: var(--color-text-primary);
-  font-size: 1.125rem; /* Title LG: 18px / 26px */
+  font-size: 1.125rem;
   line-height: 1.625rem;
   font-weight: var(--font-semibold);
   letter-spacing: -0.01em;
@@ -91,13 +82,12 @@ h4 {
 h5, h6 {
   font-family: var(--font-heading);
   color: var(--color-text-primary);
-  font-size: 1rem; /* Title MD: 16px / 24px */
+  font-size: 1rem;
   line-height: 1.5rem;
   font-weight: var(--font-semibold);
   letter-spacing: -0.005em;
 }
 
-/* Display XL: 64px/70px -1.5px desktop -> 32px/38px mobile */
 h1 {
   font-size: clamp(2rem, 4.4vw, 4rem);
   font-weight: var(--font-extrabold);
@@ -105,7 +95,6 @@ h1 {
   letter-spacing: -0.024em;
 }
 
-/* Display MD: 40px/46px -0.6px desktop -> 28px/34px mobile */
 h2 {
   font-size: clamp(1.75rem, 2.8vw, 2.5rem);
   font-weight: var(--font-bold);
@@ -168,7 +157,6 @@ ul, ol {
   list-style: none;
 }
 
-/* --- Layout Containers --- */
 .container {
   width: 100%;
   max-width: var(--max-width-container);
@@ -209,7 +197,6 @@ ul, ol {
   flex: 1 0 auto;
 }
 
-/* --- Section Variants --- */
 .section {
   padding-top: var(--space-20);
   padding-bottom: var(--space-20);
@@ -296,7 +283,6 @@ ul, ol {
   margin-right: auto;
 }
 
-/* --- Dividers --- */
 .divider {
   border: none;
   height: 1px;
@@ -319,7 +305,6 @@ ul, ol {
   margin: var(--space-8) 0;
 }
 
-/* --- Scroll Reveal Animations --- */
 .reveal {
   opacity: 0;
   transform: translateY(10px);
@@ -337,13 +322,11 @@ ul, ol {
 .reveal-delay-3 { transition-delay: 120ms; }
 .reveal-delay-4 { transition-delay: 160ms; }
 
-/* Continuous Alumni Name / Batch Ticker */
 @keyframes ticker-slide {
   0% { transform: translateX(0); }
   100% { transform: translateX(-50%); }
 }
 
-/* Utilities */
 .text-center { text-align: center; }
 .text-left { text-align: left; }
 .text-right { text-align: right; }
@@ -367,7 +350,6 @@ ul, ol {
   border: 0;
 }
 
-/* Accessible Modal Entry, Pointer Spotlight & Tactile Micro-Interactions */
 @keyframes gietModalEnter {
   from {
     opacity: 0;
@@ -416,7 +398,6 @@ button:not(:disabled):active,
   }
 }
 
-/* Reduced Motion Override */
 @media (prefers-reduced-motion: reduce) {
   @view-transition {
     navigation: none;
@@ -439,7 +420,6 @@ button:not(:disabled):active,
   }
 }
 
-/* --- Mobile Ergonomics, Touch Targets & Safe-Area Gutters --- */
 @media (hover: none) {
   .card:hover,
   .alumni-card:hover,
@@ -513,4 +493,3 @@ button:not(:disabled):active,
     padding-right: max(10px, env(safe-area-inset-right));
   }
 }
-

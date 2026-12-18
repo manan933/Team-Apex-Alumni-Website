@@ -1,11 +1,3 @@
-/**
- * ==========================================================================
- * PAGE LOGIC: ALUMNI PROFILE (profile.html)
- * Mode A: Public Conditional Editorial Dossier (shows ONLY filled fields)
- * Mode B: Optional Self-Service Profile Editor + Photo Upload + Live Card Preview
- * ==========================================================================
- */
-
 import {
   onAuthStateChange,
   changePassword,
@@ -69,9 +61,6 @@ function showNotFound() {
   if (notFoundView) notFoundView.style.display = 'block';
 }
 
-/* ==========================================================================
-   1. MODE A: PUBLIC CONDITIONAL DOSSIER
-   ========================================================================== */
 async function loadPublicProfile(uid, isExplicitLookup = false) {
   const publicView = document.getElementById('public-profile-view');
   const editView = document.getElementById('edit-profile-view');
@@ -119,7 +108,6 @@ async function loadPublicProfile(uid, isExplicitLookup = false) {
     if (nameEl) nameEl.textContent = activeAlumnus.name || 'GIET Alumnus';
     if (verifiedBadge) verifiedBadge.style.display = activeAlumnus.verified ? 'flex' : 'none';
 
-    // Conditional Hero Badges
     if (badgeRow) {
       const badges = [];
       if (activeAlumnus.industry) {
@@ -136,7 +124,6 @@ async function loadPublicProfile(uid, isExplicitLookup = false) {
       badgeRow.style.display = badges.length ? 'flex' : 'none';
     }
 
-    // Conditional Headline / Job Role
     if (headlineEl) {
       const line = activeAlumnus.headline
         ? escapeHTML(activeAlumnus.headline)
@@ -149,7 +136,6 @@ async function loadPublicProfile(uid, isExplicitLookup = false) {
       }
     }
 
-    // Conditional Meta Tags (Location, Degree+Branch, Experience, Roll No)
     if (metaTagsEl) {
       const metaItems = [];
       const loc = [activeAlumnus.city, activeAlumnus.country].filter(Boolean).join(', ');
@@ -177,7 +163,6 @@ async function loadPublicProfile(uid, isExplicitLookup = false) {
       metaTagsEl.style.display = metaItems.length ? 'flex' : 'none';
     }
 
-    // Conditional Hero Action Links
     if (actionsBar) {
       const btns = [];
       const li = safeExternalURL(activeAlumnus.linkedin, '');
@@ -197,7 +182,6 @@ async function loadPublicProfile(uid, isExplicitLookup = false) {
       document.getElementById('pub-share-profile-btn')?.addEventListener('click', handleShareProfile);
     }
 
-    // Bio (Hide if empty)
     const bioWrap = document.getElementById('pub-bio-wrap');
     const bioEl = document.getElementById('pub-bio');
     if (bioWrap && bioEl) {
@@ -209,7 +193,6 @@ async function loadPublicProfile(uid, isExplicitLookup = false) {
       }
     }
 
-    // Skills (Hide if empty)
     const skillsWrap = document.getElementById('pub-skills-wrap');
     const skillsList = document.getElementById('pub-skills-list');
     if (skillsWrap && skillsList) {
@@ -223,7 +206,6 @@ async function loadPublicProfile(uid, isExplicitLookup = false) {
       }
     }
 
-    // Achievements (Hide if empty)
     const achWrap = document.getElementById('pub-achievements-wrap');
     const achList = document.getElementById('pub-achievements-list');
     if (achWrap && achList) {
@@ -237,16 +219,12 @@ async function loadPublicProfile(uid, isExplicitLookup = false) {
       }
     }
 
-    // Career & Education Timeline (strictly conditional steps!)
     renderConditionalTimeline(activeAlumnus);
 
-    // Institutional Registry Card (strictly conditional rows!)
     renderInstitutionalRecord(activeAlumnus);
 
-    // Links & Direct Contact Card (only visible if opted-in or links added)
     renderContactCard(activeAlumnus);
 
-    // Owner Self-Edit Toggle Button
     const ownerActions = document.getElementById('owner-toggle-actions');
     if (ownerActions) {
       if (currentLoggedUser && currentLoggedUser.uid === activeAlumnus.uid) {
@@ -351,7 +329,6 @@ function renderInstitutionalRecord(a) {
   if (a.city) rows.push(['City Hub', a.city.split(',')[0].trim()]);
   rows.push(['Status', a.verified ? 'Verified Alumnus' : 'Registered Member']);
 
-  // Append any clean spreadsheet extra attributes
   if (a.extra && typeof a.extra === 'object') {
     Object.entries(a.extra).slice(0, 5).forEach(([k, v]) => {
       if (v && !/password|hash|secret/i.test(k)) {
@@ -507,9 +484,6 @@ async function loadAuthorStories(uid) {
   }
 }
 
-/* ==========================================================================
-   2. MODE B: OPTIONAL SELF-SERVICE PROFILE EDITOR
-   ========================================================================== */
 function initModeSwitchers() {
   const publicView = document.getElementById('public-profile-view');
   const editView = document.getElementById('edit-profile-view');
@@ -622,7 +596,6 @@ function populateEditForm(profile) {
   setCheck('profile-hire', profile.openToHire);
   setCheck('profile-speak', profile.openToSpeak);
 
-  // Repeaters
   const careerList = document.getElementById('career-repeater-list');
   if (careerList) {
     careerList.innerHTML = '';

@@ -1,15 +1,3 @@
-/**
- * ==========================================================================
- * READ-ONLY COLLEGE SPREADSHEET IMPORTER -> TURSO DB
- * NEVER writes to or modifies the source Google Sheet or spreadsheet file.
- *
- * Examples:
- *   node scripts/import-alumni.mjs --file "./alumni.xlsx" --dry-run
- *   node scripts/import-alumni.mjs --file "./alumni.xlsx" --replace
- *   node scripts/import-alumni.mjs --gsheet-url "https://docs.google.com/spreadsheets/d/..." --replace
- * ==========================================================================
- */
-
 import fs from 'node:fs';
 import path from 'node:path';
 import * as XLSX from 'xlsx';
@@ -154,7 +142,6 @@ async function main() {
     records.push(entry);
   }
 
-  // Auto-select up to 8 richly populated alumni with real portraits for Homepage Spotlight
   let featuredCount = 0;
   const featuredBranches = new Set();
   for (const entry of records) {

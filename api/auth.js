@@ -1,12 +1,3 @@
-/**
- * ==========================================================================
- * VERCEL API: /api/auth
- * Actions:
- *   GET  ?action=me
- *   POST ?action=login | signup | logout | change-password | forgot-verify | forgot-reset
- * ==========================================================================
- */
-
 import crypto from 'node:crypto';
 import { getDb, ensureSchema, serializeAlumnus, normalizeAccountRole } from '../lib/db.mjs';
 import { extractGradYear } from '../lib/spreadsheet-mapper.mjs';
@@ -37,7 +28,7 @@ import {
   logSecurityEvent
 } from '../lib/security.mjs';
 
-const RESET_TOKEN_TTL_MS = 10 * 60 * 1000; // 10 minutes
+const RESET_TOKEN_TTL_MS = 10 * 60 * 1000;
 const UNIFIED_VERIFY_ERROR =
   'Details could not be verified. Check your Alumni ID, graduation year, and registered phone or email, or contact the GIET Alumni Cell.';
 

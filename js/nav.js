@@ -1,11 +1,3 @@
-/**
- * ==========================================================================
- * NAVIGATION, ACCESSIBLE MODAL, SECURITY & GLOBAL UI UTILITIES
- * Single source of truth for sticky nav, mobile drawer, auth UI, toasts,
- * accessible dialogs, HTML escaping, and offline image fallbacks.
- * ==========================================================================
- */
-
 import { onAuthStateChange, logout } from './auth.js';
 import { subscribeNewsletter } from './storage-service.js';
 import { normalizeAcademicProgram } from '../lib/academic.mjs';
@@ -17,9 +9,6 @@ let documentDropdownBound = false;
 let lastFocusedBeforeModal = new WeakMap();
 let modalTrapHandlers = new WeakMap();
 
-/**
- * HTML sanitizer helper
- */
 export function escapeHTML(str) {
   if (str === null || str === undefined) return '';
   return String(str)
@@ -30,17 +19,11 @@ export function escapeHTML(str) {
     .replace(/'/g, '&#039;');
 }
 
-/**
- * Generates a clean neutral portrait silhouette SVG data URI for alumni without photos
- */
 export function getFallbackAvatarDataURI(_name = '') {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160" role="img" aria-label="Portrait placeholder"><defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#F1F5F9"/><stop offset="100%" stop-color="#E2E8F0"/></linearGradient></defs><rect width="160" height="160" fill="url(#bg)"/><circle cx="80" cy="60" r="27" fill="#94A3B8"/><path d="M32 146c0-26.5 21.5-44 48-44s48 17.5 48 44" fill="#94A3B8"/></svg>`;
   return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
 }
 
-/**
- * Formats Job Title + Company cleanly without duplicating prepositions like "at ... at ..."
- */
 export function formatRoleCompanyHtml(jobTitle = '', company = '', strongCompany = false) {
   const role = escapeHTML(String(jobTitle || '').trim());
   const comp = String(company || '').trim();
@@ -55,9 +38,6 @@ export function formatRoleCompanyHtml(jobTitle = '', company = '', strongCompany
   return comp ? (strongCompany ? `<strong>${escapeHTML(comp)}</strong>` : escapeHTML(comp)) : '';
 }
 
-/**
- * Formats an alumnus's Programme and Course uniformly (e.g. "BTECH CSE", "BTECH EE", "MTECH SE").
- */
 export function formatAcademicCredential(alumnus = {}) {
   if (!alumnus || typeof alumnus !== 'object') {
     return { programme: '', course: '', badge: '' };
@@ -76,9 +56,6 @@ export function formatAcademicCredential(alumnus = {}) {
   };
 }
 
-/**
- * Validates image URLs safely (blocks javascript:/vbscript: schemes and empty strings)
- */
 export function safeImageURL(url, fallback = '') {
   const raw = typeof url === 'string' ? url.trim() : '';
   if (!raw || raw === 'undefined' || raw === 'null') {
@@ -93,9 +70,6 @@ export function safeImageURL(url, fallback = '') {
 
 const INVALID_EXTERNAL_TOKENS = /^(n\/?a|na|none|nil|null|undefined|not available|not applicable|-+|_+|\.+)$/i;
 
-/**
- * Validates and normalizes external anchor URLs safely
- */
 export function safeExternalURL(url, fallback = '#') {
   const raw = typeof url === 'string' ? url.trim() : '';
   if (!raw || INVALID_EXTERNAL_TOKENS.test(raw) || /\s/.test(raw)) return fallback;
@@ -112,9 +86,6 @@ export function safeExternalURL(url, fallback = '#') {
   return fallback;
 }
 
-/**
- * Validates internal relative links (.html, #hash, /) and external URLs safely
- */
 export function safeLinkURL(url, fallback = '#') {
   const raw = typeof url === 'string' ? url.trim() : '';
   if (!raw || INVALID_EXTERNAL_TOKENS.test(raw)) return fallback;
@@ -129,9 +100,6 @@ export function safeLinkURL(url, fallback = '#') {
   return safeExternalURL(raw, fallback);
 }
 
-/**
- * Extracts a validated 6+ character YouTube video ID from a URL or ID string
- */
 export function extractYouTubeId(input) {
   if (!input) return '';
   const trimmed = String(input).trim();
@@ -157,9 +125,6 @@ export function extractYouTubeId(input) {
   return '';
 }
 
-/**
- * Accessible Modal Helpers (focus trap, Escape, focus return, aria-hidden)
- */
 function getFocusableElements(container) {
   if (!container) return [];
   return Array.from(
@@ -265,9 +230,6 @@ export function closeAccessibleModal(modal) {
   lastFocusedBeforeModal.delete(modal);
 }
 
-/**
- * Initialize all global header/drawer/auth/newsletter/reveal interactions once
- */
 export function initGlobalNavUI() {
   if (globalNavBooted) return;
   globalNavBooted = true;
@@ -290,9 +252,6 @@ document.addEventListener('DOMContentLoaded', () => {
   initGlobalNavUI();
 });
 
-/**
- * Sticky header shrink on scroll
- */
 function initStickyHeader() {
   const header = document.querySelector('.site-header');
   if (!header || header.dataset.stickyBound === 'true') return;
@@ -306,9 +265,6 @@ function initStickyHeader() {
   handleScroll();
 }
 
-/**
- * Mobile slide-in drawer with close button, Escape, focus management & ARIA sync
- */
 function initMobileDrawer() {
   const toggleBtn = document.querySelector('.mobile-toggle');
   const drawer = document.querySelector('.mobile-drawer');
@@ -348,7 +304,6 @@ function initMobileDrawer() {
     link.addEventListener('click', () => setDrawerState(false));
   });
 
-  // Swipe right to dismiss mobile drawer cleanly
   let touchStartX = 0;
   let touchStartY = 0;
   drawer.addEventListener('touchstart', (e) => {
@@ -370,9 +325,6 @@ function initMobileDrawer() {
   });
 }
 
-/**
- * Thumb-Zone Mobile Bottom Tab Bar (<= 768px on main portal pages)
- */
 function initMobileBottomNav() {
   const seg = (window.location.pathname.split('/').pop() || 'index.html').replace(/\.html$/i, '') || 'index';
   const hiddenPages = new Set(['login', 'signup', 'offline', '404', 'chat']);
@@ -435,9 +387,6 @@ function initDepartmentChatNavLinks() {
   }
 }
 
-/**
- * Active Navigation Link State (supports .html and extensionless routes)
- */
 function initActiveNavLink() {
   const rawSegment = window.location.pathname.split('/').pop() || 'index.html';
   const normalizedCurrent = rawSegment.replace(/\.html$/i, '') || 'index';
@@ -449,9 +398,6 @@ function initActiveNavLink() {
   });
 }
 
-/**
- * Render dynamic auth state in header & mobile drawer cleanly without duplicate listeners
- */
 function initAuthUI() {
   if (authObserverRegistered) return;
   authObserverRegistered = true;
@@ -610,9 +556,6 @@ function bindUserMenuEvents() {
   if (mobileLogoutBtn) mobileLogoutBtn.addEventListener('click', handleLogout);
 }
 
-/**
- * Newsletter Form in Footer
- */
 function initNewsletter() {
   document.querySelectorAll('.newsletter-form').forEach(form => {
     if (form.dataset.bound === 'true') return;
@@ -638,9 +581,6 @@ function initNewsletter() {
   });
 }
 
-/**
- * Scroll Reveal Animations via Intersection Observer
- */
 function initScrollReveals() {
   const elements = document.querySelectorAll('.reveal');
   if (!elements.length) return;
@@ -679,9 +619,6 @@ function initScrollReveals() {
   deferred.forEach(el => observer.observe(el));
 }
 
-/**
- * Lightweight hover/touch link prefetching for instant page transitions
- */
 function initLinkPrefetch() {
   if (navigator.connection?.saveData) return;
   const prefetched = new Set();
@@ -722,7 +659,6 @@ function initLinkPrefetch() {
   }, { capture: true, passive: true });
 }
 
-// Global Toast Notifications
 export function showToast(message, type = 'info') {
   let container = document.querySelector('.toast-container');
   if (!container) {
@@ -749,9 +685,6 @@ export function showToast(message, type = 'info') {
   }, 3500);
 }
 
-/**
- * Inject compact Quick Search trigger into .header-actions across all pages
- */
 function initHeaderSearchButton() {
   const headerActions = document.querySelector('.site-header .header-actions');
   if (!headerActions || headerActions.querySelector('#header-search-trigger')) return;
@@ -793,9 +726,6 @@ function initHeaderSearchButton() {
   }
 }
 
-/**
- * Scroll Reading Progress Bar & Circular Progress Back-to-Top Control
- */
 function initScrollProgressAndTopBtn() {
   const header = document.querySelector('.site-header');
   if (header && !header.querySelector('.site-scroll-progress')) {
@@ -856,9 +786,6 @@ function initScrollProgressAndTopBtn() {
   updateScrollMetrics();
 }
 
-/**
- * Global Command Palette (Ctrl+K / Cmd+K / '/' or Header Search Pill)
- */
 function initCommandPalette() {
   if (document.getElementById('giet-command-palette')) return;
 
@@ -1050,8 +977,6 @@ function initCommandPalette() {
     }
   });
 }
-
-
 
 if (typeof window !== 'undefined') {
   window.showToast = showToast;

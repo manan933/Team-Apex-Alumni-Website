@@ -1,12 +1,3 @@
-/**
- * ==========================================================================
- * VERCEL API: /api/alumni
- * GET  /api/alumni          -> Directory list (?q=&batch=&company=&industry=&degree=&branch=)
- * GET  /api/alumni?uid=...  -> Single alumnus dossier (hides phone/email unless opted in or owner)
- * PUT  /api/alumni          -> Owner updates profile picture + optional details
- * ==========================================================================
- */
-
 import { getDb, ensureSchema, safeJsonParse, serializeAlumnus } from '../lib/db.mjs';
 import { normalizeAcademicProgram } from '../lib/academic.mjs';
 import { ROLE_DEPT_ADMIN, doesAlumnusMatchDepartment } from '../lib/departments.mjs';

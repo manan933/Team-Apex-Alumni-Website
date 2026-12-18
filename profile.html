@@ -12,14 +12,12 @@
   <meta property="og:title" content="Alumni Profile — GIET University Alumni Network" />
   <meta property="og:description" content="Verified academic credential and career record in the GIET University Alumni Network." />
 
-  <!-- Non-Blocking Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@700;800&family=Plus+Jakarta+Sans:wght@600;700&display=swap" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@700;800&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
   <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@700;800&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet" /></noscript>
 
-  <!-- PWA Manifest & Meta Tags -->
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#0B192C" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -28,7 +26,6 @@
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
   <link rel="icon" type="image/png" href="favicon.png" />
 
-  <!-- CSS Design System -->
   <link rel="stylesheet" href="css/tokens.css" />
   <link rel="stylesheet" href="css/base.css" />
   <link rel="stylesheet" href="css/components.css" />
@@ -37,7 +34,6 @@
 </head>
 <body>
 
-  <!-- Persistent Site Header -->
   <header class="site-header">
     <div class="container header-inner">
       <a href="index.html" class="brand" aria-label="GIET University Alumni Network Home">
@@ -68,7 +64,6 @@
     </div>
   </header>
 
-  <!-- Mobile Drawer -->
   <div class="mobile-drawer-backdrop" aria-hidden="true"></div>
   <div id="mobile-nav-drawer" class="mobile-drawer" role="dialog" aria-modal="true" aria-label="Mobile Navigation">
     <div class="mobile-drawer-header">
@@ -94,7 +89,6 @@
 
   <main class="main-content">
 
-    <!-- Profile Not Found Fallback -->
     <div id="profile-not-found-view" style="display: none;">
       <section class="section">
         <div class="container">
@@ -112,9 +106,6 @@
       </section>
     </div>
 
-    <!-- ======================================================================
-         MODE A: PUBLIC CONDITIONAL EDITORIAL PROFILE VIEW
-         ====================================================================== -->
     <div id="public-profile-view" style="display: block;">
 
       <section class="profile-hero-section section-cream">
@@ -154,11 +145,9 @@
         </div>
       </section>
 
-      <!-- Main Profile Conditional Sections -->
       <section class="section">
         <div class="container profile-columns-grid">
 
-          <!-- Left Column: Conditional Rich Details -->
           <div class="profile-left-col">
 
             <div class="profile-narrative-card" id="pub-bio-wrap" style="display: none;">
@@ -187,7 +176,6 @@
 
           </div>
 
-          <!-- Right Column: Institutional Record & Related Alumni -->
           <div class="profile-right-col">
 
             <div class="institutional-record-card">
@@ -216,9 +204,6 @@
 
     </div>
 
-    <!-- ======================================================================
-         MODE B: SELF-SERVICE OPTIONAL PROFILE EDITOR
-         ====================================================================== -->
     <div id="edit-profile-view" style="display: none;">
       <section class="section" style="padding-top: var(--space-8);">
         <div class="container">
@@ -239,7 +224,6 @@
             <div class="profile-form-card card">
               <form id="profile-form">
 
-                <!-- 1. Profile Picture -->
                 <div class="avatar-upload-row">
                   <div class="avatar-preview-wrap">
                     <img id="avatar-preview-img" src="data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20160%20160%27%3E%3Crect%20width%3D%27160%27%20height%3D%27160%27%20fill%3D%27%23E2E8F0%27%2F%3E%3Ccircle%20cx%3D%2780%27%20cy%3D%2760%27%20r%3D%2727%27%20fill%3D%27%2394A3B8%27%2F%3E%3Cpath%20d%3D%27M32%20146c0-26.5%2021.5-44%2048-44s48%2017.5%2048%2044%27%20fill%3D%27%2394A3B8%27%2F%3E%3C%2Fsvg%3E" alt="Profile Photo Preview" class="avatar-preview-img" />
@@ -258,7 +242,6 @@
                   </div>
                 </div>
 
-                <!-- 2. Basic Identity -->
                 <h2 class="editor-section-heading">Basic Academic Identity</h2>
                 <div class="form-row-2">
                   <div class="form-group">
@@ -293,7 +276,6 @@
                   </div>
                 </div>
 
-                <!-- 3. Current Role & Location -->
                 <h2 class="editor-section-heading">Career &amp; Location (Optional)</h2>
                 <div class="form-group">
                   <label for="profile-headline" class="form-label">Profile Headline</label>
@@ -343,7 +325,6 @@
                   </div>
                 </div>
 
-                <!-- 4. Skills, Bio & Achievements -->
                 <h2 class="editor-section-heading">Skills, Bio &amp; Achievements (Optional)</h2>
                 <div class="form-group">
                   <label for="profile-skills" class="form-label">Skills / Tech Stack (comma-separated)</label>
@@ -360,7 +341,6 @@
                   <textarea id="profile-bio" class="form-control" rows="4" placeholder="Write about your career journey, campus memories, or areas where students can connect with you..."></textarea>
                 </div>
 
-                <!-- 5. Past Roles & Higher Education Repeaters -->
                 <h2 class="editor-section-heading">Past Career &amp; Higher Education (Optional)</h2>
                 <div class="form-group">
                   <div class="repeater-head">
@@ -378,7 +358,6 @@
                   <div id="study-repeater-list" class="repeater-list"></div>
                 </div>
 
-                <!-- 6. Community Availability -->
                 <h2 class="editor-section-heading">Alumni Community Availability (Optional)</h2>
                 <div class="checkbox-grid-row">
                   <label class="profile-check-pill">
@@ -395,7 +374,6 @@
                   </label>
                 </div>
 
-                <!-- 7. Social Links & Opt-In Contact -->
                 <h2 class="editor-section-heading">Links &amp; Optional Public Contact</h2>
                 <div class="form-row-2">
                   <div class="form-group">
@@ -450,7 +428,6 @@
                 </div>
               </form>
 
-              <!-- Optional Password Update Form -->
               <div class="password-update-box">
                 <h2 class="editor-section-heading" style="margin-top: 0;">Change Login Password</h2>
                 <p style="font-size: var(--text-xs); color: var(--color-text-secondary); margin-bottom: var(--space-4);">
@@ -505,7 +482,6 @@
               </div>
             </div>
 
-            <!-- Live Lanyard ID Card Preview -->
             <div class="profile-preview-sticky">
               <div class="preview-badge-header">
                 <span>Live Directory Card Preview</span>
@@ -540,7 +516,6 @@
 
           </div>
 
-          <!-- My Submissions Moderation Status -->
           <section class="submissions-section">
             <div class="submissions-section-header">
               <div>
@@ -557,7 +532,6 @@
 
   </main>
 
-  <!-- Persistent Site Footer -->
   <footer class="site-footer">
     <div class="container">
       <div class="footer-grid">

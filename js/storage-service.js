@@ -1,11 +1,3 @@
-/**
- * ==========================================================================
- * STORAGE SERVICE — UNIFIED TURSO / VERCEL API REPOSITORY
- * ==========================================================================
- */
-
-import { INITIAL_STATS } from './mock-data.js';
-
 async function apiJson(url, options = {}) {
   const res = await fetch(url, {
     credentials: 'same-origin',
@@ -25,10 +17,6 @@ async function apiJson(url, options = {}) {
   }
   return data;
 }
-
-/* --------------------------------------------------------------------------
-   ALUMNI PROFILES & PHOTO UPLOAD
-   -------------------------------------------------------------------------- */
 
 export async function getAlumniPage(filters = {}, options = {}) {
   const params = new URLSearchParams();
@@ -64,10 +52,7 @@ export async function saveAlumniProfile(uid, profileData) {
   return data.alumnus;
 }
 
-/**
- * Resize & compress image client-side cleanly before uploading to /api/upload
- */
-export function compressImageToDataURL(file, maxDim = 900, quality = 0.84) {
+function compressImageToDataURL(file, maxDim = 900, quality = 0.84) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onerror = () => reject(new Error('Could not read selected image.'));
@@ -119,10 +104,6 @@ export async function uploadProfilePhoto(uid, file, folder = 'alumni') {
   return res.url;
 }
 
-/* --------------------------------------------------------------------------
-   PUBLIC CONTENT FEEDS & COMMUNITY ACTIONS
-   -------------------------------------------------------------------------- */
-
 export async function getPageContent(page = 'all') {
   return apiJson(`/api/content?page=${encodeURIComponent(page)}`);
 }
@@ -172,33 +153,12 @@ export async function createDonation(donation) {
   return data.donation;
 }
 
-export async function getVideos(category = null) {
-  const items = await getContentSection('video');
-  if (category && category !== 'All') {
-    return items.filter(v => v.category === category);
-  }
-  return items;
-}
-
 export async function subscribeNewsletter(email) {
   return apiJson('/api/content?type=subscriber', {
     method: 'POST',
     body: JSON.stringify({ email })
   });
 }
-
-export async function getStats() {
-  try {
-    const data = await getPageContent('home');
-    return data.stats || INITIAL_STATS;
-  } catch {
-    return INITIAL_STATS;
-  }
-}
-
-/* --------------------------------------------------------------------------
-   ADMIN STUDIO REPOSITORY
-   -------------------------------------------------------------------------- */
 
 export async function adminGetOverview() {
   return apiJson('/api/admin?section=overview');
@@ -235,10 +195,6 @@ export async function adminBulkImportAlumni(rows, options = {}) {
   });
 }
 
-export async function updateSubmissionStatus(id, newStatus) {
-  return adminSaveItem('submissions', { id, status: newStatus });
-}
-
 export async function adminGetSheetSyncStatus() {
   return apiJson('/api/sync-sheet?mode=status');
 }
@@ -250,10 +206,6 @@ export async function adminSyncGoogleSheetNow() {
 export async function adminToggleAccountActive(uid, isActive) {
   return adminSaveItem('admin_accounts', { action: 'toggle-active', uid, isActive });
 }
-
-/* --------------------------------------------------------------------------
-   DEPARTMENT CHAT REPOSITORY (/api/chat)
-   -------------------------------------------------------------------------- */
 
 export async function getDepartmentChat({ dept = '', after = '', before = '', limit = 50 } = {}) {
   const params = new URLSearchParams();

@@ -1,9 +1,3 @@
-/**
- * ==========================================================================
- * GIET ALUMNI GAZETTE & NEWS LOGIC (ES Module — 100% Turso DB-Driven)
- * ==========================================================================
- */
-
 import { getPageContent, createSubmission, submitPublicProject } from '../storage-service.js';
 import { getCurrentUser, onAuthStateChange } from '../auth.js';
 import {
@@ -82,10 +76,6 @@ function initScrollAnimations() {
     }
   });
 }
-
-/* =========================================================
-   SECTION RENDERERS (FROM TURSO DB)
-   ========================================================= */
 
 function renderFeaturedStories(featured = []) {
   const container = document.getElementById('featured-layout');
@@ -363,10 +353,6 @@ function hydrateYearbookCta(yearbookItems = []) {
   }
 }
 
-/* =========================================================
-   LATEST STORIES FEED + SEARCH + FILTER + PAGINATION
-   ========================================================= */
-
 function normalizeCategory(category) {
   const value = String(category || '').toLowerCase();
   if (value.includes('achievement')) return 'Achievement';
@@ -493,10 +479,6 @@ function renderNewsPagination(totalCount, totalPages) {
   });
 }
 
-/* =========================================================
-   READER, VIDEO, GAZETTE & SUBMISSION MODALS
-   ========================================================= */
-
 function openReader(story, triggerEl = null) {
   const modal = document.getElementById('reader-modal');
   const body = document.getElementById('reader-modal-body');
@@ -597,7 +579,6 @@ function initStaticBindings() {
     });
   });
 
-  // Modals close bindings
   const readerModal = document.getElementById('reader-modal');
   const submitModal = document.getElementById('submit-story-modal');
   const projectModal = document.getElementById('submit-project-modal');
@@ -631,7 +612,6 @@ function initStaticBindings() {
   shareDiaryBtn?.addEventListener('click', openAlumniStoryModal);
   document.getElementById('close-submit-modal')?.addEventListener('click', () => closeAccessibleModal(submitModal));
 
-  // Public Student Projects modal (open to ANY visitor, moderated by Admin/Super Admin)
   document.getElementById('submit-project-open-btn')?.addEventListener('click', e => {
     openAccessibleModal(projectModal, document.getElementById('project-title'), e.currentTarget);
   });
@@ -643,7 +623,6 @@ function initStaticBindings() {
     });
   });
 
-  // Live image preview + submit handler for public student projects
   const projImgInput = document.getElementById('project-image');
   const projImgPreview = document.getElementById('project-image-preview');
   projImgInput?.addEventListener('input', () => {
@@ -695,7 +674,6 @@ function initStaticBindings() {
     }
   });
 
-  // Word counter + Image preview + Submission form
   const storyBody = document.getElementById('story-body');
   const wc = document.getElementById('story-word-count');
   const rt = document.getElementById('story-reading-time');

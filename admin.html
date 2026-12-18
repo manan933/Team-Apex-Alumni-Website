@@ -7,7 +7,6 @@
   <meta name="description" content="Unified administration console to add, update, moderate, or delete content across every section of the GIET University Alumni website." />
   <meta name="robots" content="noindex, nofollow" />
 
-  <!-- Non-Blocking Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@700;800&family=Plus+Jakarta+Sans:wght@600;700&display=swap" />
@@ -26,7 +25,6 @@
 </head>
 <body>
 
-  <!-- Site Header -->
   <header class="site-header">
     <div class="container header-inner">
       <a href="index.html" class="brand">
@@ -81,7 +79,6 @@
   <main class="main-content">
     <div class="container" style="padding-top: var(--space-8);">
 
-      <!-- Role & Authentication Gate (Shown if unauthenticated or non-admin alumni) -->
       <div id="admin-access-gate" class="admin-access-gate">
         <div class="admin-access-card">
           <div class="admin-access-icon" aria-hidden="true">
@@ -96,7 +93,7 @@
       </div>
 
       <div id="admin-studio-shell" hidden>
-      <!-- Role & Section Picker Header -->
+
       <div class="admin-topbar">
         <div>
           <span class="admin-mode-pill" id="admin-lock-status">Verifying Admin Role&hellip;</span>
@@ -150,18 +147,14 @@
         </div>
       </div>
 
-      <!-- Live Counters Overview Strip -->
       <div class="admin-overview-strip" id="admin-overview-strip"></div>
 
-      <!-- Main Studio Split -->
       <div class="admin-layout">
-        <!-- Quick Navigation Sidebar -->
+
         <aside class="admin-sidebar" id="admin-quick-sidebar"></aside>
 
-        <!-- Main Workspace -->
         <section class="admin-main-panel">
 
-          <!-- Optional Spreadsheet Sync & Bulk Import Box (Shown only on Alumni Directory) -->
           <div class="admin-bulk-card" id="admin-bulk-import-card" style="display: none;">
             <div class="admin-bulk-head">
               <div>
@@ -182,7 +175,6 @@
             <div id="bulk-import-preview" style="display: none;"></div>
           </div>
 
-          <!-- Dynamic Add / Update Form -->
           <div class="admin-editor-box" id="admin-editor-box">
             <div class="admin-editor-header">
               <div>
@@ -199,7 +191,6 @@
             <form id="admin-item-form" class="admin-item-form"></form>
           </div>
 
-          <!-- Existing Items List + Search -->
           <div class="admin-list-box">
             <div class="admin-list-header">
               <h3 id="admin-list-title" style="margin: 0;">Existing Records</h3>
@@ -215,12 +206,11 @@
 
         </section>
       </div>
-      </div><!-- /#admin-studio-shell -->
+      </div>
 
     </div>
   </main>
 
-  <!-- Change Admin Password Modal -->
   <div id="admin-pwd-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="admin-pwd-modal-title">
     <div class="modal-content">
       <div class="modal-header">

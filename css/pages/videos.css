@@ -1,13 +1,3 @@
-/* ==========================================================================
-   PAGE: VIDEOS — Alumni Video Gallery
-   Editorial cinema layout  ·  scoped to .vg-*, .video-card,
-   #videos-grid, #theater-modal  (no global leakage)
-   Desktop → Tablet → Mobile
-   ========================================================================== */
-
-/* ──────────────────────────────────────────────────────────────────────────
-   1. PAGE HERO
-   ────────────────────────────────────────────────────────────────────────── */
 .vg-page-hero {
   background: linear-gradient(135deg, rgba(7, 17, 32, 0.94) 0%, rgba(11, 25, 44, 0.85) 55%, rgba(18, 40, 72, 0.80) 100%),
               url('../../videos images/reunioun2.webp') center 40% / cover no-repeat;
@@ -31,7 +21,6 @@
   z-index: 1;
 }
 
-/* Display LG: 52/58 -1px desktop -> 30/36 mobile */
 .vg-hero-heading {
   font-family: var(--font-display);
   font-size: clamp(1.875rem, 3.6vw, 3.25rem);
@@ -58,9 +47,6 @@
   margin: var(--space-3) 0 0;
 }
 
-/* ──────────────────────────────────────────────────────────────────────────
-   2. VIDEO GRID — EDITORIAL BENTO LAYOUT
-   ────────────────────────────────────────────────────────────────────────── */
 .videos-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -68,9 +54,6 @@
   align-items: stretch;
 }
 
-/* ──────────────────────────────────────────────────────────────────────────
-   4. VIDEO CARD — BASE
-   ────────────────────────────────────────────────────────────────────────── */
 .video-card {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
@@ -99,9 +82,6 @@
   box-shadow: var(--shadow-md);
 }
 
-/* ──────────────────────────────────────────────────────────────────────────
-   5. THUMBNAIL AREA
-   ────────────────────────────────────────────────────────────────────────── */
 .video-thumb-wrap {
   position: relative;
   width: 100%;
@@ -118,7 +98,6 @@
   display: block;
 }
 
-/* ── Play Button ── */
 .video-play-btn {
   position: absolute;
   top: 50%;
@@ -142,12 +121,10 @@
   background: var(--color-accent);
 }
 
-/* Nudge the triangle icon to visually center in circle */
 .video-play-btn svg {
   margin-left: 3px;
 }
 
-/* ── Dark hover overlay (slides up on hover) ── */
 .video-hover-overlay {
   position: absolute;
   inset: 0;
@@ -192,9 +169,6 @@
   overflow: hidden;
 }
 
-/* ──────────────────────────────────────────────────────────────────────────
-   6. CARD BODY
-   ────────────────────────────────────────────────────────────────────────── */
 .video-card-body {
   padding: var(--space-5);
   display: flex;
@@ -222,7 +196,7 @@
   letter-spacing: -0.015em;
   margin-bottom: var(--space-2);
   transition: color var(--transition-fast);
-  /* Clamp to 2 lines so variable-length titles don't change card height */
+
   display: -webkit-box;
   -webkit-line-clamp: 2;
   line-clamp: 2;
@@ -258,9 +232,6 @@
   border-top: 1px solid var(--color-border-subtle);
 }
 
-/* ──────────────────────────────────────────────────────────────────────────
-   7. EMPTY STATE
-   ────────────────────────────────────────────────────────────────────────── */
 .vg-empty-state {
   grid-column: 1 / -1;
   text-align: center;
@@ -292,11 +263,6 @@
   line-height: var(--leading-relaxed);
 }
 
-/* ──────────────────────────────────────────────────────────────────────────
-   8. THEATER MODAL — CINEMATIC DARK OVERLAY
-   ────────────────────────────────────────────────────────────────────────── */
-
-/* Override shared modal-overlay backdrop for immersive theater feel */
 #theater-modal.modal-overlay {
   background: rgba(3, 7, 14, 0.94);
   backdrop-filter: blur(12px);
@@ -305,7 +271,6 @@
   align-items: center;
 }
 
-/* Override shared .modal-content for wider cinematic window */
 #theater-modal .theater-dialog {
   max-width: 1000px;
   width: 100%;
@@ -321,7 +286,6 @@
     inset 0 1px 0 rgba(255, 255, 255, 0.06);
 }
 
-/* Entrance animation override (works with components.css .open) */
 #theater-modal .theater-dialog {
   transform: scale(0.95) translateY(12px);
   transition: transform var(--transition-slow);
@@ -331,7 +295,6 @@
   transform: scale(1) translateY(0);
 }
 
-/* ── Close Button — top-right corner ── */
 .theater-close-btn {
   position: absolute;
   top: var(--space-3);
@@ -375,7 +338,6 @@
   outline-offset: 2px;
 }
 
-/* ── 16:9 iframe wrapper ── */
 .theater-player-wrap {
   position: relative;
   z-index: 1;
@@ -395,7 +357,6 @@
   display: block;
 }
 
-/* ── Info bar below player ── */
 .theater-info {
   padding: var(--space-5) var(--space-6) var(--space-6);
   background: #0b192c;
@@ -437,18 +398,12 @@
   overflow: hidden;
 }
 
-/* ──────────────────────────────────────────────────────────────────────────
-   9. RESPONSIVE — LARGE DESKTOP (≥ 1440px) — keep bento featured card
-   ────────────────────────────────────────────────────────────────────────── */
 @media (min-width: 1440px) {
   .videos-grid {
     gap: var(--space-8);
   }
 }
 
-/* ──────────────────────────────────────────────────────────────────────────
-   10. RESPONSIVE — TABLET (768px – 1099px)
-   ────────────────────────────────────────────────────────────────────────── */
 @media (max-width: 1099px) {
   .videos-grid {
     grid-template-columns: repeat(2, 1fr);
@@ -476,18 +431,14 @@
   }
 }
 
-/* ──────────────────────────────────────────────────────────────────────────
-   11. RESPONSIVE — MOBILE (≤ 640px)
-   ────────────────────────────────────────────────────────────────────────── */
 @media (max-width: 640px) {
 
-  /* Hero */
   .vg-page-hero {
     padding: var(--space-10) 0 var(--space-6);
   }
 
   .vg-hero-heading {
-    font-size: 1.875rem; /* Mobile Display LG: 30px / 36px */
+    font-size: 1.875rem;
     line-height: 2.25rem;
     padding-left: 0;
   }
@@ -497,13 +448,11 @@
     padding-left: 0;
   }
 
-  /* Grid: single column on mobile */
   .videos-grid {
     grid-template-columns: 1fr;
     gap: var(--space-5);
   }
 
-  /* Smaller play button on mobile */
   .video-play-btn {
     width: 48px;
     height: 48px;
@@ -518,7 +467,6 @@
     line-clamp: 2;
   }
 
-  /* Theater modal: centered comfortable 16:9 cinema frame on mobile */
   #theater-modal.modal-overlay {
     padding: 12px;
     align-items: center;
@@ -565,9 +513,6 @@
   }
 }
 
-/* ──────────────────────────────────────────────────────────────────────────
-   12. REDUCED MOTION
-   ────────────────────────────────────────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
 
   .video-card,
@@ -592,8 +537,6 @@
     transform: none;
   }
 }
-
-/* ─── Video Pagination ─────────────────────────────────────────────────────── */
 
 .videos-pagination {
   display: flex;

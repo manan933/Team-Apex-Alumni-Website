@@ -1,11 +1,3 @@
-/**
- * ==========================================================================
- * GIET UNIVERSITY ALUMNI NETWORK — SERVICE WORKER
- * Cache-First / Stale-While-Revalidate + Network-First Navigation Strategy
- * Full Offline Support & Progressive Web App Experience
- * ==========================================================================
- */
-
 const CACHE_NAME = 'giet-alumni-v2.2.1';
 
 const PRECACHE_ASSETS = [
@@ -30,9 +22,6 @@ const PRECACHE_ASSETS = [
 
 const NO_SWR_HTML = ['/admin.html', '/login.html', '/signup.html', '/profile.html', '/chat.html'];
 
-/**
- * Service Worker Installation — batched precache to avoid saturating HTTP/1.1 sockets
- */
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE_NAME);
@@ -51,9 +40,6 @@ self.addEventListener('install', (event) => {
   })());
 });
 
-/**
- * Service Worker Activation & Old Cache Pruning
- */
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((cacheNames) => {
@@ -66,9 +52,6 @@ self.addEventListener('activate', (event) => {
   );
 });
 
-/**
- * Service Worker Fetch Interception
- */
 self.addEventListener('fetch', (event) => {
   const { request } = event;
 
@@ -87,7 +70,6 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 1. Navigation Requests (HTML Pages)
   if (request.mode === 'navigate') {
     const isPrivateOrReload =
       request.cache === 'reload' ||
@@ -110,7 +92,6 @@ self.addEventListener('fetch', (event) => {
       return;
     }
 
-    // Network-First for HTML navigations so UI updates appear immediately, falling back to cache offline
     event.respondWith((async () => {
       const cache = await caches.open(CACHE_NAME);
       try {
@@ -131,7 +112,6 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 2a. Same-Origin Stylesheets, Scripts & Data JSON: Network-First (revalidates against HTTP cache)
   const isCodeAsset = /\.(?:css|js|mjs|json)$/i.test(url.pathname);
   if (isCodeAsset) {
     event.respondWith((async () => {
@@ -149,7 +129,6 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 2b. Same-Origin Media & Font Assets: Cache-First for instant rendering
   const isStaticAsset =
     /\.(?:woff2?|ttf|png|webp|jpe?g|svg|ico)$/i.test(url.pathname);
 
@@ -172,7 +151,6 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 3. Document prefetches (<link rel="prefetch" as="document">)
   if (url.pathname.endsWith('.html') || url.pathname.endsWith('/')) {
     event.respondWith((async () => {
       const cache = await caches.open(CACHE_NAME);

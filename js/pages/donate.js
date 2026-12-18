@@ -1,10 +1,3 @@
-/**
- * ==========================================================================
- * PAGE LOGIC: GIVING & PHILANTHROPY (donate.html)
- * 100% DB-driven via /api/content?page=donate + POST /api/content?type=donation
- * ==========================================================================
- */
-
 import { getPageContent, createDonation } from '../storage-service.js';
 import {
   showToast,

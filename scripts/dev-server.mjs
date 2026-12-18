@@ -1,10 +1,3 @@
-/**
- * ==========================================================================
- * LOCAL FULL-STACK DEV SERVER (Static Frontend + Vercel /api/* Serverless Router)
- * Usage: node scripts/dev-server.mjs [--port 3000]
- * ==========================================================================
- */
-
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';

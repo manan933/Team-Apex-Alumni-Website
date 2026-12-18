@@ -29,12 +29,11 @@
   }
   </script>
 
-  <!-- Critical Asset Preload & Google Fonts -->
   <link rel="preload" as="image" href="images/news/education-excellence-award.webp" fetchpriority="high" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
-  <!-- PWA Manifest & Meta Tags -->
+
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#0B192C" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -49,7 +48,7 @@
   <link rel="stylesheet" href="css/pages/news.css">
 </head>
 <body>
-  <!-- Persistent Site Header -->
+
   <header class="site-header">
     <div class="container header-inner">
       <a href="index.html" class="brand" aria-label="GIET University Alumni Network Home">
@@ -105,9 +104,7 @@
     <div id="mobile-auth-container"></div>
   </div>
   <main>
-    <!-- =====================================================
-         HERO SECTION (ANIMATED ENTRANCE)
-    ====================================================== -->
+
     <section class="news-hero">
       <div class="hero-copy animate-enter">
         <h1>
@@ -144,9 +141,6 @@
       </div>
     </section>
 
-    <!-- =====================================================
-         SEARCH + FILTER TOOLBAR
-    ====================================================== -->
     <section class="news-toolbar">
       <div class="news-search">
         <span class="search-icon">⌕</span>
@@ -191,9 +185,6 @@
       </button>
     </section>
 
-    <!-- =====================================================
-         FEATURED STORIES
-    ====================================================== -->
     <section class="news-section featured-section" id="featured-stories">
       <div class="section-heading">
         <div class="heading-title-group">
@@ -207,9 +198,6 @@
       </div>
     </section>
 
-    <!-- =====================================================
-         RECENT PLACEMENTS SPOTLIGHT
-    ====================================================== -->
     <section class="placement-spotlight" id="placement-spotlight-section">
       <div class="placement-spotlight-copy">
         <h2>
@@ -239,13 +227,10 @@
         </a>
       </div>
       <div class="placement-highlight-card" id="placement-highlight-card">
-        <!-- Populated dynamically from Turso placement items -->
+
       </div>
     </section>
 
-    <!-- =====================================================
-         LATEST FROM GIET
-    ====================================================== -->
     <section class="news-section" id="latest-giet">
       <div class="section-heading">
         <div class="heading-title-group">
@@ -259,9 +244,9 @@
               <p class="empty-text">Loading news feed...</p>
             </div>
           </div>
-          <!-- Pagination Navigation for Latest from GIET -->
+
           <nav class="news-pagination" id="news-pagination" aria-label="Latest news pagination">
-            <!-- Dynamically populated by news.js -->
+
           </nav>
         </div>
         <aside class="trending-panel">
@@ -304,9 +289,6 @@
       </div>
     </section>
 
-    <!-- =====================================================
-         ARTICLES (Superadmin & Admin managed + Pagination)
-    ====================================================== -->
     <section class="news-section image-story-section" id="articles">
       <div class="section-heading">
         <div class="heading-title-group">
@@ -317,9 +299,6 @@
       <nav class="news-pagination articles-pagination" id="articles-pagination" aria-label="Articles pagination"></nav>
     </section>
 
-    <!-- =====================================================
-         STUDENT DIARIES (Shakti Spotlight + Alumni Stories)
-    ====================================================== -->
     <section class="news-section image-story-section student-diaries-section" id="student-diaries">
       <div class="section-heading">
         <div class="heading-title-group">
@@ -335,9 +314,6 @@
       <nav class="news-pagination articles-pagination" id="community-stories-pagination" aria-label="Student diaries pagination"></nav>
     </section>
 
-    <!-- =====================================================
-         STUDENT PROJECTS & HIGHLIGHTS
-    ====================================================== -->
     <section class="news-section image-story-section" id="breakthroughs">
       <div class="section-heading">
         <div class="heading-title-group">
@@ -351,9 +327,6 @@
       <div class="image-story-grid" id="breakthroughs-grid"></div>
     </section>
 
-    <!-- =====================================================
-         GIET ANNUAL YEARBOOK
-    ====================================================== -->
     <section class="gazette-section" id="annual-yearbook">
       <div class="gazette-cover">
         <div class="gazette-cover-main">
@@ -374,9 +347,6 @@
 
   </main>
 
-  <!-- =====================================================
-       READER MODAL
-  ====================================================== -->
   <div
     id="reader-modal"
     class="modal-overlay"
@@ -398,9 +368,6 @@
     </div>
   </div>
 
-  <!-- =====================================================
-       SUBMISSION MODAL (STUDENT DIARIES — ALUMNI ONLY)
-  ====================================================== -->
   <div
     id="submit-story-modal"
     class="modal-overlay"
@@ -490,9 +457,6 @@
     </div>
   </div>
 
-  <!-- =====================================================
-       PUBLIC STUDENT PROJECT MODAL (ANY VISITOR + MODERATION)
-  ====================================================== -->
   <div
     id="submit-project-modal"
     class="modal-overlay"
@@ -606,7 +570,6 @@
     </div>
   </div>
 
-  <!-- Persistent Site Footer -->
   <footer class="site-footer">
     <div class="container">
       <div class="footer-grid">
@@ -669,11 +632,9 @@
     </div>
   </footer>
 
-  <!-- Reusable Shared Scripts -->
   <script type="module" src="js/pwa.js"></script>
   <script type="module" src="js/nav.js"></script>
 
-  <!-- News Page Logic (ES Module) -->
   <script type="module" src="js/pages/news.js"></script>
 </body>
 </html>

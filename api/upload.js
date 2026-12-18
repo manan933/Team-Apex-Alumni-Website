@@ -1,12 +1,3 @@
-/**
- * ==========================================================================
- * VERCEL API: /api/upload
- * Uploads alumni profile pictures or admin CMS post images.
- * Primary: Vercel Blob CDN when BLOB_READ_WRITE_TOKEN is configured.
- * Fallback: Turso media_blobs table served cleanly via /api/media?id=...
- * ==========================================================================
- */
-
 import crypto from 'node:crypto';
 import { getDb, ensureSchema } from '../lib/db.mjs';
 import {
@@ -21,7 +12,7 @@ import {
 } from '../lib/security.mjs';
 
 const ALLOWED_MIMES = new Set(['image/webp', 'image/jpeg', 'image/png', 'image/gif']);
-const MAX_RAW_BYTES = 2 * 1024 * 1024; // 2 MB
+const MAX_RAW_BYTES = 2 * 1024 * 1024;
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
@@ -77,7 +68,6 @@ export default async function handler(req, res) {
     const safeName = sanitizeText(body.filename, 80).replace(/[^a-zA-Z0-9_-]/g, '') || folder;
     const objectKey = `${folder}/${safeName}-${Date.now()}-${crypto.randomBytes(4).toString('hex')}.${ext}`;
 
-    // Primary storage: Vercel Blob CDN
     if (process.env.BLOB_READ_WRITE_TOKEN) {
       const { put } = await import('@vercel/blob');
       const blob = await put(objectKey, buffer, {
@@ -88,7 +78,6 @@ export default async function handler(req, res) {
       return sendJson(res, 200, { url: blob.url, provider: 'vercel-blob' });
     }
 
-    // Fallback storage: Turso media_blobs served at /api/media?id=...
     const id = `${folder}-${Date.now()}-${crypto.randomBytes(6).toString('hex')}`;
     await db.execute({
       sql: 'INSERT INTO media_blobs (id, mime, data_base64, size, created_at) VALUES (?, ?, ?, ?, ?)',

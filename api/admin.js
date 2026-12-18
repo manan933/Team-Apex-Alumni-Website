@@ -1,15 +1,3 @@
-/**
- * ==========================================================================
- * VERCEL API: /api/admin
- * Role-Based Website Management Studio Endpoint:
- *   - super_admin: Full god-level access across all sections, departments,
- *     bulk imports, donations, subscribers, audit logs, and admin accounts.
- *   - dept_admin: Scoped to their assigned academic department for News,
- *     Events, Videos, Placements, Story Submissions, and dept alumni edits.
- *   - Regular alumni / unauthenticated: Blocked (401 / 403).
- * ==========================================================================
- */
-
 import crypto from 'node:crypto';
 import {
   getDb,
@@ -159,7 +147,6 @@ export default async function handler(req, res) {
           });
         }
 
-        // Department-scoped overview
         const deptFilterSql = buildDepartmentAlumniSqlFilter(adminDept);
         const [alumCnt, pendingCnt, approvedCnt, projPendingCnt, contentCounts] = await db.batch([
           { sql: `SELECT COUNT(*) AS cnt FROM alumni WHERE COALESCE(is_system_account, 0) = 0 AND (${deptFilterSql})`, args: [] },
@@ -365,7 +352,6 @@ export default async function handler(req, res) {
         });
       }
 
-      // Default: content_items for CMS section
       if (!isSuperAdmin) {
         const rs = await db.execute({
           sql: "SELECT * FROM content_items WHERE section = ? AND (UPPER(COALESCE(department,'')) = UPPER(?) OR (created_by_uid != '' AND created_by_uid = ?)) ORDER BY sort_order ASC, created_at DESC",
@@ -400,7 +386,6 @@ export default async function handler(req, res) {
         });
       }
 
-      // 1. Bulk spreadsheet import (Super Admin only)
       if (targetSection === 'alumni' && body.action === 'bulk-import' && Array.isArray(body.rows)) {
         if (!isSuperAdmin) {
           return sendJson(res, 403, { error: 'Bulk spreadsheet import is restricted to the Super Admin.' });
@@ -429,14 +414,12 @@ export default async function handler(req, res) {
         });
       }
 
-      // 2. Super Admin Department Accounts & Roles Manager
       if (targetSection === 'admin_accounts') {
         if (!isSuperAdmin) {
           return sendJson(res, 403, { error: 'Only the Super Admin can manage administrator accounts.' });
         }
         const now = new Date().toISOString();
 
-        // Fast active/deactivate toggle
         if (body.action === 'toggle-active') {
           const targetUid = sanitizeText(body.uid, 120);
           if (!targetUid) return sendJson(res, 400, { error: 'Admin UID is required.' });
@@ -523,7 +506,6 @@ export default async function handler(req, res) {
 
         const uid = existing?.uid || `sys-admin-${loginId.toLowerCase().replace(/[^a-z0-9]/g, '-')}-${crypto.randomBytes(2).toString('hex')}`;
 
-        // Duplicate roll_no / email guard
         const dupCheck = await db.execute({
           sql: 'SELECT uid FROM alumni WHERE uid != ? AND (LOWER(roll_no) = LOWER(?) OR (? IS NOT NULL AND LOWER(email) = LOWER(?))) LIMIT 1',
           args: [uid, loginId, email, email]
@@ -568,7 +550,6 @@ export default async function handler(req, res) {
         return sendJson(res, 200, { item: serializeAdminAccount(saved.rows[0]) });
       }
 
-      // 3. Single Alumnus Add / Edit (Super Admin: any dept; Dept Admin: own mapped branches only, no admin role grants)
       if (targetSection === 'alumni') {
         const now = new Date().toISOString();
         const uid = sanitizeText(body.uid, 120) ||
@@ -681,7 +662,6 @@ export default async function handler(req, res) {
         return sendJson(res, 200, { item: serializeAlumnus(saved.rows[0], { includePrivate: true }) });
       }
 
-      // 4. Submissions (Add / Edit / Approve / Reject)
       if (targetSection === 'submissions') {
         const id = sanitizeText(body.id, 120) || `story-${Date.now()}`;
         const existing = await db.execute({ sql: 'SELECT * FROM submissions WHERE id = ? LIMIT 1', args: [id] });
@@ -739,7 +719,6 @@ export default async function handler(req, res) {
         return sendJson(res, 200, { item: serializeSubmission(saved.rows[0]) });
       }
 
-      // 4b. Public Student Projects Moderation Queue (`project_submissions`)
       if (targetSection === 'project_submissions') {
         const id = sanitizeText(body.id, 120) || `proj-${Date.now()}`;
         const existing = await db.execute({ sql: 'SELECT * FROM project_submissions WHERE id = ? LIMIT 1', args: [id] });
@@ -801,7 +780,6 @@ export default async function handler(req, res) {
         return sendJson(res, 200, { item: serializeProjectSubmission(saved.rows[0]) });
       }
 
-      // 5. Donations Verification (Super Admin only)
       if (targetSection === 'donations') {
         if (!isSuperAdmin) {
           return sendJson(res, 403, { error: 'Super Admin privileges are required for donations.' });
@@ -815,7 +793,6 @@ export default async function handler(req, res) {
         return sendJson(res, 200, { ok: true });
       }
 
-      // 6. Generic CMS Sections (`content_items`)
       const id = sanitizeText(body.id, 120) || `${targetSection}-${Date.now()}`;
       const existing = await db.execute({ sql: 'SELECT * FROM content_items WHERE id = ? LIMIT 1', args: [id] });
       const cur = existing.rows[0] || null;

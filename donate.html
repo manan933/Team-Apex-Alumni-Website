@@ -36,14 +36,12 @@
   }
   </script>
 
-  <!-- Non-Blocking Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@700;800&family=Plus+Jakarta+Sans:wght@600;700&display=swap" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@700;800&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
   <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@700;800&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet" /></noscript>
 
-  <!-- PWA Manifest & Meta Tags -->
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#0B192C" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -59,7 +57,6 @@
 </head>
 <body>
 
-  <!-- Persistent Site Header -->
   <header class="site-header">
     <div class="container header-inner">
       <a href="index.html" class="brand" aria-label="GIET University Alumni Network Home">
@@ -116,7 +113,7 @@
   </div>
 
   <main class="main-content">
-    <!-- Masthead Editorial Header -->
+
     <section class="section-cream giving-hero-section">
       <div class="container">
         <div class="giving-hero-content">
@@ -127,17 +124,14 @@
       </div>
     </section>
 
-    <!-- Main Giving Experience -->
     <section class="section">
       <div class="container">
-        
-        <!-- Section: GIET University Our Donors Card Grid Section (Reference Layout) -->
+
         <section class="new-giet-donor-section" id="our-donors-section" style="margin-top: 0; margin-bottom: var(--space-12);">
           <div class="giet-donors-header">
             <h2 class="giet-donors-title">Our Donors</h2>
           </div>
 
-          <!-- 3-Column Responsive Donor Cards Grid (Hydrated from Turso DB) -->
           <div class="giet-donor-cards-grid" id="donor-honor-roll-list">
             <div class="empty-state" style="grid-column: 1 / -1; padding: var(--space-8);">
               <p class="empty-text">Loading verified donors...</p>
@@ -145,14 +139,11 @@
           </div>
         </section>
 
-        <!-- GIET University Donation Form Section -->
         <div class="giving-layout-grid" style="grid-template-columns: 1fr; max-width: 860px; margin: 0 auto;">
-          
-          <!-- Interactive Giving Configuration for GIET University -->
+
           <div class="giving-config-col">
             <div class="giving-form-card">
-              
-              <!-- Main Section Heading -->
+
               <div class="giving-card-header">
                 <div>
                   <h2 class="giving-card-title">Make a Donation</h2>
@@ -160,7 +151,6 @@
                 </div>
               </div>
 
-              <!-- Step 01: Amount Selection (INR) -->
               <div class="giving-card-header" style="margin-top: var(--space-6); margin-bottom: var(--space-4);">
                 <span class="giving-step-num">01</span>
                 <div>
@@ -169,7 +159,6 @@
                 </div>
               </div>
 
-              <!-- Fixed INR Contribution Cards Grid -->
               <div class="donation-tiers-grid" id="tiers-grid">
                 <button type="button" class="tier-card" data-amount="5000" data-tier="₹5,000 Contribution" aria-pressed="false">
                   <div class="tier-top">
@@ -204,7 +193,6 @@
                 </button>
               </div>
 
-              <!-- Custom Amount Box (INR) -->
               <div class="custom-amount-box">
                 <label for="custom-amount-input" class="custom-amount-label">Or Enter a Custom Amount (₹ INR)</label>
                 <div class="custom-amount-input-wrap">
@@ -213,7 +201,6 @@
                 </div>
               </div>
 
-              <!-- Step 02: Support Category -->
               <div class="fund-designation-section">
                 <div class="giving-card-header" style="margin-bottom: var(--space-4);">
                   <span class="giving-step-num">02</span>
@@ -266,7 +253,6 @@
                 </div>
               </div>
 
-              <!-- Dynamic Impact Calculator Banner -->
               <div class="impact-preview-banner" id="impact-preview-banner">
                 <div class="impact-preview-icon">🎓</div>
                 <div class="impact-preview-body">
@@ -277,13 +263,11 @@
                 </div>
               </div>
 
-              <!-- Part 1 — Introduction: Your Support Shapes the Future -->
               <div class="support-intro-block">
                 <h3 class="flow-card-title">Your Support Shapes the Future</h3>
                 <p class="flow-card-desc">Every contribution helps strengthen the GIET community and create opportunities for students.</p>
               </div>
 
-              <!-- Part 2 — Impact Flow -->
               <div class="impact-flow-diagram">
                 <div class="flow-step">
                   <span class="flow-step-title">ALUMNI</span>
@@ -301,7 +285,6 @@
                 </div>
               </div>
 
-              <!-- Action Button -->
               <button type="button" class="btn btn-accent btn-block btn-lg" id="open-gift-modal-btn">
                 Proceed to Donate <span id="btn-gift-amount"></span> &rarr;
               </button>
@@ -314,7 +297,6 @@
     </section>
   </main>
 
-  <!-- Donation / Gift Modal -->
   <div class="modal-overlay" id="donation-modal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="donation-modal-title">
     <div class="modal-content donation-modal-box">
       <div class="modal-header">
@@ -384,7 +366,6 @@
     </div>
   </div>
 
-  <!-- Digital Certificate / Receipt Modal -->
   <div class="modal-overlay" id="receipt-modal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="receipt-modal-title">
     <div class="modal-content receipt-modal-box">
       <div class="receipt-seal-header">
@@ -417,7 +398,6 @@
     </div>
   </div>
 
-  <!-- Interactive Donor Details Modal -->
   <div class="modal-overlay" id="donor-details-modal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="donor-modal-name">
     <div class="modal-content donor-details-card">
       <button type="button" class="modal-close" id="close-donor-modal" aria-label="Close modal">&times;</button>
@@ -464,7 +444,6 @@
     </div>
   </div>
 
-  <!-- Real-Time Verified Recent Gift Notification Toast (Hidden on page load) -->
   <div id="recent-donor-toast" class="recent-donor-toast toast-hidden" hidden role="status" aria-live="polite">
     <button type="button" id="close-donor-toast" class="toast-close-btn" aria-label="Dismiss notification">&times;</button>
     <div class="toast-header-tag">
@@ -481,7 +460,6 @@
     </div>
   </div>
 
-  <!-- Persistent Site Footer -->
   <footer class="site-footer">
     <div class="container">
       <div class="footer-grid">

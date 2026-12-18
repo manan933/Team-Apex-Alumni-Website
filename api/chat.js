@@ -1,14 +1,3 @@
-/**
- * ==========================================================================
- * VERCEL API: /api/chat
- * Secure, Text-Only Department-Wise Group Chat Endpoint
- *   - Enforces verified session & DB token_version via getVerifiedSession
- *   - Strictly scopes Alumni & Dept Admins to their resolved/assigned dept
- *   - Allows Super Admin to switch, post, and moderate across all 13 depts
- *   - Text-only (rejects media/file payloads), XSS-safe, rate-limited (20/min)
- * ==========================================================================
- */
-
 import crypto from 'node:crypto';
 import { getDb, ensureSchema, serializeChatMessage } from '../lib/db.mjs';
 import {
@@ -115,7 +104,6 @@ async function resolveChatAccess(db, session, requestedDeptRaw = '') {
     };
   }
 
-  // Regular Alumni: strictly scoped by academic degree/branch -> resolveDepartmentForAlumnus
   const resolvedDept = resolveDepartmentForAlumnus(row.degree || '', row.branch || '', row.roll_no || '');
   if (!resolvedDept) {
     return {

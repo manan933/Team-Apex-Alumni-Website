@@ -1,12 +1,3 @@
-/* ==========================================================================
-   PAGE: ALUMNI EVENTS & REUNIONS (events.html)
-   Owner: Guy 4 — Events Developer
-   Design System: Collegiate Oxford Navy, Polished Heritage Gold, Warm Ivory Cream
-   ========================================================================== */
-
-/* --------------------------------------------------------------------------
-   1. HERO SECTION
-   -------------------------------------------------------------------------- */
 .events-hero-section,
 .events-hero-section.section-cream {
   position: relative;
@@ -33,7 +24,6 @@
   max-width: 820px;
 }
 
-/* Display LG: 52/58 -1px desktop -> 30/36 mobile */
 .events-hero-title {
   font-family: var(--font-display);
   font-size: clamp(1.875rem, 3.6vw, 3.25rem);
@@ -54,16 +44,12 @@
   margin-bottom: 0;
 }
 
-/* --------------------------------------------------------------------------
-   2. SECTION HEADERS
-   -------------------------------------------------------------------------- */
 .events-section-header {
   margin-bottom: var(--space-8);
   padding-bottom: var(--space-4);
   border-bottom: 1px solid var(--color-border-subtle);
 }
 
-/* Display MD: 40/46 -0.6px desktop -> 28/34 mobile */
 .events-section-title {
   font-family: var(--font-display);
   font-size: clamp(1.75rem, 2.8vw, 2.5rem);
@@ -82,9 +68,6 @@
   line-height: var(--leading-relaxed);
 }
 
-/* --------------------------------------------------------------------------
-   3. EVENT CARDS GRID & CARD DESIGN
-   -------------------------------------------------------------------------- */
 .events-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
@@ -108,7 +91,6 @@
   border-color: var(--color-border-warm);
 }
 
-/* Card Visual Header / Photo Banner */
 .event-card-img-wrap {
   position: relative;
   width: 100%;
@@ -124,7 +106,6 @@
   display: block;
 }
 
-/* Floating Badges over Photo */
 .event-card-badge-floating {
   position: absolute;
   top: var(--space-3);
@@ -144,7 +125,6 @@
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
 }
 
-/* Calendar Date Badge Component */
 .event-date-badge {
   display: flex;
   flex-direction: column;
@@ -177,7 +157,6 @@
   line-height: 1;
 }
 
-/* Card Content Body */
 .event-card-body {
   padding: var(--space-5);
   display: flex;
@@ -202,7 +181,6 @@
   flex-grow: 1;
 }
 
-/* Event Metadata Rows */
 .event-meta-list {
   display: flex;
   flex-direction: column;
@@ -228,7 +206,6 @@
   color: var(--color-accent-ink);
 }
 
-/* Card Actions / Footer */
 .event-card-actions {
   display: flex;
   align-items: center;
@@ -251,7 +228,6 @@
   border-color: var(--color-primary);
 }
 
-/* Upcoming Event Status Indicator */
 .upcoming-status-badge {
   display: inline-flex;
   align-items: center;
@@ -276,9 +252,6 @@
   box-shadow: 0 0 0 2px var(--color-success-bg);
 }
 
-/* --------------------------------------------------------------------------
-   4. PAGINATION CONTROLS
-   -------------------------------------------------------------------------- */
 .pagination-wrapper {
   margin-top: var(--space-8);
   display: flex;
@@ -361,9 +334,6 @@
   box-shadow: 0 2px 4px rgba(11, 25, 44, 0.15);
 }
 
-/* --------------------------------------------------------------------------
-   5. LIGHTWEIGHT MEDIA VIEWER MODAL (Aligned with components.css .open system)
-   -------------------------------------------------------------------------- */
 #media-modal {
   position: fixed;
   inset: 0;
@@ -471,7 +441,7 @@
   overflow-y: auto;
   flex: 1 1 auto;
   min-height: 0;
-  display: block !important; /* guards against a shared .modal-content rule forcing e.g. flex/grid centering, which would shrink this to its content's intrinsic size instead of the full modal width */
+  display: block !important;
 }
 
 .modal-footer {
@@ -484,13 +454,12 @@
   background: var(--color-bg-main);
 }
 
-/* Video Container (16:9 Aspect Ratio) */
 .media-video-container {
   position: relative !important;
   display: block !important;
   width: 100% !important;
   aspect-ratio: 16 / 9;
-  min-height: 200px !important; /* fallback for browsers without aspect-ratio support so it never collapses to 0 height */
+  min-height: 200px !important;
   overflow: hidden;
   border-radius: var(--radius-md);
   background-color: #000;
@@ -508,7 +477,6 @@
   visibility: visible !important;
 }
 
-/* Media Metadata & Descriptions */
 .media-info-block {
   margin-top: var(--space-4);
   padding: var(--space-4);
@@ -538,7 +506,6 @@
   margin-bottom: 0;
 }
 
-/* Instagram Reel Presentation Card */
 .media-instagram-card {
   padding: var(--space-2);
   text-align: center;
@@ -596,9 +563,6 @@
   background: rgba(11, 25, 44, 0.25);
 }
 
-/* --------------------------------------------------------------------------
-   6. RESPONSIVE BREAKPOINTS
-   -------------------------------------------------------------------------- */
 @media (max-width: 768px) {
   .events-hero-section {
     padding-top: var(--space-8);
@@ -684,7 +648,7 @@
 
 @media (max-width: 480px) {
   .events-hero-section h1 {
-    font-size: 1.875rem; /* Mobile Display LG: 30px / 36px */
+    font-size: 1.875rem;
     line-height: 2.25rem;
   }
 
@@ -696,4 +660,3 @@
     padding: var(--space-4);
   }
 }
-

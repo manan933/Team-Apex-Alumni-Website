@@ -8,7 +8,6 @@
   <meta name="robots" content="index, follow" />
   <link rel="canonical" href="https://apexalumni.vercel.app/" />
 
-  <!-- Open Graph / Twitter Meta -->
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="GIET University Alumni Network" />
   <meta property="og:title" content="GIET University Alumni Network — Official Community" />
@@ -21,7 +20,6 @@
   <meta name="twitter:description" content="Official alumni portal of GIET University, Gunupur — directory, events, stories, and student support." />
   <meta name="twitter:image" content="https://apexalumni.vercel.app/hero-convocation-1.webp" />
 
-  <!-- Structured Data (Organization & Sitelinks SearchBox) -->
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -54,7 +52,6 @@
   }
   </script>
 
-  <!-- Active 12-Hour Alternating Hero Photo Selector & Preload (loads only 1 active WebP per visit) -->
   <script>
     (function () {
       var TWELVE_HOURS_MS = 43200000;
@@ -101,7 +98,7 @@
 
       applyHeroSlot();
     })();
-  </script>
+</script>
   <link rel="preload" as="image" href="giet-logo.webp" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -109,7 +106,6 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@700;800&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
   <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@700;800&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet" /></noscript>
 
-  <!-- PWA Manifest & Meta Tags -->
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#0B192C" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -118,7 +114,6 @@
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
   <link rel="icon" type="image/png" href="favicon.png" />
 
-  <!-- CSS Design System (Foundation & Home Page) -->
   <link rel="stylesheet" href="css/tokens.css" />
   <link rel="stylesheet" href="css/base.css" />
   <link rel="stylesheet" href="css/components.css" />
@@ -126,10 +121,6 @@
 </head>
 <body>
 
-  <!-- ========================================================================
-       PERSISTENT SITE HEADER
-       System Contract: #nav-auth-container, .mobile-toggle, #mobile-auth-container
-       ======================================================================== -->
   <header class="site-header">
     <div class="container header-inner">
       <a href="index.html" class="brand" aria-label="GIET University Alumni Network Home">
@@ -163,7 +154,6 @@
     </div>
   </header>
 
-  <!-- Mobile Drawer -->
   <div class="mobile-drawer-backdrop" aria-hidden="true"></div>
   <div id="mobile-nav-drawer" class="mobile-drawer" role="dialog" aria-modal="true" aria-label="Mobile Navigation">
     <div class="mobile-drawer-header">
@@ -192,10 +182,7 @@
   </div>
 
   <main class="main-content">
-    
-    <!-- ======================================================================
-         1. EDITORIAL HERO SECTION
-         ====================================================================== -->
+
     <section class="hero-cinematic section-cream">
       <div class="container hero-inner-grid">
         <div class="hero-text-col">
@@ -211,7 +198,6 @@
             </a>
           </div>
 
-          <!-- Academic Seal Micro-Credential -->
           <div class="hero-credential-footnote">
             <span class="credential-item">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
@@ -225,10 +211,8 @@
           </div>
         </div>
 
-        
       </div>
 
-      <!-- Continuous Subtle Alumni Ticker -->
       <div class="alumni-ticker-strip hero-ticker-track" aria-label="Alumni Ticker">
         <div class="ticker-track" id="home-ticker-track">
           <span>GIET University Alumni Network &bull; Gunupur, Odisha &bull; Est. 1997</span>
@@ -236,10 +220,6 @@
       </div>
     </section>
 
-    <!-- ======================================================================
-         2. BY THE NUMBERS STAT STRIP
-         System Contract: stat-total-alumni, stat-countries, stat-chapters, stat-years
-         ====================================================================== -->
     <section class="stats-bar">
       <div class="container stats-grid">
         <div class="stat-item">
@@ -270,7 +250,6 @@
       </div>
     </section>
 
-    <!-- Brass Accent Flourish Divider -->
     <div class="brass-divider-wrap" aria-hidden="true">
       <div class="brass-divider">
         <span class="brass-glyph">✦</span>
@@ -278,11 +257,6 @@
       </div>
     </div>
 
-
-    <!-- ======================================================================
-         4. ALUMNI SPOTLIGHT (Admin-Curated Bento + Pagination)
-         System Contract: #spotlight-container
-         ====================================================================== -->
     <section class="section spotlight-section" id="alumni-spotlight">
       <div class="container">
         <div class="stitch-spotlight-header reveal">
@@ -291,16 +265,12 @@
         </div>
 
         <div id="spotlight-container" class="reveal reveal-delay-1">
-          <!-- Bento spotlight + 2x2 alumni grid rendered dynamically by js/pages/home.js -->
+
         </div>
         <nav id="spotlight-pagination" class="spotlight-pagination" aria-label="Alumni Spotlight Pagination" hidden></nav>
       </div>
     </section>
 
-    <!-- ======================================================================
-         5. UNIVERSITY GAZETTE (Stitch Split Lead + 2-Card Bento Strip)
-         System Contract: #home-stories-grid
-         ====================================================================== -->
     <section class="section gazette-section">
       <div class="container">
         <div class="section-header" style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:var(--space-4);">
@@ -311,15 +281,11 @@
         </div>
 
         <div id="home-stories-grid" class="stitch-stories-layout reveal reveal-delay-1">
-          <!-- Populated dynamically by js/pages/home.js -->
+
         </div>
       </div>
     </section>
 
-    <!-- ======================================================================
-         6. FEATURED VIDEOS
-         System Contract: #home-videos-grid
-         ====================================================================== -->
     <section class="section section-alt videos-section">
       <div class="container">
         <div class="section-header" style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:var(--space-4);">
@@ -330,14 +296,11 @@
         </div>
 
         <div id="home-videos-grid" class="video-feature-layout reveal reveal-delay-1">
-          <!-- Populated dynamically by js/pages/home.js -->
+
         </div>
       </div>
     </section>
 
-    <!-- ======================================================================
-         7. ALUMNI HUBS FOOTPRINT (India Map Canvas)
-         ====================================================================== -->
     <section class="section-dark chapters-map-section" id="global-chapters">
       <div class="container">
         <div class="chapters-header reveal">
@@ -358,11 +321,9 @@
               </defs>
               <rect x="170" y="25" width="520" height="380" fill="url(#india-map-grid)" />
 
-              <!-- Accurate India Geographic Silhouette (Mainland + Island Groups) -->
               <path d="M375.3 380.7 L368.9 376.1 L361.7 359.4 L356.5 344.2 L346.6 325.6 L342.3 308 L335.4 295.4 L329.6 278.2 L325.3 255.5 L324.4 239 L322.7 224.6 L319 218.5 L308.9 233.5 L295.6 231.5 L284 217.8 L292.4 210.5 L278.1 203.1 L275.7 199.3 L289.8 192.4 L306.8 188.9 L297.2 164.8 L290.8 156.2 L304.6 146.4 L327.5 130.3 L337 118.8 L343.4 109.6 L349.3 101.5 L339.2 92.9 L334.9 80.9 L341.3 71.6 L329.1 61.9 L343.9 49.8 L360.9 47.5 L377.9 64.2 L396.5 77.4 L391.8 98.1 L386.4 113 L397.1 118.8 L411.4 126.9 L402.4 140.7 L418.3 152.2 L447 157.9 L477.3 165.9 L487.9 163.7 L487.9 152.7 L495.3 152.2 L495.9 161.9 L506 164.8 L523.5 164.2 L529.9 154.4 L549 147.5 L564.9 137.2 L585.7 148.7 L579.8 159.6 L564.4 164.2 L560.2 175.2 L555.9 193 L544.2 202.2 L541 220 L534.7 200.4 L528.3 196.4 L520.3 199.3 L520.8 209.1 L528.3 187.2 L534.1 184.4 L509.7 183.2 L506 171.7 L495.9 171.7 L489.5 183.2 L495.9 195.9 L497.5 223.4 L487.4 224.6 L478.3 225.8 L475.2 236.1 L464 246.4 L453.9 253.4 L436.4 270.3 L425.2 278.6 L410.3 291.3 L402.9 310.3 L404.3 323.2 L399.7 338.5 L399.7 355.4 L392.3 366.9 L381.7 373 Z"
                 fill="#182C46" stroke="#3B5B82" stroke-width="1.6" stroke-linejoin="round" />
 
-              <!-- Lakshadweep & Andaman-Nicobar Island Chains -->
               <g fill="#264063" stroke="#3B5B82" stroke-width="0.9">
                 <circle cx="322" cy="348" r="2.2" />
                 <circle cx="326" cy="358" r="1.8" />
@@ -374,41 +335,34 @@
                 <circle cx="542" cy="374" r="2.2" />
               </g>
 
-              <!-- Network Connection Arcs Radiating from GIET Gunupur (441.8, 254.2) -->
               <path d="M441.8 254.2 Q 454 244 463.1 240.1" stroke="#F59E0B" stroke-width="1.9" stroke-dasharray="4 3.5" stroke-opacity="0.9" />
               <path d="M441.8 254.2 Q 412 256 385.3 273.6" stroke="#10B981" stroke-width="1.9" stroke-dasharray="4.5 4" stroke-opacity="0.88" />
               <path d="M441.8 254.2 Q 402 288 375.7 324.4" stroke="#3B82F6" stroke-width="1.9" stroke-dasharray="4.5 4" stroke-opacity="0.88" />
               <path d="M441.8 254.2 Q 388 238 336.1 260.6" stroke="#8B5CF6" stroke-width="1.8" stroke-dasharray="4.5 4" stroke-opacity="0.85" />
               <path d="M441.8 254.2 Q 434 294 404.2 323.2" stroke="#D4AF37" stroke-width="1.8" stroke-dasharray="4.5 4" stroke-opacity="0.85" />
 
-              <!-- Campus & Alumni City Nodes -->
               <g font-family="Inter, sans-serif" font-size="10.5" font-weight="600">
-                <!-- GIET Gunupur Home Campus -->
+
                 <circle cx="441.8" cy="254.2" r="11" fill="#D4AF37" fill-opacity="0.24" />
                 <circle cx="441.8" cy="254.2" r="5" fill="#D4AF37" stroke="#0B192C" stroke-width="1.4" />
                 <text x="451" y="259" fill="#FDE68A" font-weight="700">GIET Gunupur</text>
 
-                <!-- Bhubaneswar -->
                 <circle cx="463.1" cy="240.1" r="8" fill="#F59E0B" fill-opacity="0.22" />
                 <circle cx="463.1" cy="240.1" r="4" fill="#FBBF24" stroke="#0B192C" stroke-width="1.2" />
                 <text x="472" y="243" fill="#E2E8F0">Bhubaneswar</text>
 
-                <!-- Hyderabad -->
                 <circle cx="385.3" cy="273.6" r="8" fill="#10B981" fill-opacity="0.22" />
                 <circle cx="385.3" cy="273.6" r="4" fill="#34D399" stroke="#0B192C" stroke-width="1.2" />
                 <text x="382" y="288" text-anchor="middle" fill="#E2E8F0">Hyderabad</text>
 
-                <!-- Pune -->
                 <circle cx="336.1" cy="260.6" r="8" fill="#8B5CF6" fill-opacity="0.22" />
                 <circle cx="336.1" cy="260.6" r="4" fill="#A78BFA" stroke="#0B192C" stroke-width="1.2" />
                 <text x="326" y="263" text-anchor="end" fill="#E2E8F0">Pune</text>
 
-                <!-- Bengaluru -->
                 <circle cx="375.7" cy="324.4" r="8" fill="#3B82F6" fill-opacity="0.22" />
                 <circle cx="375.7" cy="324.4" r="4" fill="#60A5FA" stroke="#0B192C" stroke-width="1.2" />
                 <text x="366" y="328" text-anchor="end" fill="#E2E8F0">Bengaluru</text>
 
-                <!-- Chennai -->
                 <circle cx="404.2" cy="323.2" r="8" fill="#D4AF37" fill-opacity="0.22" />
                 <circle cx="404.2" cy="323.2" r="4" fill="#FDE68A" stroke="#0B192C" stroke-width="1.2" />
                 <text x="414" y="327" fill="#E2E8F0">Chennai</text>
@@ -417,15 +371,12 @@
           </div>
 
           <div class="chapters-grid" id="home-hubs-grid">
-            <!-- Populated dynamically from Turso home_hub -->
+
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ======================================================================
-         8. ALUMNI VOICES TESTIMONIAL CAROUSEL
-         ====================================================================== -->
     <section class="section voices-section" id="alumni-voices">
       <div class="container">
         <div class="section-header text-center reveal voices-section-head" style="margin-bottom: var(--space-8); display: flex; flex-direction: column; align-items: center; gap: var(--space-3);">
@@ -472,9 +423,6 @@
       </div>
     </section>
 
-    <!-- ======================================================================
-         9. GIVING STATEMENT
-         ====================================================================== -->
     <section class="section-dark giving-statement-section">
       <div class="container text-center reveal">
         <h2 class="giving-statement-heading" id="home-giving-title">Help GIET students go further.</h2>
@@ -489,7 +437,6 @@
 
   </main>
 
-  <!-- Alumni Voice Submission Modal (Alumni Add Only) -->
   <div id="add-voice-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="add-voice-modal-title">
     <div class="modal-content" style="max-width: 540px;">
       <div class="modal-header">
@@ -518,9 +465,6 @@
     </div>
   </div>
 
-  <!-- ========================================================================
-       PERSISTENT SITE FOOTER
-       ======================================================================== -->
   <footer class="site-footer">
     <div class="container">
       <div class="footer-grid">
@@ -587,7 +531,6 @@
     </div>
   </footer>
 
-  <!-- Scripts -->
   <script type="module" src="js/pwa.js"></script>
   <script type="module" src="js/nav.js"></script>
   <script type="module" src="js/pages/home.js"></script>

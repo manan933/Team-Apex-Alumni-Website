@@ -1,13 +1,3 @@
-/**
- * ==========================================================================
- * INITIALIZE TURSO SCHEMA & SEED VERIFIED GIET INSTITUTIONAL CONTENT
- * Usage: node scripts/init-db.mjs
- * NOTE: Intentionally seeds ONLY real campus content (events, news, videos,
- * donors, placements, timeline, homepage elements) and leaves the `alumni`
- * table clean so real spreadsheet records can be imported with zero fake alumni.
- * ==========================================================================
- */
-
 import { getDb, ensureSchema } from '../lib/db.mjs';
 
 const NOW = new Date().toISOString();
@@ -150,7 +140,7 @@ function cItem(id, section, sortOrder, fields = {}) {
 }
 
 export const SEED_CONTENT_ITEMS = [
-  // Featured Stories (News page hero cards)
+
   cItem('lead-editorial', 'news_featured', 1, {
     title: 'GIET University Receives National Education Excellence Award',
     category: 'Achievement',
@@ -181,7 +171,6 @@ export const SEED_CONTENT_ITEMS = [
     metadata: { slot: 'side' }
   }),
 
-  // Stories & Essays
   cItem('essay-isro-space', 'news_essay', 1, {
     title: 'ISRO Space Science & Satellite Exhibition on Campus',
     category: 'Research',
@@ -210,7 +199,6 @@ export const SEED_CONTENT_ITEMS = [
     image_url: 'images/news/giet-international-yoga-day.webp'
   }),
 
-  // Student Projects & Highlights
   cItem('bt-tricolor-drone', 'news_project', 1, {
     title: 'Student Drone Flight Demo at GIET Campus Event',
     category: 'Research',
@@ -239,7 +227,6 @@ export const SEED_CONTENT_ITEMS = [
     image_url: 'images/news/giet-civil-engineering-site.webp'
   }),
 
-  // Campus Highlights
   cItem('camp-hl-1', 'news_highlight', 1, {
     title: 'Gunupur Academic & Engineering Campus',
     badge_text: 'FOUNDED 1997',
@@ -259,7 +246,6 @@ export const SEED_CONTENT_ITEMS = [
     image_url: 'eventImages/convocation.webp'
   }),
 
-  // News Alumni Spotlight
   cItem('spotlight-shakti-pattnaik', 'news_spotlight', 1, {
     title: 'Shakti Prasad Pattnaik',
     subtitle: 'Software Engineer, Amazon',
@@ -276,7 +262,6 @@ export const SEED_CONTENT_ITEMS = [
     }
   }),
 
-  // Placement Directory & Highlight
   cItem('place-1', 'placement', 1, {
     title: 'Mr. Pramod Kumar Bag',
     category: 'Core & Safety',
@@ -346,7 +331,6 @@ export const SEED_CONTENT_ITEMS = [
     badge_text: 'Project Manager'
   }),
 
-  // Key Highlights (6 tiles)
   cItem('kh-1', 'key_highlight', 1, { badge_text: '🏆', title: 'National Award', description: 'Education Excellence Recognition' }),
   cItem('kh-2', 'key_highlight', 2, { badge_text: '🌱', title: '500+ Saplings', description: 'Planted During Van Mahotsav' }),
   cItem('kh-3', 'key_highlight', 3, { badge_text: '🩸', title: '300+ Units', description: 'Collected at NSS Blood Camp' }),
@@ -354,14 +338,12 @@ export const SEED_CONTENT_ITEMS = [
   cItem('kh-5', 'key_highlight', 5, { badge_text: '🎓', title: 'Oct 16, 2026', description: '3rd Annual Convocation Date' }),
   cItem('kh-6', 'key_highlight', 6, { badge_text: '🤝', title: '11 Donors', description: 'Verified Campus Contributors' }),
 
-  // Recent Campus Timeline
   cItem('tl-1', 'timeline', 1, { date_label: 'OCT 16', badge_text: '🎓', title: '3rd Annual Convocation Ceremony', description: 'Scheduled at GIET University, Gunupur for graduating batches.' }),
   cItem('tl-2', 'timeline', 2, { date_label: 'SEP 24', badge_text: '🩸', title: 'NSS Day Blood Donation Camp', description: 'Over 300 units collected at the campus MBA Auditorium.' }),
   cItem('tl-3', 'timeline', 3, { date_label: 'SEP 2026', badge_text: '💻', title: 'LEARNATHON 5.0 Concludes', description: 'Student teams presented software and IoT prototypes after a four-day campus sprint.' }),
   cItem('tl-4', 'timeline', 4, { date_label: 'AUG 2026', badge_text: '🚀', title: 'TEJAS Startup Odisha Summit Held at AIC-GIETU', description: 'Founders, STPI, IIT Bhubaneswar, and PhonePe representatives joined campus sessions.' }),
   cItem('tl-5', 'timeline', 5, { date_label: '2026', badge_text: '🏆', title: 'National Education Excellence Award', description: 'Presented to GIET University by Union Minister of State Shri Ramdas Athawale.' }),
 
-  // Events (Past + Upcoming)
   cItem('past-event-1', 'event_past', 1, {
     title: 'Convocation',
     date_label: 'MAR 15, 2026',
@@ -463,7 +445,6 @@ export const SEED_CONTENT_ITEMS = [
     metadata: { month: 'JAN', day: '15', year: '2027', dateDisplay: 'January 15–17, 2027' }
   }),
 
-  // Videos (Unified for videos.html & homepage highlights)
   cItem('v-001', 'video', 1, {
     title: 'GIET University Convocation Ceremony',
     category: 'Events',
@@ -513,7 +494,6 @@ export const SEED_CONTENT_ITEMS = [
     date_label: '2025-10-28'
   }),
 
-  // Verified Donors (donate.html)
   cItem('donor-1', 'donor', 1, {
     title: 'Nagendra Kumar Subudhi',
     amount_inr: 100000,
@@ -580,13 +560,11 @@ export const SEED_CONTENT_ITEMS = [
     verified: 1
   }),
 
-  // GIET Annual Yearbook PDF CTA
   cItem('yb-2026', 'news_yearbook', 1, {
     title: 'GIET Annual Yearbook 2026',
     external_url: 'assets/docs/giet-annual-yearbook.pdf'
   }),
 
-  // Homepage Ticker Items
   cItem('tick-1', 'home_ticker', 1, { title: "Mr. Pramod Kumar Bag ('19) • ArcelorMittal Nippon Steel India" }),
   cItem('tick-2', 'home_ticker', 2, { title: "Shakti Prasad Pattnaik ('18) • Amazon" }),
   cItem('tick-3', 'home_ticker', 3, { title: "Nagendra Kumar Subudhi ('22) • ZTE Telecom India" }),
@@ -597,7 +575,6 @@ export const SEED_CONTENT_ITEMS = [
   cItem('tick-8', 'home_ticker', 8, { title: "Deepak Rath ('10) • Accenture India" }),
   cItem('tick-9', 'home_ticker', 9, { title: "Ananya Senapati ('18) • Tech Mahindra" }),
 
-  // Homepage Voices Testimonials
   cItem('voice-1', 'home_voice', 1, {
     title: 'Shakti Prasad Pattnaik',
     subtitle: "Class of '18 • Software Engineer, Amazon",
@@ -620,14 +597,12 @@ export const SEED_CONTENT_ITEMS = [
     image_url: 'donateImages/nagendra-subudhi.webp'
   }),
 
-  // Homepage Regional Hubs
   cItem('hub-1', 'home_hub', 1, { title: 'Gunupur · Angul', subtitle: 'Home Campus', external_url: 'directory.html', badge_text: '#D4AF37', description: '#FCD34D' }),
   cItem('hub-2', 'home_hub', 2, { title: 'Bhubaneswar', subtitle: 'Odisha Hub', external_url: 'directory.html?q=Bhubaneswar', badge_text: '#F59E0B', description: '#FDE68A' }),
   cItem('hub-3', 'home_hub', 3, { title: 'Hyderabad', subtitle: 'Telangana Hub', external_url: 'directory.html?q=Hyderabad', badge_text: '#10B981', description: '#6EE7B7' }),
   cItem('hub-4', 'home_hub', 4, { title: 'Bengaluru', subtitle: 'Karnataka Hub', external_url: 'directory.html?q=Bengaluru', badge_text: '#3B82F6', description: '#93C5FD' }),
   cItem('hub-5', 'home_hub', 5, { title: 'Pune · Chennai', subtitle: 'West & South', external_url: 'directory.html?q=Pune', badge_text: '#8B5CF6', description: '#C4B5FD' }),
 
-  // Homepage Giving Statement
   cItem('giving-banner', 'home_giving', 1, {
     title: 'Help GIET students go further.',
     description: 'Alumni contributions fund scholarships, classroom equipment, and campus student facilities.',

@@ -1,54 +1,42 @@
-/* =========================================================
-   GIET ALUMNI GAZETTE & NEWS STYLESHEET
-   High-Contrast Typography, Smooth CSS Animations & Gallery Modal
-========================================================= */
-
-/* ---------------------------------------------------------
-   DESIGN TOKENS & COLOR SYSTEM (HIGH CONTRAST, SCOPED TO NEWS)
---------------------------------------------------------- */
 main,
 .modal-overlay,
 .news-toast {
-  /* Editorial Gazette Token Aliases (inherit --font-display / --font-heading cleanly from :root in tokens.css) */
+
   --font-ui: var(--font-sans);
   --font-label: var(--font-sans);
   --font-crest: var(--font-display);
 
-  /* Surface & Background Colors */
-  --bg-page: #FAF8F4;              /* Institutional Warm Ivory Cream */
-  --bg-surface: #FFFFFF;           /* Crisp Card White */
-  --bg-surface-tint: #F3EFE6;      /* Subtle Parchment Tone */
-  --bg-navy: #0B192C;              /* Oxford Collegiate Navy */
-  --bg-navy-dark: #050E1A;         /* Midnight Black Navy */
+  --bg-page: #FAF8F4;
+  --bg-surface: #FFFFFF;
+  --bg-surface-tint: #F3EFE6;
+  --bg-navy: #0B192C;
+  --bg-navy-dark: #050E1A;
   --bg-navy-card: #122138;
 
-  /* Text Colors — High Contrast, NEVER Blends With Background */
-  --text-heading-dark: #0B192C;    /* Sharp 16:1 contrast on ivory/white */
-  --text-body-dark: #2B3545;       /* Ultra-readable dark charcoal */
-  --text-muted-dark: #4B5565;      /* High contrast secondary */
+  --text-heading-dark: #0B192C;
+  --text-body-dark: #2B3545;
+  --text-muted-dark: #4B5565;
 
-  --text-heading-light: #FFFFFF;   /* Clear white on dark backgrounds */
-  --text-body-light: #F1F5F9;      /* Off-white reading text */
-  --text-muted-light: #CBD5E1;     /* High contrast subtext on dark */
+  --text-heading-light: #FFFFFF;
+  --text-body-light: #F1F5F9;
+  --text-muted-light: #CBD5E1;
 
-  /* Distinct Accent Hues */
-  --gold-rich: #9A6A12;            /* Deep antique amber gold (light surfaces) */
-  --gold-bright: #FBBF24;          /* Radiant golden yellow (dark surfaces) */
+  --gold-rich: #9A6A12;
+  --gold-bright: #FBBF24;
   --gold-glow: #FDE68A;
-  
-  --blue-rich: #1E40AF;            /* Royal Oxford Blue */
+
+  --blue-rich: #1E40AF;
   --blue-badge-bg: #EFF6FF;
   --blue-badge-border: #BFDBFE;
 
-  --green-rich: #065F46;           /* Academic Emerald */
+  --green-rich: #065F46;
   --green-badge-bg: #ECFDF5;
   --green-badge-border: #A7F3D0;
 
-  --burgundy-rich: #831843;        /* Heritage Crimson */
+  --burgundy-rich: #831843;
   --burgundy-badge-bg: #FDF2F8;
   --burgundy-badge-border: #FBCFE8;
 
-  /* Borders & Shadows */
   --border-light: rgba(11, 25, 44, 0.1);
   --border-card: #E6DFD2;
   --shadow-sm: 0 2px 8px rgba(11, 25, 44, 0.05);
@@ -61,10 +49,6 @@ main,
   --radius-full: 9999px;
 }
 
-/* ---------------------------------------------------------
-   PURGE OF UNWANTED NUMBERS ON HEADINGS / CARDS
-   (Preserves legitimate badges and category eyebrows)
---------------------------------------------------------- */
 .section-heading > div > span:not(.heading-badge):not(.eyebrow),
 .section-heading::before,
 .section-heading > div::before,
@@ -86,9 +70,6 @@ ol.trending-list,
   list-style-type: none !important;
 }
 
-/* ---------------------------------------------------------
-   GLOBAL BODY & BASE STYLES
---------------------------------------------------------- */
 html {
   scroll-behavior: smooth;
   box-sizing: border-box;
@@ -139,9 +120,6 @@ textarea:focus-visible {
   outline-offset: 3px;
 }
 
-/* ---------------------------------------------------------
-   PAGE ENTRANCE & HOVER ANIMATIONS
---------------------------------------------------------- */
 @keyframes heroFadeUp {
   0% {
     opacity: 0;
@@ -157,9 +135,6 @@ textarea:focus-visible {
   animation: heroFadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-/* ---------------------------------------------------------
-   SCROLL REVEAL (ACTIVE ON INTERSECTION OBSERVER)
---------------------------------------------------------- */
 .js-scroll-reveal,
 .scroll-reveal {
   opacity: 0;
@@ -174,9 +149,6 @@ textarea:focus-visible {
   transform: translateY(0) !important;
 }
 
-/* ---------------------------------------------------------
-   SECTION HEADINGS & INFORMATIVE DECKS
---------------------------------------------------------- */
 .news-section {
   max-width: 1280px;
   margin: 0 auto;
@@ -195,7 +167,6 @@ textarea:focus-visible {
   position: relative;
 }
 
-/* Clean Accent Underline on Bottom Border */
 .section-heading::after {
   content: "";
   position: absolute;
@@ -214,7 +185,6 @@ textarea:focus-visible {
   align-items: flex-start;
 }
 
-/* Display MD: 40/46 -0.6px desktop -> 28/34 mobile */
 .section-heading h2 {
   font-family: var(--font-display);
   color: var(--text-heading-dark);
@@ -260,9 +230,6 @@ textarea:focus-visible {
   margin-bottom: 4px;
 }
 
-/* ---------------------------------------------------------
-   HERO SECTION (ALUMNI GAZETTE WITH PHOTO BACKDROP)
---------------------------------------------------------- */
 .news-hero {
   position: relative;
   background-color: var(--bg-navy-dark);
@@ -272,12 +239,11 @@ textarea:focus-visible {
   border-bottom: 4px solid var(--gold-rich);
 }
 
-/* Layer 1: High-Resolution Photo Layer with Balanced Navy Tint */
 .news-hero::before {
   content: "";
   position: absolute;
   inset: 0;
-  background-image: 
+  background-image:
     linear-gradient(180deg, rgba(11, 25, 44, 0.68) 0%, rgba(5, 14, 26, 0.84) 100%),
     url('media_1790265674738.webp');
   background-position: center 22%;
@@ -287,7 +253,6 @@ textarea:focus-visible {
   pointer-events: none;
 }
 
-/* Layer 2: Foreground Content (Always on Top) */
 .news-hero .hero-copy {
   max-width: 960px;
   margin: 0 auto;
@@ -324,7 +289,6 @@ textarea:focus-visible {
   margin-bottom: 18px;
 }
 
-/* Display XL: 64px / 70px -1.5px desktop -> 32px / 38px mobile */
 .hero-copy h1 {
   font-family: var(--font-display);
   color: #FFFFFF;
@@ -333,7 +297,7 @@ textarea:focus-visible {
   line-height: clamp(2.375rem, 4.8vw, 4.375rem);
   letter-spacing: -0.024em;
   margin: 0 0 24px;
-  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.6); /* Adds pop over photo */
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.6);
 }
 
 @media (min-width: 992px) {
@@ -352,7 +316,7 @@ textarea:focus-visible {
 .hero-intro {
   font-family: var(--font-ui);
   color: #F8FAFC;
-  font-size: clamp(1rem, 1.5vw, 1.125rem); /* Body LG: 18px / 28px */
+  font-size: clamp(1rem, 1.5vw, 1.125rem);
   max-width: 740px;
   margin: 0 auto 38px;
   line-height: 1.75rem;
@@ -364,7 +328,7 @@ textarea:focus-visible {
   background: var(--gold-bright);
   color: var(--bg-navy);
   font-weight: 700;
-  font-size: 0.875rem; /* Label LG */
+  font-size: 0.875rem;
   line-height: 1.25rem;
   letter-spacing: 0.1px;
   padding: 15px 36px;
@@ -434,14 +398,13 @@ textarea:focus-visible {
   }
 }
 
-/* Mobile Adjustments */
 @media (max-width: 768px) {
   .news-hero {
     padding: 85px 18px 70px;
   }
 
   .news-hero::before {
-    background-position: center 15%; /* Raises focal point on vertical mobile screens */
+    background-position: center 15%;
   }
 
   .hero-stats-strip {
@@ -459,9 +422,7 @@ textarea:focus-visible {
     display: none;
   }
 }
-/* ---------------------------------------------------------
-   SEARCH & FILTER TOOLBAR
---------------------------------------------------------- */
+
 .news-toolbar {
   max-width: 1280px;
   margin: -36px auto 40px;
@@ -531,7 +492,7 @@ textarea:focus-visible {
   border: 1px solid var(--border-card);
   padding: 9px 18px;
   border-radius: var(--radius-full);
-  font-size: 0.8125rem; /* Label MD: 13px / 18px */
+  font-size: 0.8125rem;
   line-height: 1.125rem;
   font-weight: 600;
   display: inline-flex;
@@ -576,9 +537,6 @@ textarea:focus-visible {
   border-color: var(--gold-bright);
 }
 
-/* ---------------------------------------------------------
-   FEATURED STORIES SECTION
---------------------------------------------------------- */
 .featured-layout {
   display: grid;
   grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
@@ -734,9 +692,6 @@ textarea:focus-visible {
   line-height: 1.45;
 }
 
-/* ---------------------------------------------------------
-   PLACEMENT HIGHLIGHT SECTION
---------------------------------------------------------- */
 .placement-spotlight {
   max-width: 1280px;
   margin: 0 auto;
@@ -908,9 +863,6 @@ textarea:focus-visible {
   display: block;
 }
 
-/* ---------------------------------------------------------
-   LATEST FROM GIET & NEWS GRID
---------------------------------------------------------- */
 .latest-layout {
   display: grid;
   grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
@@ -930,9 +882,6 @@ textarea:focus-visible {
   gap: 26px;
 }
 
-/* ---------------------------------------------------------
-   LATEST NEWS PAGINATION CONTROLS (MAX 4 PER PAGE)
---------------------------------------------------------- */
 .news-pagination {
   display: flex;
   align-items: center;
@@ -1098,9 +1047,6 @@ textarea:focus-visible {
   overflow: hidden;
 }
 
-/* ---------------------------------------------------------
-   TRENDING INSIGHTS PANEL
---------------------------------------------------------- */
 .trending-panel {
   background: var(--bg-surface);
   border: 1px solid var(--border-card);
@@ -1168,9 +1114,6 @@ textarea:focus-visible {
   font-weight: 600;
 }
 
-/* ---------------------------------------------------------
-   IMAGE STORY CARDS (STORIES, ESSAYS, BREAKTHROUGHS)
---------------------------------------------------------- */
 .image-story-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(290px, 100%), 1fr));
@@ -1279,9 +1222,6 @@ textarea:focus-visible {
   color: var(--burgundy-rich);
 }
 
-/* ---------------------------------------------------------
-   ALUMNI SPOTLIGHT SECTION
---------------------------------------------------------- */
 .section-heading .share-story-btn {
   align-self: center;
 }
@@ -1406,121 +1346,6 @@ textarea:focus-visible {
   background: #182C48;
 }
 
-/* ---------------------------------------------------------
-   CAMPUS MILESTONES
---------------------------------------------------------- */
-.milestone-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(290px, 100%), 1fr));
-  gap: 30px;
-}
-
-.milestone-card {
-  background: var(--bg-surface);
-  border: 1px solid var(--border-card);
-  border-radius: var(--radius-md);
-  overflow: hidden;
-  box-shadow: var(--shadow-sm);
-  transition: transform 0.35s ease, box-shadow 0.35s ease;
-}
-
-.milestone-image {
-  position: relative;
-  height: 210px;
-}
-
-.milestone-image img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.milestone-content {
-  padding: 26px;
-}
-
-.milestone-content small {
-  font-family: var(--font-label);
-  color: var(--green-rich);
-  font-weight: 800;
-  font-size: 0.74rem;
-  letter-spacing: 0.14em;
-  display: block;
-  margin-bottom: 6px;
-}
-
-.milestone-content h3 {
-  font-family: var(--font-display);
-  color: var(--text-heading-dark);
-  font-size: 1.38rem;
-  font-weight: 600;
-  margin: 0 0 10px;
-  line-height: 1.35;
-}
-
-.milestone-content p {
-  font-family: var(--font-ui);
-  color: var(--text-body-dark);
-  font-size: 0.95rem;
-  margin: 0;
-  line-height: 1.65;
-}
-
-/* ---------------------------------------------------------
-   THIS WEEK IN ALUMNI NEWS
---------------------------------------------------------- */
-.weekly-news-section {
-  max-width: 1280px;
-  margin: 0 auto;
-  padding: 60px 24px;
-}
-
-.weekly-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 20px;
-}
-
-.weekly-item {
-  background: var(--bg-surface);
-  border: 1px solid var(--border-card);
-  border-radius: var(--radius-md);
-  padding: 26px 18px;
-  text-align: center;
-  box-shadow: var(--shadow-sm);
-  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
-}
-
-.weekly-item:hover {
-  border-color: var(--gold-rich);
-}
-
-.weekly-item span {
-  font-size: 2.2rem;
-  display: block;
-  margin-bottom: 10px;
-}
-
-.weekly-item strong {
-  font-family: var(--font-display);
-  color: var(--text-heading-dark);
-  font-size: 1.3rem;
-  font-weight: 600;
-  display: block;
-  margin-bottom: 4px;
-}
-
-.weekly-item p {
-  font-family: var(--font-label);
-  color: var(--text-muted-dark);
-  font-size: 0.86rem;
-  font-weight: 600;
-  margin: 0;
-}
-
-/* ---------------------------------------------------------
-   DIGITAL GAZETTE COVER
---------------------------------------------------------- */
 .gazette-section {
   max-width: 1280px;
   margin: 0 auto 70px;
@@ -1536,25 +1361,6 @@ textarea:focus-visible {
   text-align: center;
   position: relative;
   overflow: hidden;
-}
-
-.gazette-cover-top {
-  font-family: var(--font-crest);
-  color: var(--gold-bright);
-  font-size: 0.88rem;
-  font-weight: 800;
-  letter-spacing: 0.22em;
-  margin-bottom: 16px;
-}
-
-.gazette-cover-main > span {
-  font-family: var(--font-label);
-  color: #E2E8F0;
-  font-size: 0.82rem;
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  display: block;
-  margin-bottom: 14px;
 }
 
 .gazette-cover-main h2 {
@@ -1590,257 +1396,6 @@ textarea:focus-visible {
   font-style: italic;
 }
 
-/* ---------------------------------------------------------
-   MEDIA & VIDEO NEWS
---------------------------------------------------------- */
-.video-news-card {
-  background: var(--bg-surface);
-  border: 1px solid var(--border-card);
-  border-radius: var(--radius-lg);
-  overflow: hidden;
-  box-shadow: var(--shadow-md);
-  display: grid;
-  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
-}
-
-.video-thumbnail {
-  position: relative;
-  height: 380px;
-}
-
-.video-thumbnail img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.play-button {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  width: 72px;
-  height: 72px;
-  background: rgba(11, 25, 44, 0.88);
-  color: var(--gold-bright);
-  border-radius: 50%;
-  font-size: 1.5rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: 2px solid var(--gold-bright);
-  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.45);
-}
-
-.play-button:hover {
-  background: var(--bg-navy);
-}
-
-.video-news-copy {
-  padding: 44px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-}
-
-.video-news-copy > span {
-  font-family: var(--font-label);
-  color: var(--gold-rich);
-  font-weight: 800;
-  font-size: 0.78rem;
-  letter-spacing: 0.16em;
-  margin-bottom: 10px;
-}
-
-.video-news-copy h3 {
-  font-family: var(--font-display);
-  color: var(--text-heading-dark);
-  font-size: 1.85rem;
-  font-weight: 600;
-  line-height: 1.25;
-  margin: 0 0 14px;
-}
-
-.video-news-copy p {
-  font-family: var(--font-ui);
-  color: var(--text-body-dark);
-  font-size: 1rem;
-  line-height: 1.65;
-  margin: 0 0 24px;
-}
-
-.video-news-copy button {
-  font-family: var(--font-label);
-  align-self: flex-start;
-  color: var(--blue-rich);
-  font-weight: 800;
-  font-size: 0.95rem;
-}
-
-.video-news-copy button:hover {
-  text-decoration: underline;
-}
-
-/* ---------------------------------------------------------
-   ALUMNI TIMELINE
---------------------------------------------------------- */
-.timeline-section {
-  max-width: 960px;
-  margin: 0 auto;
-  padding: 70px 24px;
-}
-
-.timeline {
-  position: relative;
-  padding-left: 40px;
-  border-left: 2px solid var(--border-card);
-  display: flex;
-  flex-direction: column;
-  gap: 32px;
-}
-
-.timeline-item {
-  position: relative;
-  display: flex;
-  align-items: flex-start;
-  gap: 28px;
-}
-
-.timeline-item::before {
-  content: "";
-  position: absolute;
-  left: -47px;
-  top: 6px;
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  background: var(--gold-rich);
-  border: 3px solid var(--bg-page);
-}
-
-.timeline-item time {
-  font-family: var(--font-crest);
-  color: var(--gold-rich);
-  font-weight: 800;
-  font-size: 0.9rem;
-  letter-spacing: 0.1em;
-  min-width: 80px;
-  padding-top: 2px;
-}
-
-.timeline-content {
-  display: flex;
-  align-items: flex-start;
-  gap: 16px;
-  flex: 1;
-}
-
-.timeline-icon {
-  font-size: 1.4rem;
-  line-height: 1;
-  padding-top: 2px;
-}
-
-.timeline-content h3 {
-  font-family: var(--font-display);
-  color: var(--text-heading-dark);
-  font-size: 1.25rem;
-  font-weight: 600;
-  margin: 0 0 6px;
-}
-
-.timeline-content p {
-  font-family: var(--font-ui);
-  color: var(--text-muted-dark);
-  font-size: 0.94rem;
-  margin: 0;
-  line-height: 1.55;
-}
-
-/* ---------------------------------------------------------
-   PLACEMENT DIRECTORY
---------------------------------------------------------- */
-.placement-directory {
-  max-width: 1280px;
-  margin: 0 auto;
-  padding: 70px 24px;
-  display: block;
-}
-
-.placement-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
-  gap: 26px;
-}
-
-.placement-card {
-  background: var(--bg-surface);
-  border: 1px solid var(--border-card);
-  border-radius: var(--radius-md);
-  overflow: hidden;
-  box-shadow: var(--shadow-sm);
-  display: flex;
-  flex-direction: column;
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
-}
-
-.placement-card-image {
-  height: 210px;
-  overflow: hidden;
-  background: var(--bg-surface-tint);
-}
-
-.placement-card-image img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.placement-card-content {
-  padding: 22px;
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-}
-
-.placement-card-content small {
-  font-family: var(--font-label);
-  color: var(--gold-rich);
-  font-weight: 800;
-  font-size: 0.76rem;
-}
-
-.placement-card-content h3 {
-  font-family: var(--font-display);
-  color: var(--text-heading-dark);
-  font-size: 1.35rem;
-  font-weight: 600;
-  margin: 4px 0 10px;
-}
-
-.placement-card-content p {
-  font-family: var(--font-ui);
-  color: var(--text-muted-dark);
-  font-size: 0.88rem;
-  margin: 0 0 6px;
-}
-
-.package-badge {
-  font-family: var(--font-label);
-  align-self: flex-start;
-  margin-top: auto;
-  background: #ECFDF5;
-  color: var(--green-rich);
-  border: 1px solid #A7F3D0;
-  font-weight: 800;
-  font-size: 0.84rem;
-  padding: 5px 12px;
-  border-radius: var(--radius-sm);
-}
-
-/* ---------------------------------------------------------
-   MODAL OVERLAYS & DIALOGS
---------------------------------------------------------- */
 .modal-overlay {
   position: fixed;
   inset: 0;
@@ -1889,9 +1444,6 @@ textarea:focus-visible {
   color: #FFFFFF;
 }
 
-/* ---------------------------------------------------------
-   READER MODAL (ACADEMIC LONG-FORM MAGAZINE)
---------------------------------------------------------- */
 .reader-modal {
   background: var(--bg-surface);
   width: 100%;
@@ -1976,7 +1528,6 @@ textarea:focus-visible {
   margin-bottom: 22px;
 }
 
-/* Drop Cap on First Paragraph */
 .reader-body > p:first-of-type::first-letter {
   font-family: var(--font-display);
   float: left;
@@ -2055,9 +1606,6 @@ textarea:focus-visible {
   text-decoration: underline;
 }
 
-/* ---------------------------------------------------------
-   SUBMISSION MODAL FORM
---------------------------------------------------------- */
 .submit-modal {
   background: var(--bg-surface);
   width: 100%;
@@ -2085,13 +1633,15 @@ textarea:focus-visible {
   margin: 0 0 24px;
 }
 
-#story-submission-form {
+#story-submission-form,
+#project-submission-form {
   display: flex;
   flex-direction: column;
   gap: 20px;
 }
 
-#story-submission-form label {
+#story-submission-form label,
+#project-submission-form label {
   font-family: var(--font-label);
   font-size: 0.88rem;
   font-weight: 700;
@@ -2103,7 +1653,10 @@ textarea:focus-visible {
 
 #story-submission-form input,
 #story-submission-form select,
-#story-submission-form textarea {
+#story-submission-form textarea,
+#project-submission-form input,
+#project-submission-form select,
+#project-submission-form textarea {
   width: 100%;
   padding: 12px 16px;
   border: 1px solid var(--border-card);
@@ -2115,7 +1668,8 @@ textarea:focus-visible {
   background: var(--bg-surface);
 }
 
-#story-submission-form textarea {
+#story-submission-form textarea,
+#project-submission-form textarea {
   resize: vertical;
   min-height: 120px;
   line-height: 1.6;
@@ -2123,7 +1677,10 @@ textarea:focus-visible {
 
 #story-submission-form input:focus,
 #story-submission-form select:focus,
-#story-submission-form textarea:focus {
+#story-submission-form textarea:focus,
+#project-submission-form input:focus,
+#project-submission-form select:focus,
+#project-submission-form textarea:focus {
   border-color: var(--bg-navy);
   box-shadow: 0 0 0 3px rgba(11, 25, 44, 0.1);
 }
@@ -2169,97 +1726,10 @@ textarea:focus-visible {
   background: var(--bg-navy-dark);
 }
 
-/* ---------------------------------------------------------
-   VIDEO & GAZETTE MODALS
---------------------------------------------------------- */
-.video-modal {
-  background: var(--bg-surface);
-  border-radius: var(--radius-lg);
-  padding: 40px;
-  width: 100%;
-  max-width: 600px;
-  position: relative;
-  text-align: center;
-}
-
-.video-placeholder div {
-  font-size: 3rem;
-  color: var(--blue-rich);
-  margin-bottom: 12px;
-}
-
-.video-placeholder h3 {
-  font-family: var(--font-display);
-  color: var(--text-heading-dark);
-  font-size: 1.6rem;
-  margin: 0 0 8px;
-}
-
-.gazette-modal {
-  background: var(--bg-surface);
-  border-radius: var(--radius-lg);
-  padding: 50px;
-  width: 100%;
-  max-width: 600px;
-  position: relative;
-  border: 2px solid var(--border-card);
-}
-
-.gazette-reader span {
-  font-family: var(--font-crest);
-  color: var(--gold-rich);
-  font-weight: 800;
-  font-size: 0.85rem;
-  letter-spacing: 0.16em;
-}
-
-.gazette-reader h2 {
-  font-family: var(--font-display);
-  color: var(--text-heading-dark);
-  font-size: 2.2rem;
-  margin: 6px 0 20px;
-}
-
-.gazette-lines p {
-  font-family: var(--font-ui);
-  color: var(--text-body-dark);
-  font-size: 1.05rem;
-  padding: 10px 0;
-  border-bottom: 1px solid var(--border-light);
-  margin: 0;
-}
-
-/* ---------------------------------------------------------
-   TOAST NOTIFICATION COMPONENT
---------------------------------------------------------- */
-.news-toast {
-  position: fixed;
-  bottom: 24px;
-  right: 24px;
-  background: var(--bg-navy);
-  color: #FFFFFF;
-  border: 1px solid var(--gold-bright);
-  padding: 14px 22px;
-  border-radius: var(--radius-md);
-  font-family: var(--font-label);
-  font-size: 0.92rem;
-  font-weight: 700;
-  box-shadow: var(--shadow-lg);
-  z-index: 10000;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  animation: heroFadeUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-/* ---------------------------------------------------------
-   RESPONSIVE MEDIA QUERIES
---------------------------------------------------------- */
 @media (max-width: 1024px) {
   .featured-layout,
   .latest-layout,
   .placement-spotlight,
-  .video-news-card,
   .spotlight-section {
     grid-template-columns: 1fr;
   }
@@ -2279,9 +1749,6 @@ textarea:focus-visible {
   }
 
   .placement-spotlight,
-  .weekly-news-section,
-  .timeline-section,
-  .placement-directory,
   .gazette-section {
     padding-left: max(14px, env(safe-area-inset-left));
     padding-right: max(14px, env(safe-area-inset-right));
@@ -2355,21 +1822,13 @@ textarea:focus-visible {
 
   .spotlight-button,
   #open-placement-directory,
-  #read-gazette-btn {
+  #read-yearbook-btn {
     width: 100%;
     min-height: 46px;
   }
 
   .gazette-cover {
     padding: 36px 18px;
-  }
-
-  .video-thumbnail {
-    height: 215px;
-  }
-
-  .video-news-copy {
-    padding: 22px 18px;
   }
 
   .news-search input {
@@ -2388,7 +1847,6 @@ textarea:focus-visible {
     justify-content: center;
   }
 
-  /* Horizontal scroll category strip on mobile instead of stacked pill soup */
   .filter-row {
     flex-wrap: nowrap;
     overflow-x: auto;
@@ -2430,8 +1888,7 @@ textarea:focus-visible {
   }
 
   .reader-modal,
-  .submit-modal,
-  .gazette-modal {
+  .submit-modal {
     padding: 52px 16px calc(22px + env(safe-area-inset-bottom));
     max-height: 92dvh;
     width: 100%;
@@ -2440,18 +1897,6 @@ textarea:focus-visible {
     border-bottom: none;
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
-  }
-
-  .video-modal {
-    padding: 48px 14px calc(18px + env(safe-area-inset-bottom));
-    max-height: 90dvh;
-    width: 100%;
-    border-radius: 20px 20px 0 0;
-  }
-
-  .weekly-grid {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 12px;
   }
 }
 
@@ -2468,24 +1913,8 @@ textarea:focus-visible {
   .trending-panel {
     padding: 22px 18px;
   }
-
-  .timeline {
-    padding-left: 20px;
-  }
-
-  .timeline-item {
-    flex-direction: column;
-    gap: 8px;
-  }
-
-  .timeline-item::before {
-    left: -27px;
-  }
 }
 
-/* ---------------------------------------------------------
-   ACCESSIBILITY: PREFERS REDUCED MOTION
---------------------------------------------------------- */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
@@ -2506,9 +1935,6 @@ textarea:focus-visible {
   }
 }
 
-/* ---------------------------------------------------------
-   PRINT STYLESHEET
---------------------------------------------------------- */
 @media print {
   body {
     background: #FFFFFF;
@@ -2518,9 +1944,7 @@ textarea:focus-visible {
   .news-toolbar,
   .hero-scroll-btn,
   .modal-overlay,
-  .news-toast,
-  .story-action,
-  .play-button {
+  .story-action {
     display: none !important;
   }
 
@@ -2537,8 +1961,7 @@ textarea:focus-visible {
   }
 
   .news-card,
-  .image-story-card,
-  .milestone-card {
+  .image-story-card {
     box-shadow: none !important;
     border: 1px solid #CCCCCC !important;
     break-inside: avoid;

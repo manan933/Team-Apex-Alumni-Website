@@ -1,10 +1,3 @@
-/**
- * ==========================================================================
- * AUTH SERVICE — TURSO + VERCEL COOKIE SESSION
- * Supports Email OR Roll / Registration No. + spreadsheet password
- * ==========================================================================
- */
-
 const AUTH_USER_KEY = 'alumni_auth_current_user';
 const authListeners = [];
 let sessionValidated = false;
@@ -168,13 +161,6 @@ export async function logout() {
   return true;
 }
 
-export async function resetPassword() {
-  return {
-    success: false,
-    message: 'Use the Reset Your Password dialog on the Sign In page to verify your identity and set a new password.'
-  };
-}
-
 const COMMON_WEAK_PASSWORDS = new Set([
   'password', 'password1', 'password123', 'pass1234', 'pass@123',
   '12345678', '123456789', '1234567890', 'qwerty123', 'qwerty1234',
@@ -183,9 +169,6 @@ const COMMON_WEAK_PASSWORDS = new Set([
   'india1234', 'abc12345', 'test@123', 'test1234'
 ]);
 
-/**
- * Pure client-side mirror of server password policy for instant form validation & strength UI.
- */
 export function evaluatePasswordPolicy(password, { confirmPassword, alumniId = '', email = '' } = {}) {
   const pwd = typeof password === 'string' ? password : '';
   const rules = {
@@ -252,9 +235,6 @@ export function evaluatePasswordPolicy(password, { confirmPassword, alumniId = '
   };
 }
 
-/**
- * Attaches accessible show/hide password toggles for any [data-toggle-pwd] buttons.
- */
 export function bindPasswordToggles(root = document) {
   root.querySelectorAll('[data-toggle-pwd]').forEach(btn => {
     if (btn.dataset.pwdToggleBound === '1') return;
@@ -275,9 +255,6 @@ export function bindPasswordToggles(root = document) {
   });
 }
 
-/**
- * Renders live password strength meter & rule checklist, updating as the user types.
- */
 export function bindPasswordStrengthWidget({ input, confirmInput, container, matchHintEl, getContext } = {}) {
   if (!input || !container) return () => {};
 

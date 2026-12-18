@@ -1,10 +1,3 @@
-/**
- * ==========================================================================
- * PWA CLIENT MANAGER & VERCEL SPEED INSIGHTS (`js/pwa.js`)
- * Service Worker Registration, Network Status Alerts & Web Vitals Telemetry
- * ==========================================================================
- */
-
 (function initVercelSpeedInsights() {
   if (typeof window === 'undefined' || typeof document === 'undefined') return;
   if (!window.si) {

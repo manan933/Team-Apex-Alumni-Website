@@ -1,11 +1,3 @@
-/* ==========================================================================
-   PAGE STYLESHEET: HOMEPAGE (index.html)
-   GIET University Alumni Network — Editorial & Institutional Layout
-   Includes: Hero, Statistics, Timeline, Geographic Footprint, Spotlight,
-   Gazette, Featured Videos, and Giving Statement
-   ========================================================================== */
-
-/* Header Brand Logo Containment */
 .brand-crest img,
 .brand-logo-img {
   max-width: 100%;
@@ -14,9 +6,6 @@
   display: block;
 }
 
-/* ==========================================================================
-   1. CINEMATIC EDITORIAL HERO & ACADEMIC CREST
-   ========================================================================== */
 .hero-cinematic {
   padding-top: var(--space-16);
   padding-bottom: 0;
@@ -26,13 +15,11 @@
   background-color: var(--color-cream);
 }
 
-/* Ensure Hero content is always visible immediately */
 .hero-cinematic .reveal {
   opacity: 1 !important;
   transform: none !important;
 }
 
-/* Academic Seal Watermark in Background */
 .heritage-watermark-seal {
   position: absolute;
   top: -60px;
@@ -56,7 +43,6 @@
   z-index: 1;
 }
 
-/* Heritage Seal Badge & Motto */
 .hero-tag-wrap {
   display: flex;
   align-items: center;
@@ -134,7 +120,6 @@
   margin-bottom: var(--space-8);
 }
 
-/* Micro-Credential Footnote */
 .hero-credential-footnote {
   display: flex;
   align-items: center;
@@ -162,9 +147,6 @@
   color: var(--color-border-warm);
 }
 
-/* Credential Bullet Spacer */
-
-/* Continuous Alumni Ticker Strip */
 .alumni-ticker-strip {
   width: 100%;
   font-family: var(--font-sans);
@@ -263,9 +245,6 @@
   }
 }
 
-/* ==========================================================================
-   2. BY THE NUMBERS STAT STRIP
-   ========================================================================= */
 .stats-bar {
   background-color: var(--color-cream);
   border-bottom: 1px solid var(--color-border-warm);
@@ -289,7 +268,6 @@
   border-right: none;
 }
 
-/* Display LG Numerical Counters: 52/58 -1px desktop -> 30/36 mobile */
 .stat-value {
   font-family: var(--font-display);
   font-variant-numeric: tabular-nums;
@@ -311,7 +289,7 @@
 
 .stat-label {
   font-family: var(--font-sans);
-  font-size: 0.75rem; /* Label SM: 12px / 16px */
+  font-size: 0.75rem;
   line-height: 1rem;
   font-weight: var(--font-semibold);
   text-transform: uppercase;
@@ -320,7 +298,6 @@
   margin-bottom: 2px;
 }
 
-/* Brass Accent Flourish Divider */
 .brass-divider-wrap {
   background-color: var(--color-cream);
   padding: var(--space-4) 0;
@@ -350,9 +327,6 @@
   font-size: 0.75rem;
 }
 
-/* ==========================================================================
-   4. ALUMNI SPOTLIGHT (Stitch Bento Feature + 2x2 Domain Grid)
-   ========================================================================== */
 .spotlight-section {
   background-color: #F7F8FC;
   border-bottom: 1px solid var(--color-border);
@@ -436,7 +410,6 @@
   align-items: stretch;
 }
 
-/* Left Featured Dark Portrait Card */
 .stitch-featured-card {
   position: relative;
   border-radius: 18px;
@@ -578,7 +551,6 @@
   color: var(--color-accent);
 }
 
-/* Right 2x2 Pastel-Tinted Alumni Bento Grid */
 .stitch-mini-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -669,7 +641,7 @@
 
 .stitch-mini-name {
   font-family: var(--font-heading);
-  font-size: 1rem; /* Title MD */
+  font-size: 1rem;
   line-height: 1.35;
   font-weight: 700;
   color: #0B192C;
@@ -712,9 +684,6 @@
   color: var(--color-accent-ink);
 }
 
-/* ==========================================================================
-   7. GAZETTE STORIES BENTO SHOWCASE (Split Lead + 2-Card Strip)
-   ========================================================================== */
 .gazette-section {
   border-bottom: 1px solid var(--color-border);
   background: #FFFFFF;
@@ -902,9 +871,6 @@
   margin-top: 4px;
 }
 
-/* ==========================================================================
-   8A. GLOBAL CHAPTERS MAP FOOTPRINT (Stitch Dark Map Canvas)
-   ========================================================================== */
 .chapters-map-section {
   background: linear-gradient(180deg, #060D17 0%, #0B192C 100%);
   padding: var(--space-16) 0;
@@ -1016,9 +982,6 @@
   color: #FFFFFF;
 }
 
-/* ==========================================================================
-   8B. ALUMNI VOICES TESTIMONIAL CAROUSEL
-   ========================================================================== */
 .voices-section {
   background: radial-gradient(circle at 80% 10%, rgba(212, 175, 55, 0.08) 0%, transparent 45%),
               linear-gradient(180deg, #F5F7FC 0%, #FAF8F4 100%);
@@ -1205,9 +1168,6 @@
   border-color: #0B192C;
 }
 
-/* ==========================================================================
-   8. FEATURED VIDEOS
-   ========================================================================== */
 .videos-section {
   border-bottom: 1px solid var(--color-border);
 }
@@ -1262,9 +1222,6 @@
   border-color: var(--color-accent);
 }
 
-/* ==========================================================================
-   9. GIVING STATEMENT & PHILANTHROPY
-   ========================================================================== */
 .giving-statement-section {
   padding: var(--space-24) 0;
   position: relative;
@@ -1311,7 +1268,6 @@
   font-family: var(--font-sans);
 }
 
-/* Display LG Section Statement: 52/58 -1px desktop -> 30/36 mobile */
 .giving-statement-heading {
   font-family: var(--font-display);
   font-size: clamp(1.875rem, 3.6vw, 3.25rem);
@@ -1326,16 +1282,13 @@
 
 .giving-statement-desc {
   font-family: var(--font-sans);
-  font-size: 1.125rem; /* Body LG: 18px / 28px */
+  font-size: 1.125rem;
   color: var(--color-text-inverse-muted);
   max-width: 660px;
   margin: 0 auto;
   line-height: 1.75rem;
 }
 
-/* ==========================================================================
-   10. RESPONSIVE BREAKPOINTS (375px to 1440px+)
-   ========================================================================== */
 @media (max-width: 1024px) {
   .hero-inner-grid {
     grid-template-columns: 1fr;
@@ -1422,10 +1375,6 @@
   }
 }
 
-/* ==========================================================================
-   EDITORIAL HEADINGS & OPEN CINEMATIC HERO
-   ========================================================================== */
-/* Display MD: 40/46 -0.6px desktop -> 28/34 mobile */
 .section-title {
   font-family: var(--font-display);
   font-size: clamp(1.75rem, 2.8vw, 2.5rem);
@@ -1477,7 +1426,6 @@
   margin: 0 auto !important;
 }
 
-/* Display XL: 64px / 70px -1.5px desktop -> 32px / 38px mobile */
 .hero-headline {
   color: #FFFFFF !important;
   font-family: var(--font-display) !important;
@@ -1505,7 +1453,7 @@
 .hero-description {
   font-family: var(--font-sans) !important;
   color: rgba(255, 255, 255, 0.92) !important;
-  font-size: 1.125rem !important; /* Body LG: 18px / 28px */
+  font-size: 1.125rem !important;
   font-weight: 400 !important;
   line-height: 1.75rem !important;
   max-width: 720px !important;
@@ -1522,7 +1470,6 @@
   margin-bottom: var(--space-6) !important;
 }
 
-/* Polished Heritage Gold Button */
 .hero-actions-wrap .btn-primary {
   background: linear-gradient(135deg, #D4AF37 0%, #B89628 100%) !important;
   color: #060D17 !important;
@@ -1540,7 +1487,6 @@
   background: linear-gradient(135deg, #E2BE4A 0%, #C7A330 100%) !important;
 }
 
-/* Frosted Glass Quick Search Button */
 .hero-actions-wrap .btn-outline {
   background: rgba(255, 255, 255, 0.12) !important;
   border: 1.5px solid rgba(255, 255, 255, 0.35) !important;
@@ -1589,9 +1535,6 @@
   color: var(--color-accent, #D4AF37) !important;
 }
 
-/* ==========================================================================
-   11. HOMEPAGE MOBILE & TOUCH OPTIMIZATION (<= 768px and <= 540px)
-   ========================================================================== */
 @media (max-width: 768px) {
   .hero-cinematic {
     padding: clamp(104px, 22vw, 146px) 0 0 !important;

@@ -1,10 +1,3 @@
-/**
- * ==========================================================================
- * PAGE LOGIC: AUTH (login.html, signup.html)
- * Signs in strictly with Alumni ID and Password via /api/auth
- * ==========================================================================
- */
-
 import {
   login,
   signup,

@@ -50,7 +50,6 @@
   }
   </script>
 
-  <!-- Critical Asset Preload & Non-Blocking Google Fonts -->
   <link rel="preload" as="image" href="eventImages/convocation.webp" fetchpriority="high" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -58,7 +57,6 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@700;800&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
   <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@700;800&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet" /></noscript>
 
-  <!-- PWA Manifest & Meta Tags -->
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#0B192C" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -74,7 +72,6 @@
 </head>
 <body>
 
-  <!-- Persistent Site Header -->
   <header class="site-header">
     <div class="container header-inner">
       <a href="index.html" class="brand" aria-label="GIET University Alumni Network Home">
@@ -131,7 +128,7 @@
   </div>
 
   <main class="main-content">
-    <!-- Hero / Events Introduction -->
+
     <section class="events-hero-section section-cream">
       <div class="container">
         <div class="events-hero-content">
@@ -140,7 +137,6 @@
       </div>
     </section>
 
-    <!-- SECTION 1: Past Events -->
     <section class="section" id="past-events-section">
       <div class="container">
         <div class="events-section-header">
@@ -149,19 +145,16 @@
           </div>
         </div>
 
-        <!-- Past Events Container (Hydrated dynamically from Turso DB) -->
         <div id="past-events-list" class="events-grid" aria-live="polite">
           <div class="empty-state" style="grid-column: 1 / -1; padding: var(--space-8);">
             <p class="empty-text">Loading campus events...</p>
           </div>
         </div>
 
-        <!-- Past Events Pagination Controls -->
         <div id="past-events-pagination" class="pagination-wrapper" style="display: none;"></div>
       </div>
     </section>
 
-    <!-- SECTION 2: Upcoming Events -->
     <section class="section section-alt" id="upcoming-events-section">
       <div class="container">
         <div class="events-section-header">
@@ -170,20 +163,17 @@
           </div>
         </div>
 
-        <!-- Upcoming Events Container (Hydrated dynamically from Turso DB) -->
         <div id="upcoming-events-list" class="events-grid" aria-live="polite">
           <div class="empty-state" style="grid-column: 1 / -1; padding: var(--space-8);">
             <p class="empty-text">Loading upcoming events...</p>
           </div>
         </div>
 
-        <!-- Upcoming Events Pagination Controls (Hidden automatically when <= 1 page) -->
         <div id="upcoming-events-pagination" class="pagination-wrapper" style="display: none;"></div>
       </div>
     </section>
   </main>
 
-  <!-- Lightweight Media Viewer Modal -->
   <div id="media-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="media-modal-title">
     <div class="modal-content modal-content-media">
       <div class="modal-header">
@@ -194,7 +184,7 @@
         <button type="button" id="close-media-modal" class="modal-close-btn" aria-label="Close media viewer">&times;</button>
       </div>
       <div class="modal-body" id="media-modal-body">
-        <!-- Injected dynamically via js/pages/events.js -->
+
       </div>
       <div class="modal-footer" id="media-modal-footer">
         <a id="media-external-link" class="btn btn-primary btn-sm" target="_blank" rel="noopener noreferrer" hidden>
@@ -205,7 +195,6 @@
     </div>
   </div>
 
-  <!-- Persistent Site Footer -->
   <footer class="site-footer">
     <div class="container">
       <div class="footer-grid">

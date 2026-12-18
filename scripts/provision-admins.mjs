@@ -1,19 +1,3 @@
-/**
- * ==========================================================================
- * PROVISION SUPER ADMIN & ACADEMIC DEPARTMENT ADMIN ACCOUNTS
- * Usage:
- *   node --env-file=.env scripts/provision-admins.mjs [--rotate] [--dry-run]
- *
- * Security notes:
- * - Zero plaintext passwords are stored or hardcoded in source code.
- * - Cryptographically random passwords are generated per run using node:crypto,
- *   verified against password policy, and stored hashed (scrypt + random salt)
- *   into Turso DB with `is_system_account = 1` so admin logins never appear in
- *   the public Alumni Directory, Home Spotlight, or alumni statistics.
- * - Pass `--rotate` to regenerate passwords & revoke old tokens for existing admins.
- * ==========================================================================
- */
-
 import crypto from 'node:crypto';
 import { getDb, ensureSchema } from '../lib/db.mjs';
 import { hashPasswordAsync, validatePasswordStrength } from '../lib/security.mjs';
@@ -47,7 +31,7 @@ function generateStrongRandomPassword(length = 14, context = {}) {
     while (chars.length < length) {
       chars.push(pickChar(ALL_CHARS));
     }
-    // Fisher-Yates shuffle with CSPRNG
+
     for (let i = chars.length - 1; i > 0; i--) {
       const j = crypto.randomInt(0, i + 1);
       [chars[i], chars[j]] = [chars[j], chars[i]];
