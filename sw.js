@@ -28,7 +28,7 @@ const PRECACHE_ASSETS = [
   './favicon.png'
 ];
 
-const NO_SWR_HTML = ['/admin.html', '/login.html', '/signup.html', '/profile.html'];
+const NO_SWR_HTML = ['/admin.html', '/login.html', '/signup.html', '/profile.html', '/chat.html'];
 
 /**
  * Service Worker Installation — batched precache to avoid saturating HTTP/1.1 sockets

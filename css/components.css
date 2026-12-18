@@ -990,6 +990,13 @@
 }
 
 /* --- Responsive Nav adjustments --- */
+@media (max-width: 1180px) and (min-width: 993px) {
+  .nav-link {
+    padding: 7px 10px;
+    font-size: 0.8125rem;
+  }
+}
+
 @media (max-width: 992px) {
   .nav-links {
     display: none;

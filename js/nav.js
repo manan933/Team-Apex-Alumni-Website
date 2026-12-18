@@ -273,6 +273,7 @@ export function initGlobalNavUI() {
   globalNavBooted = true;
 
   initHeaderSearchButton();
+  initDepartmentChatNavLinks();
   initStickyHeader();
   initScrollProgressAndTopBtn();
   initCommandPalette();
@@ -374,11 +375,11 @@ function initMobileDrawer() {
  */
 function initMobileBottomNav() {
   const seg = (window.location.pathname.split('/').pop() || 'index.html').replace(/\.html$/i, '') || 'index';
-  const hiddenPages = new Set(['login', 'signup', 'offline', '404']);
+  const hiddenPages = new Set(['login', 'signup', 'offline', '404', 'chat']);
   if (hiddenPages.has(seg)) return;
   if (!document.querySelector('.mobile-toggle') || document.querySelector('.mobile-bottom-nav')) return;
 
-  const drawerMoreActive = ['videos', 'donate', 'profile', 'admin'].includes(seg);
+  const drawerMoreActive = ['videos', 'donate', 'profile', 'admin', 'chat'].includes(seg);
   const nav = document.createElement('nav');
   nav.className = 'mobile-bottom-nav';
   nav.setAttribute('aria-label', 'Mobile Quick Navigation');
@@ -411,6 +412,27 @@ function initMobileBottomNav() {
   nav.querySelector('.mbn-more-btn')?.addEventListener('click', () => {
     document.querySelector('.mobile-toggle')?.click();
   });
+}
+
+function initDepartmentChatNavLinks() {
+  const desktopNav = document.querySelector('.site-header .nav-links');
+  if (desktopNav && !desktopNav.querySelector('a[href="chat.html"]')) {
+    const link = document.createElement('a');
+    link.href = 'chat.html';
+    link.className = 'nav-link';
+    link.textContent = 'Dept Chat';
+    link.title = 'Department Chat';
+    desktopNav.appendChild(link);
+  }
+
+  const mobileLinks = document.querySelector('#mobile-nav-drawer .mobile-nav-links');
+  if (mobileLinks && !mobileLinks.querySelector('a[href="chat.html"]')) {
+    const mLink = document.createElement('a');
+    mLink.href = 'chat.html';
+    mLink.className = 'mobile-nav-link';
+    mLink.textContent = 'Department Chat';
+    mobileLinks.appendChild(mLink);
+  }
 }
 
 /**
@@ -494,6 +516,10 @@ function initAuthUI() {
                   My Profile
                 </a>
               ` : ''}
+              <a href="chat.html" class="dropdown-item" role="menuitem">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                Department Chat
+              </a>
               <a href="news.html#submit" class="dropdown-item" role="menuitem">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
                 Submit Story
@@ -526,6 +552,7 @@ function initAuthUI() {
             <div style="font-size: var(--text-xs); color: var(--color-text-secondary); margin-bottom: var(--space-3);">${escapeHTML(roleSubtitle)}</div>
             <div style="display: flex; flex-direction: column; gap: var(--space-2);">
               ${!user.isSystemAccount ? `<a href="profile.html" class="btn btn-outline btn-sm btn-block">My Profile</a>` : ''}
+              <a href="chat.html" class="btn btn-outline btn-sm btn-block">Department Chat</a>
               ${isAdmin ? `<a href="admin.html" class="btn btn-accent btn-sm btn-block">${escapeHTML(adminNavLabel)}</a>` : ''}
               <button type="button" id="mobile-logout-btn" class="btn btn-outline btn-sm btn-block" style="color: var(--color-danger-ink); border-color: var(--color-danger);">Sign Out</button>
             </div>
@@ -569,7 +596,7 @@ function bindUserMenuEvents() {
     try {
       await logout();
       showToast('Signed out successfully', 'info');
-      const protectedPages = ['profile.html', 'admin.html', 'profile', 'admin'];
+      const protectedPages = ['profile.html', 'admin.html', 'chat.html', 'profile', 'admin', 'chat'];
       const currentPage = (window.location.pathname.split('/').pop() || '').toLowerCase();
       if (protectedPages.includes(currentPage)) {
         window.location.href = 'index.html';
@@ -842,6 +869,7 @@ function initCommandPalette() {
     { title: 'Keynote Video Archive', desc: 'Lectures, alumni spotlights & campus documentaries', url: 'videos.html', tag: 'Videos', keys: 'videos watch talks keynote media' },
     { title: 'Endowment & Ways to Give', desc: 'Support scholarships, innovation labs & 80G funds', url: 'donate.html', tag: 'Giving', keys: 'donate endowment scholarship fund 80g' },
     { title: 'My Alumni Profile', desc: 'View or update your official academic & career record', url: 'profile.html', tag: 'Portal', keys: 'profile edit account record bio' },
+    { title: 'Department Chat', desc: 'Signed-in text group discussion for your academic department', url: 'chat.html', tag: 'Community', keys: 'department chat group messages discussion' },
     { title: 'Submit an Alumni Story', desc: 'Share career milestones or batch news with the Gazette', url: 'news.html#submit', tag: 'Contribute', keys: 'submit story write publish news' },
     { title: 'Alumni Sign In / Registration', desc: 'Access your member portal or register as a graduate', url: 'login.html', tag: 'Account', keys: 'login signin signup register' },
     { title: 'Home — GIET Alumni Network', desc: 'Main institutional alumni landing page', url: 'index.html', tag: 'Home', keys: 'home index main landing' },

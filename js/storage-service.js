@@ -19,6 +19,8 @@ async function apiJson(url, options = {}) {
   if (!res.ok) {
     const err = new Error(data.error || `Request failed (${res.status})`);
     err.status = res.status;
+    err.code = data.code || '';
+    err.data = data;
     throw err;
   }
   return data;
@@ -247,4 +249,31 @@ export async function adminSyncGoogleSheetNow() {
 
 export async function adminToggleAccountActive(uid, isActive) {
   return adminSaveItem('admin_accounts', { action: 'toggle-active', uid, isActive });
+}
+
+/* --------------------------------------------------------------------------
+   DEPARTMENT CHAT REPOSITORY (/api/chat)
+   -------------------------------------------------------------------------- */
+
+export async function getDepartmentChat({ dept = '', after = '', before = '', limit = 50 } = {}) {
+  const params = new URLSearchParams();
+  if (dept) params.set('dept', dept);
+  if (after) params.set('after', after);
+  if (before) params.set('before', before);
+  if (limit) params.set('limit', String(limit));
+  const qs = params.toString();
+  return apiJson(`/api/chat${qs ? `?${qs}` : ''}`);
+}
+
+export async function sendDepartmentChatMessage({ department = '', message = '' } = {}) {
+  return apiJson('/api/chat', {
+    method: 'POST',
+    body: JSON.stringify({ department, message })
+  });
+}
+
+export async function deleteDepartmentChatMessage(id) {
+  return apiJson(`/api/chat?id=${encodeURIComponent(id)}`, {
+    method: 'DELETE'
+  });
 }

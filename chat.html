@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+  <title>Department Chat — GIET University Alumni Network</title>
+  <meta name="description" content="Secure department-wise group chat for verified GIET University alumni, department representatives, and university administration." />
+  <meta name="robots" content="noindex, nofollow" />
+
+  <!-- Non-Blocking Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@700;800&family=Plus+Jakarta+Sans:wght@600;700&display=swap" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@700;800&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@700;800&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet" /></noscript>
+
+  <!-- PWA Manifest & Icons -->
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#0B192C" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="GIET Alumni" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" href="favicon.png" />
+
+  <!-- CSS Design System -->
+  <link rel="stylesheet" href="css/tokens.css" />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/pages/chat.css" />
+</head>
+<body class="chat-page-body">
+
+  <!-- Persistent Site Header -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand" aria-label="GIET University Alumni Network Home">
+        <div class="brand-crest">
+          <img src="giet-logo.webp" alt="GIET University Crest" class="brand-logo-img" />
+        </div>
+        <div class="brand-info">
+          <span class="brand-title">GIET University</span>
+          <span class="brand-subtitle">Alumni Network</span>
+        </div>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="index.html" class="nav-link">Home</a>
+        <a href="directory.html" class="nav-link">Alumni Directory</a>
+        <a href="videos.html" class="nav-link">Videos</a>
+        <a href="news.html" class="nav-link">News &amp; Stories</a>
+        <a href="events.html" class="nav-link">Events</a>
+        <a href="donate.html" class="nav-link">Donate</a>
+        <a href="chat.html" class="nav-link active">Dept Chat</a>
+      </nav>
+
+      <div class="header-actions">
+        <div id="nav-auth-container">
+          <a href="login.html?next=chat.html" class="btn btn-outline btn-sm"><span class="nav-auth-prefix">Alumni </span>Login</a>
+        </div>
+
+        <button type="button" class="mobile-toggle" aria-label="Open navigation menu" aria-expanded="false" aria-controls="mobile-nav-drawer">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Drawer -->
+  <div class="mobile-drawer-backdrop" aria-hidden="true"></div>
+  <div id="mobile-nav-drawer" class="mobile-drawer" role="dialog" aria-modal="true" aria-label="Mobile Navigation">
+    <div class="mobile-drawer-header">
+      <a href="index.html" class="brand" aria-label="GIET University Alumni Network Home">
+        <div class="brand-crest">
+          <img src="giet-logo.webp" alt="GIET University Logo" class="brand-logo-img" />
+        </div>
+        <div class="brand-info">
+          <span class="brand-title">GIET University</span>
+          <span class="brand-subtitle">Alumni Network</span>
+        </div>
+      </a>
+      <button type="button" class="mobile-drawer-close" aria-label="Close navigation menu">&times;</button>
+    </div>
+
+    <div class="mobile-nav-links">
+      <a href="index.html" class="mobile-nav-link">Home</a>
+      <a href="directory.html" class="mobile-nav-link">Alumni Directory</a>
+      <a href="videos.html" class="mobile-nav-link">Videos</a>
+      <a href="news.html" class="mobile-nav-link">News &amp; Stories</a>
+      <a href="events.html" class="mobile-nav-link">Events</a>
+      <a href="donate.html" class="mobile-nav-link">Donate</a>
+      <a href="chat.html" class="mobile-nav-link active">Department Chat</a>
+    </div>
+
+    <div id="mobile-auth-container"></div>
+  </div>
+
+  <main class="main-content chat-main">
+    <!-- Loading State -->
+    <section id="chat-loading" class="chat-gate-wrap" aria-live="polite">
+      <div class="chat-gate-card">
+        <div class="chat-loading-spinner" aria-hidden="true"></div>
+        <h1 class="chat-gate-title">Opening Department Chat...</h1>
+        <p class="chat-gate-desc">Verifying your department access with GIET Alumni Network.</p>
+      </div>
+    </section>
+
+    <!-- Unauthenticated / Unmapped / Forbidden Gate -->
+    <section id="chat-gate" class="chat-gate-wrap" hidden></section>
+
+    <!-- Active Chat Workspace -->
+    <section id="chat-shell" class="chat-shell" hidden>
+      <div class="container chat-container">
+        <div id="chat-workspace-grid" class="chat-workspace">
+
+          <!-- Super Admin Only Department Switcher Sidebar -->
+          <aside id="chat-dept-sidebar" class="chat-sidebar" aria-label="Department Chat Rooms" hidden>
+            <div class="chat-sidebar-header">
+              <h2>Departments</h2>
+              <span class="chat-sidebar-count" id="chat-rooms-total">13 Rooms</span>
+            </div>
+            <div id="chat-dept-list" class="chat-dept-list"></div>
+          </aside>
+
+          <!-- Main Chat Panel -->
+          <div class="chat-panel">
+            <!-- Room Header -->
+            <header class="chat-room-header" id="chat-room-header">
+              <div class="chat-room-info">
+                <div class="chat-room-title-row">
+                  <span id="chat-room-code" class="chat-dept-badge">DEPT</span>
+                  <h1 id="chat-room-title" class="chat-room-title">Department Chat</h1>
+                </div>
+                <p id="chat-room-branches" class="chat-room-branches"></p>
+              </div>
+
+              <div class="chat-room-controls">
+                <div id="chat-dept-select-wrap" class="chat-mobile-switcher" hidden>
+                  <label for="chat-dept-select" class="sr-only">Switch Department</label>
+                  <select id="chat-dept-select" class="form-control chat-dept-select"></select>
+                </div>
+                <div class="chat-role-meta">
+                  <span id="chat-actor-pill" class="chat-actor-pill">Verified Member</span>
+                  <span class="chat-textonly-tag" title="Strictly text-only group chat">Text-Only</span>
+                </div>
+              </div>
+            </header>
+
+            <!-- Scrollable Messages Timeline -->
+            <div id="chat-messages-scroll" class="chat-messages-scroll" aria-live="polite" aria-label="Department messages">
+              <div id="chat-load-older-wrap" class="chat-load-older-wrap" hidden>
+                <button type="button" id="chat-load-older-btn" class="btn btn-outline btn-sm">
+                  Load older messages
+                </button>
+              </div>
+
+              <div id="chat-empty-state" class="chat-empty-state" hidden>
+                <div class="chat-empty-icon" aria-hidden="true">
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                </div>
+                <h2>Welcome to your Department Chat</h2>
+                <p>No messages here yet. Start a text-only conversation with alumni and department representatives.</p>
+              </div>
+
+              <div id="chat-messages-list" class="chat-messages-list"></div>
+            </div>
+
+            <!-- Jump to Latest Button (appears if user scrolls up while new messages arrive) -->
+            <div id="chat-jump-latest-wrap" class="chat-jump-latest-wrap" hidden>
+              <button type="button" id="chat-jump-latest-btn" class="chat-jump-latest-btn">
+                New messages &darr;
+              </button>
+            </div>
+
+            <!-- Sticky Bottom Text-Only Composer -->
+            <form id="chat-composer-form" class="chat-composer" novalidate>
+              <div class="chat-composer-input-wrap">
+                <label for="chat-input" class="sr-only">Write a message</label>
+                <textarea
+                  id="chat-input"
+                  class="chat-input"
+                  rows="1"
+                  maxlength="1000"
+                  placeholder="Write a text message..."
+                  autocomplete="off"
+                ></textarea>
+              </div>
+              <div class="chat-composer-actions">
+                <span id="chat-char-count" class="chat-char-count" aria-live="polite"></span>
+                <button type="submit" id="chat-send-btn" class="btn btn-primary chat-send-btn" aria-label="Send message">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+                  <span class="chat-send-label">Send</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Persistent Site Footer -->
+  <footer class="site-footer chat-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <div class="brand" style="color: #fff;">
+            <div class="brand-crest"><img src="giet-logo.webp" alt="GIET University Logo" class="brand-logo-img" loading="lazy" decoding="async" /></div>
+            <div class="brand-info">
+              <span class="brand-title" style="color: #fff;">GIET University</span>
+              <span class="brand-subtitle">Alumni Network</span>
+            </div>
+          </div>
+          <p class="footer-desc">
+            Official alumni portal of GIET University, Gunupur. Connecting graduates with students and campus programs.
+          </p>
+        </div>
+
+        <div>
+          <h4 class="footer-heading">Explore</h4>
+          <ul class="footer-links">
+            <li><a href="directory.html" class="footer-link">Alumni Directory</a></li>
+            <li><a href="news.html" class="footer-link">News &amp; Stories</a></li>
+            <li><a href="videos.html" class="footer-link">Videos</a></li>
+            <li><a href="events.html" class="footer-link">Events</a></li>
+            <li><a href="donate.html" class="footer-link">Donate</a></li>
+            <li><a href="chat.html" class="footer-link">Department Chat</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="footer-heading">Member Portal</h4>
+          <ul class="footer-links">
+            <li><a href="login.html" class="footer-link">Alumni Sign In</a></li>
+            <li><a href="signup.html" class="footer-link">Join Network</a></li>
+            <li><a href="profile.html" class="footer-link">Update My Profile</a></li>
+            <li><a href="news.html#submit" class="footer-link">Submit a Story</a></li>
+            <li><a href="admin.html" class="footer-link">Staff Administration</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="footer-heading">Stay Connected</h4>
+          <p style="font-size: var(--text-sm); color: var(--color-text-inverse-muted); margin-bottom: var(--space-3);">
+            Get campus updates, event notices, and alumni stories.
+          </p>
+          <form class="newsletter-form">
+            <div class="newsletter-input-group">
+              <input type="email" class="newsletter-input" placeholder="Your email address" required aria-label="Email for alumni newsletter" />
+              <button type="submit" class="btn btn-accent btn-sm">Join</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <div>&copy; 2026 GIET University Alumni Association &bull; Gunupur, Odisha &bull; All rights reserved.</div>
+        <div class="social-links">
+          <a href="https://www.giet.edu/" target="_blank" rel="noopener noreferrer" class="social-link" aria-label="GIET University Official Website">GIET University</a>
+          <a href="directory.html" class="social-link">Directory</a>
+          <a href="events.html" class="social-link">Events</a>
+          <a href="donate.html" class="social-link">Giving</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script type="module" src="js/pwa.js"></script>
+  <script type="module" src="js/nav.js"></script>
+  <script type="module" src="js/pages/chat.js"></script>
+</body>
+</html>
