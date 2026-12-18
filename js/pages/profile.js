@@ -234,10 +234,7 @@ async function loadPublicProfile(uid, isExplicitLookup = false) {
       }
     }
 
-    await Promise.all([
-      loadRelatedAlumni(activeAlumnus),
-      loadAuthorStories(activeAlumnus.uid)
-    ]);
+    await loadAuthorStories(activeAlumnus.uid);
   } catch (err) {
     console.error('Error loading public profile:', err);
   }
@@ -315,32 +312,59 @@ function renderConditionalTimeline(a) {
   `).join('');
 }
 
+function formatDisplayLocation(value) {
+  const raw = String(value || '').trim();
+  if (!raw) return '';
+  if (raw !== raw.toUpperCase()) return raw;
+  const keepUpper = new Set(['USA', 'UK', 'UAE', 'NCR', 'AP', 'UP', 'MP', 'HP']);
+  return raw.split(/\s+/).map(part => {
+    const clean = part.replace(/,$/, '');
+    if (keepUpper.has(clean)) return part;
+    return part.charAt(0).toUpperCase() + part.slice(1).toLowerCase();
+  }).join(' ');
+}
+
+function formatFriendlyLink(href) {
+  try {
+    const url = new URL(href);
+    const host = url.hostname.replace(/^www\./i, '');
+    const path = url.pathname && url.pathname !== '/' ? url.pathname.replace(/\/$/, '') : '';
+    const combined = `${host}${path}`;
+    return combined.length > 36 ? `${combined.slice(0, 33)}...` : combined;
+  } catch {
+    return String(href || '').replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, '');
+  }
+}
+
 function renderInstitutionalRecord(a) {
   const list = document.getElementById('pub-record-details');
   if (!list) return;
 
   const rows = [];
   const acadRecord = formatAcademicCredential(a);
-  if (a.rollNo) rows.push(['Alumni ID', a.rollNo]);
-  if (a.gradYear || a.batchLabel) rows.push(['Batch / Class', a.gradYear ? `Class of ${a.gradYear}` : a.batchLabel]);
-  if (acadRecord.programme) rows.push(['Programme', acadRecord.programme]);
-  if (acadRecord.course) rows.push(['Course / Branch', acadRecord.course]);
-  if (a.campusClubs) rows.push(['Clubs & Hostel', a.campusClubs]);
-  if (a.city) rows.push(['City Hub', a.city.split(',')[0].trim()]);
-  rows.push(['Status', a.verified ? 'Verified Alumnus' : 'Registered Member']);
+  if (a.rollNo) rows.push({ label: 'Alumni ID', html: `<code class="record-id-code">${escapeHTML(a.rollNo)}</code>` });
+  if (a.gradYear || a.batchLabel) rows.push({ label: 'Batch / Class', html: `<strong>${escapeHTML(a.gradYear ? `Class of ${a.gradYear}` : a.batchLabel)}</strong>` });
+  if (acadRecord.programme) rows.push({ label: 'Programme', html: `<strong>${escapeHTML(acadRecord.programme)}</strong>` });
+  if (acadRecord.course) rows.push({ label: 'Course / Branch', html: `<strong>${escapeHTML(acadRecord.course)}</strong>` });
+  if (a.campusClubs) rows.push({ label: 'Clubs & Hostel', html: `<strong>${escapeHTML(a.campusClubs)}</strong>` });
+  if (a.city) rows.push({ label: 'City Hub', html: `<strong>${escapeHTML(formatDisplayLocation(a.city.split(',')[0]))}</strong>` });
+  rows.push({
+    label: 'Status',
+    html: `<span class="record-status-pill ${a.verified ? 'is-verified' : 'is-member'}">${a.verified ? 'Verified Alumnus' : 'Registered Member'}</span>`
+  });
 
   if (a.extra && typeof a.extra === 'object') {
     Object.entries(a.extra).slice(0, 5).forEach(([k, v]) => {
       if (v && !/password|hash|secret/i.test(k)) {
-        rows.push([k, String(v)]);
+        rows.push({ label: k, html: `<strong>${escapeHTML(String(v))}</strong>` });
       }
     });
   }
 
-  list.innerHTML = rows.map(([label, val]) => `
+  list.innerHTML = rows.map(row => `
     <div class="record-detail-row">
-      <span>${escapeHTML(label)}</span>
-      <strong>${escapeHTML(val)}</strong>
+      <span>${escapeHTML(row.label)}</span>
+      ${row.html}
     </div>
   `).join('');
 }
@@ -353,10 +377,20 @@ function renderContactCard(a) {
   const rows = [];
   const emailToShow = a.personalEmail || a.email;
   if (emailToShow && (a.showEmail || (currentLoggedUser && currentLoggedUser.uid === a.uid))) {
-    rows.push(`<div class="profile-contact-row"><span>Email${a.showEmail ? '' : ' (Private to You)'}</span><a href="mailto:${escapeHTML(emailToShow)}">${escapeHTML(emailToShow)}</a></div>`);
+    rows.push(`
+      <div class="profile-contact-row">
+        <span>Email${a.showEmail ? '' : ' (Private to You)'}</span>
+        <a href="mailto:${escapeHTML(emailToShow)}" class="profile-contact-link">${escapeHTML(emailToShow)}</a>
+      </div>
+    `);
   }
   if (a.phone && (a.showPhone || (currentLoggedUser && currentLoggedUser.uid === a.uid))) {
-    rows.push(`<div class="profile-contact-row"><span>Phone / WhatsApp${a.showPhone ? '' : ' (Private to You)'}</span><strong>${escapeHTML(a.phone)}</strong></div>`);
+    rows.push(`
+      <div class="profile-contact-row">
+        <span>Phone / WhatsApp${a.showPhone ? '' : ' (Private to You)'}</span>
+        <strong>${escapeHTML(a.phone)}</strong>
+      </div>
+    `);
   }
   const links = [
     ['LinkedIn', safeExternalURL(a.linkedin, '')],
@@ -366,7 +400,12 @@ function renderContactCard(a) {
   ];
   links.forEach(([label, href]) => {
     if (href) {
-      rows.push(`<div class="profile-contact-row"><span>${escapeHTML(label)}</span><a href="${escapeHTML(href)}" target="_blank" rel="noopener noreferrer">${escapeHTML(href)}</a></div>`);
+      rows.push(`
+        <div class="profile-contact-row">
+          <span>${escapeHTML(label)}</span>
+          <a href="${escapeHTML(href)}" target="_blank" rel="noopener noreferrer" class="profile-contact-link" title="${escapeHTML(href)}">${escapeHTML(formatFriendlyLink(href))} &#8599;</a>
+        </div>
+      `);
     }
   });
 
@@ -402,59 +441,6 @@ async function handleShareProfile() {
   }
 }
 
-async function loadRelatedAlumni(target) {
-  const container = document.getElementById('related-alumni-list');
-  if (!container) return;
-
-  let related = await getAlumni({
-    batch: target.gradYear || '',
-    excludeUid: target.uid,
-    limit: 4
-  });
-  if (related.length < 4 && (target.branch || target.industry)) {
-    const extra = await getAlumni({
-      branch: target.branch || '',
-      industry: target.branch ? '' : (target.industry || ''),
-      excludeUid: target.uid,
-      limit: 6
-    });
-    const seen = new Set(related.map(r => r.uid));
-    extra.forEach(item => {
-      if (!seen.has(item.uid) && related.length < 4) {
-        seen.add(item.uid);
-        related.push(item);
-      }
-    });
-  }
-
-  if (!related.length) {
-    container.innerHTML = '<p style="font-size: var(--text-xs); color: var(--color-text-secondary);">No overlapping batch or industry profiles yet.</p>';
-    return;
-  }
-
-  container.innerHTML = related.map(a => {
-    const fb = getFallbackAvatarDataURI(a.name || 'GIET');
-    const imgSrc = safeImageURL(a.photoURL, fb);
-    const sub = [a.jobTitle, a.company, a.gradYear ? `'${String(a.gradYear).slice(-2)}` : ''].filter(Boolean).join(' • ');
-    return `
-      <a href="profile.html?id=${encodeURIComponent(a.uid || '')}" class="related-alumnus-item">
-        <img src="${escapeHTML(imgSrc)}" data-fallback="${escapeHTML(fb)}" alt="${escapeHTML(a.name)}" class="related-alumnus-avatar" loading="lazy" />
-        <div>
-          <div class="related-alumnus-name">${escapeHTML(a.name)}</div>
-          ${sub ? `<div class="related-alumnus-role">${escapeHTML(sub)}</div>` : ''}
-        </div>
-      </a>
-    `;
-  }).join('');
-
-  container.querySelectorAll('.related-alumnus-avatar').forEach(img => {
-    img.addEventListener('error', () => {
-      const fb = img.getAttribute('data-fallback');
-      if (fb && img.src !== fb) img.src = fb;
-    }, { once: true });
-  });
-}
-
 async function loadAuthorStories(uid) {
   const wrap = document.getElementById('pub-author-stories-wrap');
   const list = document.getElementById('pub-author-stories-list');
@@ -469,15 +455,11 @@ async function loadAuthorStories(uid) {
 
     wrap.style.display = 'block';
     list.innerHTML = stories.map(s => `
-      <div style="padding: var(--space-4); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-sm); margin-bottom: var(--space-3);">
-        <span class="badge badge-accent" style="margin-bottom: var(--space-2); display: inline-block;">${escapeHTML(s.category || 'Gazette Article')}</span>
-        <h4 style="font-family: var(--font-heading); font-size: var(--text-base); margin-bottom: 2px;">
-          <a href="news.html" style="color: inherit; text-decoration: none;">${escapeHTML(s.title)}</a>
-        </h4>
-        <p style="font-size: var(--text-xs); color: var(--color-text-secondary); margin-bottom: 0;">
-          ${escapeHTML(s.excerpt || (s.body || '').slice(0, 110))}
-        </p>
-      </div>
+      <a href="news.html" class="profile-author-story-card">
+        <span class="badge badge-accent">${escapeHTML(s.category || 'Gazette Article')}</span>
+        <h4>${escapeHTML(s.title)}</h4>
+        <p>${escapeHTML(s.excerpt || (s.body || '').slice(0, 120))}</p>
+      </a>
     `).join('');
   } catch (err) {
     console.error('Error loading author stories:', err);

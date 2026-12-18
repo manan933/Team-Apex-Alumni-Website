@@ -3,6 +3,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
+if (!process.env.TURSO_DATABASE_URL && typeof process.loadEnvFile === 'function') {
+  try { process.loadEnvFile('.env.local'); } catch {}
+  try { process.loadEnvFile('.env'); } catch {}
+}
+
 const PORT = (() => {
   const idx = process.argv.indexOf('--port');
   return idx >= 0 && process.argv[idx + 1] ? parseInt(process.argv[idx + 1], 10) : 3000;

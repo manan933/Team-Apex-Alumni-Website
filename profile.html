@@ -111,11 +111,11 @@
       <section class="profile-hero-section section-cream">
         <div class="container">
           <div class="profile-top-actions">
-            <a href="directory.html" class="profile-back-link">&larr; Return to Alumni Directory</a>
+            <a href="directory.html" class="profile-back-link">&larr; Alumni Directory</a>
             <div id="owner-toggle-actions" style="display: none;">
               <button type="button" id="switch-to-edit-btn" class="btn btn-accent btn-sm">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
-                Add / Edit My Profile Info &amp; Photo
+                Edit Profile &amp; Photo
               </button>
             </div>
           </div>
@@ -123,8 +123,9 @@
           <div class="profile-hero-grid">
             <div class="profile-portrait-wrap">
               <img id="pub-avatar" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Alumni Portrait" class="profile-portrait-img" />
-              <div id="pub-verified-badge" class="profile-verified-badge" title="Verified University Alumnus" style="display: none;">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              <div id="pub-verified-badge" class="profile-verified-badge" title="Verified GIET University Alumnus" style="display: none;">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                <span class="verified-label">Verified</span>
               </div>
             </div>
 
@@ -179,22 +180,19 @@
           <div class="profile-right-col">
 
             <div class="institutional-record-card">
-              <div class="crest-seal"><img src="giet-logo.webp" alt="GIET Seal" style="width:36px;height:36px;object-fit:contain;" /></div>
-              <h3 class="record-title">Official Alumni Record</h3>
-              <p class="record-sub">GIET University Academic Registry</p>
+              <div class="record-card-banner">
+                <div class="crest-seal"><img src="giet-logo.webp" alt="GIET Seal" style="width:32px;height:32px;object-fit:contain;" /></div>
+                <div class="record-card-heading">
+                  <h3 class="record-title">Official Alumni Record</h3>
+                  <p class="record-sub">GIET University Academic Registry</p>
+                </div>
+              </div>
               <div class="record-details-list" id="pub-record-details"></div>
             </div>
 
-            <div class="related-alumni-card" id="pub-contact-card" style="display: none; margin-bottom: var(--space-6);">
-              <h3 class="related-title">Links &amp; Direct Contact</h3>
+            <div class="profile-sidebar-card" id="pub-contact-card" style="display: none;">
+              <h3 class="profile-sidebar-title">Links &amp; Direct Contact</h3>
               <div id="pub-contact-list" class="profile-contact-list"></div>
-            </div>
-
-            <div class="related-alumni-card">
-              <h3 class="related-title">Related Alumni Network</h3>
-              <p class="related-desc">Graduates from overlapping cohorts or industries.</p>
-              <div id="related-alumni-list" class="related-alumni-list"></div>
-              <a href="directory.html" class="related-more-link">Browse Full Alumni Directory &rarr;</a>
             </div>
 
           </div>
