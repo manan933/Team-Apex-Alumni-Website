@@ -110,7 +110,7 @@ function renderRoleBadgeHtml(msg) {
     return '<span class="chat-role-badge is-dept">Dept Rep</span>';
   }
   if (msg.senderGradYear) {
-    return `<span class="chat-batch-inline">&apos;${escapeHTML(String(msg.senderGradYear).slice(-2))}</span>`;
+    return `<span class="chat-batch-inline">&middot; Batch &apos;${escapeHTML(String(msg.senderGradYear).slice(-2))}</span>`;
   }
   return '';
 }
@@ -267,15 +267,17 @@ function renderRoomHeader() {
   const codeEl = document.getElementById('chat-room-code');
   const titleEl = document.getElementById('chat-room-title');
   const branchesEl = document.getElementById('chat-room-branches');
+  const lockIconEl = document.getElementById('chat-room-lock-icon');
   const actorPill = document.getElementById('chat-actor-pill');
   const inputEl = document.getElementById('chat-input');
 
   if (codeEl) codeEl.textContent = room.key || state.activeDept || 'DEPT';
   if (titleEl) titleEl.textContent = room.name ? `${room.name}` : 'Department Chat';
+  if (lockIconEl) lockIconEl.hidden = actor.role === 'super_admin';
   if (branchesEl) {
     const branchesText = Array.isArray(room.branches) && room.branches.length
-      ? `${room.branches.join(' · ')} · Text-only`
-      : 'Text-only department chat';
+      ? room.branches.join(' · ')
+      : 'Text-only department channel';
     branchesEl.textContent = branchesText;
   }
 
@@ -285,16 +287,16 @@ function renderRoomHeader() {
       actorPill.textContent = 'Super Admin';
     } else if (actor.role === 'dept_admin') {
       actorPill.className = 'chat-actor-pill is-dept';
-      actorPill.textContent = `Dept Rep • ${actor.adminDept || state.activeDept}`;
+      actorPill.textContent = `${actor.adminDept || state.activeDept} · Dept Rep`;
     } else {
       actorPill.className = 'chat-actor-pill';
-      actorPill.textContent = `Alumni • ${state.activeDept}`;
+      actorPill.textContent = `${state.activeDept} · Alumni`;
     }
   }
 
   if (inputEl) {
-    const deptLabel = room.key || state.activeDept || 'department';
-    inputEl.placeholder = `Message #${deptLabel}...`;
+    const roomTitle = room.name || state.activeDept || 'department';
+    inputEl.placeholder = `Message ${roomTitle}...`;
   }
 }
 
@@ -308,8 +310,8 @@ function renderSidebarPanel() {
   const selectWrap = document.getElementById('chat-dept-select-wrap');
   const selectEl = document.getElementById('chat-dept-select');
 
-  if (headingEl) headingEl.textContent = isSuper ? 'Departments' : 'Channel';
-  if (totalEl) totalEl.textContent = isSuper ? `${state.rooms.length}` : 'Active';
+  if (headingEl) headingEl.textContent = isSuper ? 'Department Rooms' : 'Your Channel';
+  if (totalEl) totalEl.textContent = isSuper ? `${state.rooms.length} rooms` : 'Locked';
   if (searchWrap) searchWrap.hidden = !isSuper;
   if (selectWrap) selectWrap.hidden = !isSuper;
 
@@ -327,13 +329,13 @@ function renderSidebarPanel() {
       listEl.innerHTML = `<div style="padding: 18px 12px; text-align: center; font-size: 13px; color: #64748B;">No department matched.</div>`;
     } else {
       listEl.innerHTML = visibleRooms.map(r => `
-        <button type="button" class="chat-dept-item ${r.key === state.activeDept ? 'is-active' : ''}" data-dept="${escapeHTML(r.key)}" ${!isSuper ? 'aria-current="true"' : ''}>
+        <button type="button" class="chat-dept-item ${r.key === state.activeDept ? 'is-active' : ''}" data-dept="${escapeHTML(r.key)}" role="option" aria-selected="${r.key === state.activeDept ? 'true' : 'false'}">
           <div class="chat-dept-item-main">
-            <span class="chat-dept-item-key">${escapeHTML(r.key)}</span>
-            <div class="chat-dept-item-text">
-              <div class="chat-dept-item-name">${escapeHTML(r.name)}</div>
-              <div class="chat-dept-item-branches">${escapeHTML(r.shortLabel || '')}</div>
+            <div class="chat-dept-item-top">
+              <span class="chat-dept-item-key">${escapeHTML(r.key)}</span>
+              <span class="chat-dept-item-name">${escapeHTML(r.name)}</span>
             </div>
+            <div class="chat-dept-item-branches">${escapeHTML(r.shortLabel || '')}</div>
           </div>
           <span class="chat-dept-msg-count">${Number(r.messageCount || 0)}</span>
         </button>
