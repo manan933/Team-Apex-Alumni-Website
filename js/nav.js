@@ -235,7 +235,6 @@ export function initGlobalNavUI() {
   globalNavBooted = true;
 
   initHeaderSearchButton();
-  initDepartmentChatNavLinks();
   initStickyHeader();
   initScrollProgressAndTopBtn();
   initCommandPalette();
@@ -364,27 +363,6 @@ function initMobileBottomNav() {
   nav.querySelector('.mbn-more-btn')?.addEventListener('click', () => {
     document.querySelector('.mobile-toggle')?.click();
   });
-}
-
-function initDepartmentChatNavLinks() {
-  const desktopNav = document.querySelector('.site-header .nav-links');
-  if (desktopNav && !desktopNav.querySelector('a[href="chat.html"]')) {
-    const link = document.createElement('a');
-    link.href = 'chat.html';
-    link.className = 'nav-link';
-    link.textContent = 'Dept Chat';
-    link.title = 'Department Chat';
-    desktopNav.appendChild(link);
-  }
-
-  const mobileLinks = document.querySelector('#mobile-nav-drawer .mobile-nav-links');
-  if (mobileLinks && !mobileLinks.querySelector('a[href="chat.html"]')) {
-    const mLink = document.createElement('a');
-    mLink.href = 'chat.html';
-    mLink.className = 'mobile-nav-link';
-    mLink.textContent = 'Department Chat';
-    mobileLinks.appendChild(mLink);
-  }
 }
 
 function initActiveNavLink() {
@@ -795,8 +773,8 @@ function initCommandPalette() {
     { title: 'News & Gazette Stories', desc: 'Campus breakthroughs, achievements & alumni dispatches', url: 'news.html', tag: 'Gazette', keys: 'news gazette stories articles achievements' },
     { title: 'Keynote Video Archive', desc: 'Lectures, alumni spotlights & campus documentaries', url: 'videos.html', tag: 'Videos', keys: 'videos watch talks keynote media' },
     { title: 'Endowment & Ways to Give', desc: 'Support scholarships, innovation labs & 80G funds', url: 'donate.html', tag: 'Giving', keys: 'donate endowment scholarship fund 80g' },
-    { title: 'My Alumni Profile', desc: 'View or update your official academic & career record', url: 'profile.html', tag: 'Portal', keys: 'profile edit account record bio' },
-    { title: 'Department Chat', desc: 'Signed-in text group discussion for your academic department', url: 'chat.html', tag: 'Community', keys: 'department chat group messages discussion' },
+    { title: 'My Alumni Profile', desc: 'View or update your official academic & career record', url: 'profile.html', tag: 'Portal', keys: 'profile edit account record bio', authOnly: true },
+    { title: 'Department Chat', desc: 'Signed-in text group discussion for your academic department', url: 'chat.html', tag: 'Community', keys: 'department chat group messages discussion', authOnly: true },
     { title: 'Submit an Alumni Story', desc: 'Share career milestones or batch news with the Gazette', url: 'news.html#submit', tag: 'Contribute', keys: 'submit story write publish news' },
     { title: 'Alumni Sign In / Registration', desc: 'Access your member portal or register as a graduate', url: 'login.html', tag: 'Account', keys: 'login signin signup register' },
     { title: 'Home — GIET Alumni Network', desc: 'Main institutional alumni landing page', url: 'index.html', tag: 'Home', keys: 'home index main landing' },
@@ -836,11 +814,22 @@ function initCommandPalette() {
   let activeItems = [];
   let prevFocus = null;
 
+  const isSignedInForNav = () => {
+    try {
+      const raw = localStorage.getItem('alumni_auth_current_user');
+      return Boolean(raw && JSON.parse(raw)?.uid);
+    } catch {
+      return false;
+    }
+  };
+
   const renderList = (queryText = '') => {
     const q = queryText.trim().toLowerCase();
+    const signedIn = isSignedInForNav();
+    const availableCommands = COMMANDS.filter(item => !item.authOnly || signedIn);
     const filtered = q
-      ? COMMANDS.filter(item => (`${item.title} ${item.desc} ${item.tag} ${item.keys}`).toLowerCase().includes(q))
-      : COMMANDS;
+      ? availableCommands.filter(item => (`${item.title} ${item.desc} ${item.tag} ${item.keys}`).toLowerCase().includes(q))
+      : availableCommands;
 
     activeItems = [];
     if (queryText.trim().length >= 2) {

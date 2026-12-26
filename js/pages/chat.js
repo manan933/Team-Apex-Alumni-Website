@@ -13,12 +13,14 @@ import {
 
 const POLL_INTERVAL_MS = 4500;
 const MAX_MSG_LEN = 1000;
+const GROUP_WINDOW_MS = 5 * 60 * 1000;
 
 let state = {
   actor: null,
   activeDept: '',
   currentRoom: null,
   rooms: [],
+  roomFilter: '',
   messages: [],
   hasMore: false,
   pollTimer: null,
@@ -62,6 +64,16 @@ function formatTimeLabel(iso) {
   return d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
 }
 
+function shouldGroupWithPrevious(prev, curr) {
+  if (!prev || !curr) return false;
+  if (prev.senderUid !== curr.senderUid) return false;
+  if (formatDayLabel(prev.createdAt) !== formatDayLabel(curr.createdAt)) return false;
+  const t1 = Date.parse(prev.createdAt);
+  const t2 = Date.parse(curr.createdAt);
+  if (Number.isNaN(t1) || Number.isNaN(t2)) return false;
+  return Math.abs(t2 - t1) <= GROUP_WINDOW_MS;
+}
+
 function showGate({ mode = 'auth', title, desc, primaryHref, primaryLabel, secondaryHref = 'index.html', secondaryLabel = 'Return Home' }) {
   stopPolling();
   document.body.classList.remove('chat-has-session');
@@ -74,8 +86,8 @@ function showGate({ mode = 'auth', title, desc, primaryHref, primaryLabel, secon
 
   const isWarn = mode === 'unmapped' || mode === 'forbidden';
   const iconSvg = isWarn
-    ? '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>'
-    : '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>';
+    ? '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>'
+    : '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>';
 
   gate.innerHTML = `
     <div class="chat-gate-card">
@@ -95,15 +107,15 @@ function renderRoleBadgeHtml(msg) {
     return '<span class="chat-role-badge is-super">Super Admin</span>';
   }
   if (msg.senderRole === 'dept_admin') {
-    return '<span class="chat-role-badge is-dept">Department Rep / Admin</span>';
+    return '<span class="chat-role-badge is-dept">Dept Rep</span>';
   }
   if (msg.senderGradYear) {
-    return `<span class="chat-batch-pill">Class of '${escapeHTML(String(msg.senderGradYear).slice(-2))}</span>`;
+    return `<span class="chat-batch-inline">&apos;${escapeHTML(String(msg.senderGradYear).slice(-2))}</span>`;
   }
   return '';
 }
 
-function renderMessageCardHtml(msg) {
+function renderMessageCardHtml(msg, isGrouped = false) {
   const isOwn = Boolean(state.actor?.uid && msg.senderUid === state.actor.uid);
   const isAdminSender = msg.senderRole === 'super_admin' || msg.senderRole === 'dept_admin';
   const fallbackAvatar = getFallbackAvatarDataURI(msg.senderName || 'GIET');
@@ -112,41 +124,57 @@ function renderMessageCardHtml(msg) {
     : 'giet-logo.webp';
   const canLinkProfile = msg.senderRole === 'alumni' && Boolean(msg.senderUid);
   const profileUrl = `profile.html?id=${encodeURIComponent(msg.senderUid)}`;
+  const timeText = formatTimeLabel(msg.createdAt);
 
-  const avatarMarkup = canLinkProfile
-    ? `<a href="${escapeHTML(profileUrl)}" class="chat-msg-avatar-link" aria-label="View profile of ${escapeHTML(msg.senderName)}">
-         <img src="${escapeHTML(avatarUrl)}" data-fallback="${escapeHTML(fallbackAvatar)}" alt="${escapeHTML(msg.senderName)}" class="chat-msg-avatar" loading="lazy" />
-       </a>`
-    : `<div class="chat-msg-avatar-box">
-         <img src="${escapeHTML(avatarUrl)}" data-fallback="${escapeHTML(fallbackAvatar)}" alt="${escapeHTML(msg.senderName)}" class="chat-msg-avatar" loading="lazy" />
-       </div>`;
+  const deleteBtnMarkup = msg.canDelete
+    ? `<button type="button" class="chat-msg-delete-btn" data-delete-id="${escapeHTML(msg.id)}" aria-label="Delete message" title="Delete message">
+         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+       </button>`
+    : '';
+
+  if (isOwn) {
+    return `
+      <article class="chat-msg-row is-own ${isGrouped ? 'is-grouped' : ''}" data-msg-id="${escapeHTML(msg.id)}">
+        <div class="chat-msg-stack">
+          ${!isGrouped ? `
+            <div class="chat-msg-header">
+              <time class="chat-msg-time" datetime="${escapeHTML(msg.createdAt)}">${escapeHTML(timeText)}</time>
+            </div>
+          ` : ''}
+          <div class="chat-bubble-line">
+            <div class="chat-bubble">${escapeHTML(msg.message)}</div>
+            ${deleteBtnMarkup}
+          </div>
+        </div>
+      </article>
+    `;
+  }
+
+  const avatarColMarkup = !isGrouped
+    ? (canLinkProfile
+      ? `<div class="chat-msg-avatar-col"><a href="${escapeHTML(profileUrl)}" class="chat-msg-avatar-link" aria-label="View profile of ${escapeHTML(msg.senderName)}"><img src="${escapeHTML(avatarUrl)}" data-fallback="${escapeHTML(fallbackAvatar)}" alt="${escapeHTML(msg.senderName)}" class="chat-msg-avatar" loading="lazy" /></a></div>`
+      : `<div class="chat-msg-avatar-col"><div class="chat-msg-avatar-box"><img src="${escapeHTML(avatarUrl)}" data-fallback="${escapeHTML(fallbackAvatar)}" alt="${escapeHTML(msg.senderName)}" class="chat-msg-avatar" loading="lazy" /></div></div>`)
+    : '<div class="chat-msg-avatar-col" aria-hidden="true"></div>';
 
   const senderNameMarkup = canLinkProfile
     ? `<a href="${escapeHTML(profileUrl)}" class="chat-sender-name">${escapeHTML(msg.senderName)}</a>`
     : `<span class="chat-sender-name">${escapeHTML(msg.senderName)}</span>`;
 
-  const deleteBtnMarkup = msg.canDelete
-    ? `<button type="button" class="chat-msg-delete-btn" data-delete-id="${escapeHTML(msg.id)}" aria-label="Delete message from ${escapeHTML(msg.senderName)}" title="Delete message">
-         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
-       </button>`
-    : '';
-
   return `
-    <article class="chat-msg-row ${isOwn ? 'is-own' : ''} ${isAdminSender ? 'is-admin-msg' : ''}" data-msg-id="${escapeHTML(msg.id)}">
-      ${avatarMarkup}
-      <div class="chat-msg-body-wrap">
-        <div class="chat-msg-meta">
-          <div class="chat-msg-sender-group">
+    <article class="chat-msg-row ${isGrouped ? 'is-grouped' : ''} ${isAdminSender ? 'is-admin-msg' : ''}" data-msg-id="${escapeHTML(msg.id)}">
+      ${avatarColMarkup}
+      <div class="chat-msg-stack">
+        ${!isGrouped ? `
+          <div class="chat-msg-header">
             ${senderNameMarkup}
             ${renderRoleBadgeHtml(msg)}
-            ${isOwn ? '<span class="chat-you-tag">You</span>' : ''}
+            <time class="chat-msg-time" datetime="${escapeHTML(msg.createdAt)}">${escapeHTML(timeText)}</time>
           </div>
-          <div class="chat-msg-actions">
-            <time class="chat-msg-time" datetime="${escapeHTML(msg.createdAt)}">${escapeHTML(formatTimeLabel(msg.createdAt))}</time>
-            ${deleteBtnMarkup}
-          </div>
+        ` : ''}
+        <div class="chat-bubble-line">
+          <div class="chat-bubble">${escapeHTML(msg.message)}</div>
+          ${deleteBtnMarkup}
         </div>
-        <p class="chat-msg-text">${escapeHTML(msg.message)}</p>
       </div>
     </article>
   `;
@@ -171,13 +199,13 @@ function attachMessageHandlers() {
     btn.addEventListener('click', async () => {
       const id = btn.getAttribute('data-delete-id');
       if (!id) return;
-      if (!window.confirm('Delete this message from Department Chat?')) return;
+      if (!window.confirm('Delete this message?')) return;
       try {
         btn.disabled = true;
         await deleteDepartmentChatMessage(id);
         state.messages = state.messages.filter(m => m.id !== id);
         renderMessages({ preserveScroll: true });
-        showToast('Message deleted.', 'info');
+        showToast('Message removed.', 'info');
       } catch (err) {
         showToast(err.message || 'Could not delete message.', 'danger');
         btn.disabled = false;
@@ -208,14 +236,18 @@ function renderMessages({ scrollBehavior = 'none', preserveScroll = false } = {}
   if (emptyEl) emptyEl.hidden = true;
 
   let lastDayKey = '';
+  let prevMsg = null;
   const htmlParts = [];
+
   for (const msg of state.messages) {
     const dayLabel = formatDayLabel(msg.createdAt);
     if (dayLabel !== lastDayKey) {
       lastDayKey = dayLabel;
       htmlParts.push(`<div class="chat-date-divider"><span>${escapeHTML(dayLabel)}</span></div>`);
     }
-    htmlParts.push(renderMessageCardHtml(msg));
+    const grouped = shouldGroupWithPrevious(prevMsg, msg);
+    htmlParts.push(renderMessageCardHtml(msg, grouped));
+    prevMsg = msg;
   }
 
   listEl.innerHTML = htmlParts.join('');
@@ -242,76 +274,105 @@ function renderRoomHeader() {
   if (titleEl) titleEl.textContent = room.name ? `${room.name}` : 'Department Chat';
   if (branchesEl) {
     const branchesText = Array.isArray(room.branches) && room.branches.length
-      ? room.branches.join(' • ')
-      : '';
+      ? `${room.branches.join(' · ')} · Text-only`
+      : 'Text-only department chat';
     branchesEl.textContent = branchesText;
   }
+
   if (actorPill) {
     if (actor.role === 'super_admin') {
       actorPill.className = 'chat-actor-pill is-super';
-      actorPill.textContent = 'Super Admin • All Departments';
+      actorPill.textContent = 'Super Admin';
     } else if (actor.role === 'dept_admin') {
       actorPill.className = 'chat-actor-pill is-dept';
-      actorPill.textContent = `Department Rep / Admin • ${actor.adminDept || state.activeDept}`;
+      actorPill.textContent = `Dept Rep • ${actor.adminDept || state.activeDept}`;
     } else {
       actorPill.className = 'chat-actor-pill';
       actorPill.textContent = `Alumni • ${state.activeDept}`;
     }
   }
+
   if (inputEl) {
     const deptLabel = room.key || state.activeDept || 'department';
-    inputEl.placeholder = window.innerWidth <= 640
-      ? `Message ${deptLabel} room...`
-      : `Message ${deptLabel} room... (Enter to send, Shift+Enter for new line)`;
+    inputEl.placeholder = `Message #${deptLabel}...`;
   }
 }
 
-function renderSuperAdminSwitcher() {
+function renderSidebarPanel() {
   const isSuper = state.actor?.role === 'super_admin';
-  const grid = document.getElementById('chat-workspace-grid');
-  const sidebar = document.getElementById('chat-dept-sidebar');
-  const listEl = document.getElementById('chat-dept-list');
+  const headingEl = document.getElementById('chat-sidebar-heading');
   const totalEl = document.getElementById('chat-rooms-total');
+  const searchWrap = document.getElementById('chat-room-search-wrap');
+  const listEl = document.getElementById('chat-dept-list');
+  const contextEl = document.getElementById('chat-room-context');
   const selectWrap = document.getElementById('chat-dept-select-wrap');
   const selectEl = document.getElementById('chat-dept-select');
 
-  if (!isSuper) {
-    grid?.classList.add('is-single-room');
-    if (sidebar) sidebar.hidden = true;
-    if (selectWrap) selectWrap.hidden = true;
-    return;
-  }
+  if (headingEl) headingEl.textContent = isSuper ? 'Departments' : 'Channel';
+  if (totalEl) totalEl.textContent = isSuper ? `${state.rooms.length}` : 'Active';
+  if (searchWrap) searchWrap.hidden = !isSuper;
+  if (selectWrap) selectWrap.hidden = !isSuper;
 
-  grid?.classList.remove('is-single-room');
-  if (sidebar) sidebar.hidden = false;
-  if (selectWrap) selectWrap.hidden = false;
-  if (totalEl) totalEl.textContent = `${state.rooms.length} Rooms`;
+  const filterTerm = state.roomFilter.trim().toLowerCase();
+  const visibleRooms = filterTerm
+    ? state.rooms.filter(r =>
+        (`${r.key} ${r.name} ${r.shortLabel || ''} ${(r.branches || []).join(' ')}`)
+          .toLowerCase()
+          .includes(filterTerm)
+      )
+    : state.rooms;
 
   if (listEl) {
-    listEl.innerHTML = state.rooms.map(r => `
-      <button type="button" class="chat-dept-item ${r.key === state.activeDept ? 'is-active' : ''}" data-dept="${escapeHTML(r.key)}">
-        <div class="chat-dept-item-main">
-          <div class="chat-dept-item-top">
+    if (!visibleRooms.length) {
+      listEl.innerHTML = `<div style="padding: 18px 12px; text-align: center; font-size: 13px; color: #64748B;">No department matched.</div>`;
+    } else {
+      listEl.innerHTML = visibleRooms.map(r => `
+        <button type="button" class="chat-dept-item ${r.key === state.activeDept ? 'is-active' : ''}" data-dept="${escapeHTML(r.key)}" ${!isSuper ? 'aria-current="true"' : ''}>
+          <div class="chat-dept-item-main">
             <span class="chat-dept-item-key">${escapeHTML(r.key)}</span>
-            <span class="chat-dept-item-name">${escapeHTML(r.name)}</span>
+            <div class="chat-dept-item-text">
+              <div class="chat-dept-item-name">${escapeHTML(r.name)}</div>
+              <div class="chat-dept-item-branches">${escapeHTML(r.shortLabel || '')}</div>
+            </div>
           </div>
-          <div class="chat-dept-item-branches">${escapeHTML(r.shortLabel || '')}</div>
-        </div>
-        <span class="chat-dept-msg-count">${Number(r.messageCount || 0)}</span>
-      </button>
-    `).join('');
+          <span class="chat-dept-msg-count">${Number(r.messageCount || 0)}</span>
+        </button>
+      `).join('');
 
-    listEl.querySelectorAll('.chat-dept-item').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const nextDept = btn.getAttribute('data-dept');
-        if (nextDept && nextDept !== state.activeDept) {
-          loadRoom(nextDept);
-        }
-      });
-    });
+      if (isSuper) {
+        listEl.querySelectorAll('.chat-dept-item').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const nextDept = btn.getAttribute('data-dept');
+            if (nextDept && nextDept !== state.activeDept) {
+              loadRoom(nextDept);
+            }
+          });
+        });
+      }
+    }
   }
 
-  if (selectEl) {
+  if (contextEl) {
+    if (isSuper || !state.currentRoom) {
+      contextEl.hidden = true;
+    } else {
+      contextEl.hidden = false;
+      const branches = Array.isArray(state.currentRoom.branches) ? state.currentRoom.branches : [];
+      contextEl.innerHTML = `
+        ${branches.length ? `
+          <div>
+            <div class="chat-context-label">Covered Programmes</div>
+            <div class="chat-context-branches">
+              ${branches.map(b => `<span class="chat-branch-chip">${escapeHTML(b)}</span>`).join('')}
+            </div>
+          </div>
+        ` : ''}
+        <p class="chat-context-note">Private text-only space for verified ${escapeHTML(state.currentRoom.key)} graduates, department representatives, and university administration.</p>
+      `;
+    }
+  }
+
+  if (selectEl && isSuper) {
     selectEl.innerHTML = state.rooms.map(r => `
       <option value="${escapeHTML(r.key)}" ${r.key === state.activeDept ? 'selected' : ''}>
         ${escapeHTML(r.key)} — ${escapeHTML(r.name)} (${Number(r.messageCount || 0)})
@@ -343,7 +404,7 @@ async function loadRoom(deptKey = '') {
     document.body.classList.add('chat-has-session');
 
     renderRoomHeader();
-    renderSuperAdminSwitcher();
+    renderSidebarPanel();
     renderMessages({ scrollBehavior: 'bottom' });
     startPolling();
   } catch (err) {
@@ -358,8 +419,8 @@ function handleChatLoadError(err) {
   if (status === 401) {
     showGate({
       mode: 'auth',
-      title: 'Sign In to Join Department Chat',
-      desc: 'Department Chat is a private text-only room for verified GIET University Alumni, Department Representatives, and the Super Admin.',
+      title: 'Sign In to Open Department Chat',
+      desc: 'Department Chat is a private text-only space available only to signed-in GIET University Alumni, Department Representatives, and Administrators.',
       primaryHref: 'login.html?next=chat.html',
       primaryLabel: 'Sign In with Alumni ID'
     });
@@ -405,7 +466,7 @@ async function pollNewMessages() {
 
     if (Array.isArray(data.rooms) && data.rooms.length) {
       state.rooms = data.rooms;
-      if (state.actor?.role === 'super_admin') renderSuperAdminSwitcher();
+      renderSidebarPanel();
     }
 
     let changed = false;
@@ -455,6 +516,7 @@ function bindUIEvents() {
   const scrollContainer = document.getElementById('chat-messages-scroll');
   const jumpBtn = document.getElementById('chat-jump-latest-btn');
   const olderBtn = document.getElementById('chat-load-older-btn');
+  const roomSearch = document.getElementById('chat-room-search');
   const selectEl = document.getElementById('chat-dept-select');
   const form = document.getElementById('chat-composer-form');
   const input = document.getElementById('chat-input');
@@ -470,6 +532,11 @@ function bindUIEvents() {
 
   jumpBtn?.addEventListener('click', () => {
     scrollToBottom(scrollContainer);
+  });
+
+  roomSearch?.addEventListener('input', () => {
+    state.roomFilter = roomSearch.value || '';
+    renderSidebarPanel();
   });
 
   selectEl?.addEventListener('change', (e) => {
@@ -505,24 +572,28 @@ function bindUIEvents() {
         scrollContainer.scrollTop = Math.max(0, newHeight - prevHeight);
       }
     } catch (err) {
-      showToast(err.message || 'Could not load older messages.', 'danger');
+      showToast(err.message || 'Could not load earlier messages.', 'danger');
     } finally {
       state.isLoadingOlder = false;
       olderBtn.disabled = false;
-      olderBtn.textContent = 'Load older messages';
+      olderBtn.textContent = 'Load earlier messages';
     }
   });
 
   const syncInputMetrics = () => {
     if (!input) return;
     input.style.height = 'auto';
-    const nextHeight = Math.min(120, Math.max(44, input.scrollHeight));
+    const nextHeight = Math.min(120, Math.max(36, input.scrollHeight));
     input.style.height = `${nextHeight}px`;
     input.style.overflowY = input.scrollHeight > 120 ? 'auto' : 'hidden';
+
     const len = input.value.length;
     if (charCountEl) {
-      charCountEl.textContent = len > 0 ? `${len}/${MAX_MSG_LEN}` : '';
+      charCountEl.textContent = len >= 750 ? `${len}/${MAX_MSG_LEN}` : '';
       charCountEl.classList.toggle('is-near-limit', len >= MAX_MSG_LEN - 80);
+    }
+    if (sendBtn) {
+      sendBtn.disabled = state.isSending || !input.value.trim();
     }
   };
 
@@ -530,7 +601,7 @@ function bindUIEvents() {
   input?.addEventListener('keydown', (e) => {
     if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
       e.preventDefault();
-      form?.requestSubmit();
+      if (input.value.trim()) form?.requestSubmit();
     }
   });
 
@@ -540,13 +611,12 @@ function bindUIEvents() {
 
     const text = input.value.trim();
     if (!text) {
-      showToast('Please type a message before sending.', 'warning');
       input.focus();
       return;
     }
 
     state.isSending = true;
-    if (sendBtn) sendBtn.disabled = true;
+    syncInputMetrics();
 
     try {
       const res = await sendDepartmentChatMessage({
@@ -554,6 +624,7 @@ function bindUIEvents() {
         message: text
       });
       input.value = '';
+      state.isSending = false;
       syncInputMetrics();
 
       if (res?.message) {
@@ -568,7 +639,7 @@ function bindUIEvents() {
       showToast(err.message || 'Unable to send message.', 'danger');
     } finally {
       state.isSending = false;
-      if (sendBtn) sendBtn.disabled = false;
+      syncInputMetrics();
       input?.focus();
     }
   });
@@ -580,6 +651,7 @@ function bindUIEvents() {
   });
 
   window.addEventListener('beforeunload', stopPolling);
+  syncInputMetrics();
 }
 
 document.addEventListener('DOMContentLoaded', async () => {
@@ -588,8 +660,8 @@ document.addEventListener('DOMContentLoaded', async () => {
   if (!user?.uid) {
     showGate({
       mode: 'auth',
-      title: 'Sign In to Join Department Chat',
-      desc: 'Department Chat is a private text-only discussion space for verified GIET University Alumni, Department Representatives, and the Super Admin.',
+      title: 'Sign In to Open Department Chat',
+      desc: 'Department Chat is a private text-only space available only to signed-in GIET University Alumni, Department Representatives, and Administrators.',
       primaryHref: 'login.html?next=chat.html',
       primaryLabel: 'Sign In with Alumni ID'
     });

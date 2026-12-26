@@ -47,7 +47,6 @@
         <a href="news.html" class="nav-link">News &amp; Stories</a>
         <a href="events.html" class="nav-link">Events</a>
         <a href="donate.html" class="nav-link">Donate</a>
-        <a href="chat.html" class="nav-link active">Dept Chat</a>
       </nav>
 
       <div class="header-actions">
@@ -84,7 +83,6 @@
       <a href="news.html" class="mobile-nav-link">News &amp; Stories</a>
       <a href="events.html" class="mobile-nav-link">Events</a>
       <a href="donate.html" class="mobile-nav-link">Donate</a>
-      <a href="chat.html" class="mobile-nav-link active">Department Chat</a>
     </div>
 
     <div id="mobile-auth-container"></div>
@@ -103,26 +101,33 @@
     <section id="chat-gate" class="chat-gate-wrap" hidden></section>
 
     <section id="chat-shell" class="chat-shell" hidden>
-      <div class="container chat-container">
+      <div class="chat-frame-outer">
         <div id="chat-workspace-grid" class="chat-workspace">
 
-          <aside id="chat-dept-sidebar" class="chat-sidebar" aria-label="Department Chat Rooms" hidden>
+          <aside id="chat-dept-sidebar" class="chat-sidebar" aria-label="Department Channels">
             <div class="chat-sidebar-header">
-              <h2>Departments</h2>
-              <span class="chat-sidebar-count" id="chat-rooms-total">13 Rooms</span>
+              <div class="chat-sidebar-title-wrap">
+                <h2 id="chat-sidebar-heading">Channels</h2>
+                <span class="chat-sidebar-count" id="chat-rooms-total">1 Room</span>
+              </div>
+              <div id="chat-room-search-wrap" class="chat-room-search-wrap" hidden>
+                <label for="chat-room-search" class="sr-only">Filter department channels</label>
+                <input type="search" id="chat-room-search" class="chat-room-search" placeholder="Find department..." autocomplete="off" />
+              </div>
             </div>
             <div id="chat-dept-list" class="chat-dept-list"></div>
+            <div id="chat-room-context" class="chat-room-context" hidden></div>
           </aside>
 
           <div class="chat-panel">
 
             <header class="chat-room-header" id="chat-room-header">
               <div class="chat-room-info">
-                <div class="chat-room-title-row">
-                  <span id="chat-room-code" class="chat-dept-badge">DEPT</span>
+                <div class="chat-room-monogram" id="chat-room-code" aria-hidden="true">DEPT</div>
+                <div class="chat-room-titles">
                   <h1 id="chat-room-title" class="chat-room-title">Department Chat</h1>
+                  <p id="chat-room-branches" class="chat-room-branches"></p>
                 </div>
-                <p id="chat-room-branches" class="chat-room-branches"></p>
               </div>
 
               <div class="chat-room-controls">
@@ -130,26 +135,23 @@
                   <label for="chat-dept-select" class="sr-only">Switch Department</label>
                   <select id="chat-dept-select" class="form-control chat-dept-select"></select>
                 </div>
-                <div class="chat-role-meta">
-                  <span id="chat-actor-pill" class="chat-actor-pill">Verified Member</span>
-                  <span class="chat-textonly-tag" title="Strictly text-only group chat">Text-Only</span>
-                </div>
+                <span id="chat-actor-pill" class="chat-actor-pill">Verified Member</span>
               </div>
             </header>
 
             <div id="chat-messages-scroll" class="chat-messages-scroll" aria-live="polite" aria-label="Department messages">
               <div id="chat-load-older-wrap" class="chat-load-older-wrap" hidden>
-                <button type="button" id="chat-load-older-btn" class="btn btn-outline btn-sm">
-                  Load older messages
+                <button type="button" id="chat-load-older-btn" class="chat-load-older-btn">
+                  Load earlier messages
                 </button>
               </div>
 
               <div id="chat-empty-state" class="chat-empty-state" hidden>
                 <div class="chat-empty-icon" aria-hidden="true">
-                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
                 </div>
-                <h2>Welcome to your Department Chat</h2>
-                <p>No messages here yet. Start a text-only conversation with alumni and department representatives.</p>
+                <h2>Start the conversation</h2>
+                <p>No messages in this room yet. Say hello to classmates and department representatives.</p>
               </div>
 
               <div id="chat-messages-list" class="chat-messages-list"></div>
@@ -157,27 +159,24 @@
 
             <div id="chat-jump-latest-wrap" class="chat-jump-latest-wrap" hidden>
               <button type="button" id="chat-jump-latest-btn" class="chat-jump-latest-btn">
-                New messages &darr;
+                Jump to latest &darr;
               </button>
             </div>
 
             <form id="chat-composer-form" class="chat-composer" novalidate>
-              <div class="chat-composer-input-wrap">
+              <div class="chat-composer-box">
                 <label for="chat-input" class="sr-only">Write a message</label>
                 <textarea
                   id="chat-input"
                   class="chat-input"
                   rows="1"
                   maxlength="1000"
-                  placeholder="Write a text message..."
+                  placeholder="Write a message..."
                   autocomplete="off"
                 ></textarea>
-              </div>
-              <div class="chat-composer-actions">
                 <span id="chat-char-count" class="chat-char-count" aria-live="polite"></span>
-                <button type="submit" id="chat-send-btn" class="btn btn-primary chat-send-btn" aria-label="Send message">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
-                  <span class="chat-send-label">Send</span>
+                <button type="submit" id="chat-send-btn" class="chat-send-btn" aria-label="Send message" disabled>
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
                 </button>
               </div>
             </form>
@@ -211,7 +210,6 @@
             <li><a href="videos.html" class="footer-link">Videos</a></li>
             <li><a href="events.html" class="footer-link">Events</a></li>
             <li><a href="donate.html" class="footer-link">Donate</a></li>
-            <li><a href="chat.html" class="footer-link">Department Chat</a></li>
           </ul>
         </div>
 
