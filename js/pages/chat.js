@@ -64,7 +64,7 @@ function formatTimeLabel(iso) {
   return d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
 }
 
-function shouldGroupWithPrevious(prev, curr) {
+function canGroupMessages(prev, curr) {
   if (!prev || !curr) return false;
   if (prev.senderUid !== curr.senderUid) return false;
   if (formatDayLabel(prev.createdAt) !== formatDayLabel(curr.createdAt)) return false;
@@ -86,8 +86,8 @@ function showGate({ mode = 'auth', title, desc, primaryHref, primaryLabel, secon
 
   const isWarn = mode === 'unmapped' || mode === 'forbidden';
   const iconSvg = isWarn
-    ? '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>'
-    : '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>';
+    ? '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>'
+    : '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>';
 
   gate.innerHTML = `
     <div class="chat-gate-card">
@@ -110,21 +110,23 @@ function renderRoleBadgeHtml(msg) {
     return '<span class="chat-role-badge is-dept">Dept Rep</span>';
   }
   if (msg.senderGradYear) {
-    return `<span class="chat-batch-inline">&middot; Batch &apos;${escapeHTML(String(msg.senderGradYear).slice(-2))}</span>`;
+    return `<span class="chat-batch-inline">&middot; &apos;${escapeHTML(String(msg.senderGradYear).slice(-2))}</span>`;
   }
   return '';
 }
 
-function renderMessageCardHtml(msg, isGrouped = false) {
+function renderMessageCardHtml(msg, { isFirstInGroup = true, isLastInGroup = true } = {}) {
   const isOwn = Boolean(state.actor?.uid && msg.senderUid === state.actor.uid);
   const isAdminSender = msg.senderRole === 'super_admin' || msg.senderRole === 'dept_admin';
-  const fallbackAvatar = getFallbackAvatarDataURI(msg.senderName || 'GIET');
-  const avatarUrl = msg.senderRole === 'alumni'
-    ? safeImageURL(msg.senderPhotoUrl, fallbackAvatar)
-    : 'giet-logo.webp';
-  const canLinkProfile = msg.senderRole === 'alumni' && Boolean(msg.senderUid);
-  const profileUrl = `profile.html?id=${encodeURIComponent(msg.senderUid)}`;
   const timeText = formatTimeLabel(msg.createdAt);
+
+  const rowClasses = [
+    'chat-msg-row',
+    isOwn ? 'is-own' : '',
+    isAdminSender ? 'is-admin-msg' : '',
+    isFirstInGroup ? 'is-group-start' : 'is-group-cont',
+    isLastInGroup ? 'is-group-end' : ''
+  ].filter(Boolean).join(' ');
 
   const deleteBtnMarkup = msg.canDelete
     ? `<button type="button" class="chat-msg-delete-btn" data-delete-id="${escapeHTML(msg.id)}" aria-label="Delete message" title="Delete message">
@@ -132,25 +134,32 @@ function renderMessageCardHtml(msg, isGrouped = false) {
        </button>`
     : '';
 
+  const timeFooterMarkup = isLastInGroup
+    ? `<div class="chat-msg-time-row"><time class="chat-msg-time" datetime="${escapeHTML(msg.createdAt)}">${escapeHTML(timeText)}</time></div>`
+    : '';
+
   if (isOwn) {
     return `
-      <article class="chat-msg-row is-own ${isGrouped ? 'is-grouped' : ''}" data-msg-id="${escapeHTML(msg.id)}">
+      <article class="${rowClasses}" data-msg-id="${escapeHTML(msg.id)}">
         <div class="chat-msg-stack">
-          ${!isGrouped ? `
-            <div class="chat-msg-header">
-              <time class="chat-msg-time" datetime="${escapeHTML(msg.createdAt)}">${escapeHTML(timeText)}</time>
-            </div>
-          ` : ''}
           <div class="chat-bubble-line">
             <div class="chat-bubble">${escapeHTML(msg.message)}</div>
             ${deleteBtnMarkup}
           </div>
+          ${timeFooterMarkup}
         </div>
       </article>
     `;
   }
 
-  const avatarColMarkup = !isGrouped
+  const fallbackAvatar = getFallbackAvatarDataURI(msg.senderName || 'GIET');
+  const avatarUrl = msg.senderRole === 'alumni'
+    ? safeImageURL(msg.senderPhotoUrl, fallbackAvatar)
+    : 'giet-logo.webp';
+  const canLinkProfile = msg.senderRole === 'alumni' && Boolean(msg.senderUid);
+  const profileUrl = `profile.html?id=${encodeURIComponent(msg.senderUid)}`;
+
+  const avatarColMarkup = isFirstInGroup
     ? (canLinkProfile
       ? `<div class="chat-msg-avatar-col"><a href="${escapeHTML(profileUrl)}" class="chat-msg-avatar-link" aria-label="View profile of ${escapeHTML(msg.senderName)}"><img src="${escapeHTML(avatarUrl)}" data-fallback="${escapeHTML(fallbackAvatar)}" alt="${escapeHTML(msg.senderName)}" class="chat-msg-avatar" loading="lazy" /></a></div>`
       : `<div class="chat-msg-avatar-col"><div class="chat-msg-avatar-box"><img src="${escapeHTML(avatarUrl)}" data-fallback="${escapeHTML(fallbackAvatar)}" alt="${escapeHTML(msg.senderName)}" class="chat-msg-avatar" loading="lazy" /></div></div>`)
@@ -161,20 +170,20 @@ function renderMessageCardHtml(msg, isGrouped = false) {
     : `<span class="chat-sender-name">${escapeHTML(msg.senderName)}</span>`;
 
   return `
-    <article class="chat-msg-row ${isGrouped ? 'is-grouped' : ''} ${isAdminSender ? 'is-admin-msg' : ''}" data-msg-id="${escapeHTML(msg.id)}">
+    <article class="${rowClasses}" data-msg-id="${escapeHTML(msg.id)}">
       ${avatarColMarkup}
       <div class="chat-msg-stack">
-        ${!isGrouped ? `
-          <div class="chat-msg-header">
+        ${isFirstInGroup ? `
+          <div class="chat-msg-sender-row">
             ${senderNameMarkup}
             ${renderRoleBadgeHtml(msg)}
-            <time class="chat-msg-time" datetime="${escapeHTML(msg.createdAt)}">${escapeHTML(timeText)}</time>
           </div>
         ` : ''}
         <div class="chat-bubble-line">
           <div class="chat-bubble">${escapeHTML(msg.message)}</div>
           ${deleteBtnMarkup}
         </div>
+        ${timeFooterMarkup}
       </div>
     </article>
   `;
@@ -236,18 +245,22 @@ function renderMessages({ scrollBehavior = 'none', preserveScroll = false } = {}
   if (emptyEl) emptyEl.hidden = true;
 
   let lastDayKey = '';
-  let prevMsg = null;
   const htmlParts = [];
 
-  for (const msg of state.messages) {
+  for (let i = 0; i < state.messages.length; i += 1) {
+    const msg = state.messages[i];
+    const prevMsg = i > 0 ? state.messages[i - 1] : null;
+    const nextMsg = i < state.messages.length - 1 ? state.messages[i + 1] : null;
+
     const dayLabel = formatDayLabel(msg.createdAt);
     if (dayLabel !== lastDayKey) {
       lastDayKey = dayLabel;
       htmlParts.push(`<div class="chat-date-divider"><span>${escapeHTML(dayLabel)}</span></div>`);
     }
-    const grouped = shouldGroupWithPrevious(prevMsg, msg);
-    htmlParts.push(renderMessageCardHtml(msg, grouped));
-    prevMsg = msg;
+
+    const isFirstInGroup = !canGroupMessages(prevMsg, msg);
+    const isLastInGroup = !canGroupMessages(msg, nextMsg);
+    htmlParts.push(renderMessageCardHtml(msg, { isFirstInGroup, isLastInGroup }));
   }
 
   listEl.innerHTML = htmlParts.join('');
@@ -267,17 +280,14 @@ function renderRoomHeader() {
   const codeEl = document.getElementById('chat-room-code');
   const titleEl = document.getElementById('chat-room-title');
   const branchesEl = document.getElementById('chat-room-branches');
-  const lockIconEl = document.getElementById('chat-room-lock-icon');
   const actorPill = document.getElementById('chat-actor-pill');
   const inputEl = document.getElementById('chat-input');
 
   if (codeEl) codeEl.textContent = room.key || state.activeDept || 'DEPT';
   if (titleEl) titleEl.textContent = room.name ? `${room.name}` : 'Department Chat';
-  if (lockIconEl) lockIconEl.hidden = actor.role === 'super_admin';
   if (branchesEl) {
-    const branchesText = Array.isArray(room.branches) && room.branches.length
-      ? room.branches.join(' · ')
-      : 'Text-only department channel';
+    const branchesText = room.shortLabel
+      || (Array.isArray(room.branches) && room.branches.length ? room.branches.join(' · ') : 'Department channel');
     branchesEl.textContent = branchesText;
   }
 
@@ -295,25 +305,29 @@ function renderRoomHeader() {
   }
 
   if (inputEl) {
-    const roomTitle = room.name || state.activeDept || 'department';
-    inputEl.placeholder = `Message ${roomTitle}...`;
+    const roomLabel = room.key || state.activeDept || 'department';
+    inputEl.placeholder = `Message ${roomLabel}...`;
   }
 }
 
 function renderSidebarPanel() {
   const isSuper = state.actor?.role === 'super_admin';
-  const headingEl = document.getElementById('chat-sidebar-heading');
-  const totalEl = document.getElementById('chat-rooms-total');
+  const frameOuter = document.getElementById('chat-frame-outer');
+  const workspaceGrid = document.getElementById('chat-workspace-grid');
+  const sidebarEl = document.getElementById('chat-dept-sidebar');
   const searchWrap = document.getElementById('chat-room-search-wrap');
   const listEl = document.getElementById('chat-dept-list');
-  const contextEl = document.getElementById('chat-room-context');
   const selectWrap = document.getElementById('chat-dept-select-wrap');
   const selectEl = document.getElementById('chat-dept-select');
+  const selectLabelEl = document.getElementById('chat-dept-pill-label');
 
-  if (headingEl) headingEl.textContent = isSuper ? 'Department Rooms' : 'Your Channel';
-  if (totalEl) totalEl.textContent = isSuper ? `${state.rooms.length} rooms` : 'Locked';
+  if (frameOuter) frameOuter.classList.toggle('has-sidebar', isSuper);
+  if (workspaceGrid) workspaceGrid.classList.toggle('is-single-room', !isSuper);
+  if (sidebarEl) sidebarEl.hidden = !isSuper;
   if (searchWrap) searchWrap.hidden = !isSuper;
   if (selectWrap) selectWrap.hidden = !isSuper;
+
+  if (!isSuper) return;
 
   const filterTerm = state.roomFilter.trim().toLowerCase();
   const visibleRooms = filterTerm
@@ -326,7 +340,7 @@ function renderSidebarPanel() {
 
   if (listEl) {
     if (!visibleRooms.length) {
-      listEl.innerHTML = `<div style="padding: 18px 12px; text-align: center; font-size: 13px; color: #64748B;">No department matched.</div>`;
+      listEl.innerHTML = `<div style="padding: 18px 12px; text-align: center; font-size: 13px; color: #6B7280;">No department matched.</div>`;
     } else {
       listEl.innerHTML = visibleRooms.map(r => `
         <button type="button" class="chat-dept-item ${r.key === state.activeDept ? 'is-active' : ''}" data-dept="${escapeHTML(r.key)}" role="option" aria-selected="${r.key === state.activeDept ? 'true' : 'false'}">
@@ -335,46 +349,26 @@ function renderSidebarPanel() {
               <span class="chat-dept-item-key">${escapeHTML(r.key)}</span>
               <span class="chat-dept-item-name">${escapeHTML(r.name)}</span>
             </div>
-            <div class="chat-dept-item-branches">${escapeHTML(r.shortLabel || '')}</div>
           </div>
           <span class="chat-dept-msg-count">${Number(r.messageCount || 0)}</span>
         </button>
       `).join('');
 
-      if (isSuper) {
-        listEl.querySelectorAll('.chat-dept-item').forEach(btn => {
-          btn.addEventListener('click', () => {
-            const nextDept = btn.getAttribute('data-dept');
-            if (nextDept && nextDept !== state.activeDept) {
-              loadRoom(nextDept);
-            }
-          });
+      listEl.querySelectorAll('.chat-dept-item').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const nextDept = btn.getAttribute('data-dept');
+          if (nextDept && nextDept !== state.activeDept) {
+            loadRoom(nextDept);
+          }
         });
-      }
+      });
     }
   }
 
-  if (contextEl) {
-    if (isSuper || !state.currentRoom) {
-      contextEl.hidden = true;
-    } else {
-      contextEl.hidden = false;
-      const branches = Array.isArray(state.currentRoom.branches) ? state.currentRoom.branches : [];
-      contextEl.innerHTML = `
-        ${branches.length ? `
-          <div>
-            <div class="chat-context-label">Covered Programmes</div>
-            <div class="chat-context-branches">
-              ${branches.map(b => `<span class="chat-branch-chip">${escapeHTML(b)}</span>`).join('')}
-            </div>
-          </div>
-        ` : ''}
-        <p class="chat-context-note">Private text-only space for verified ${escapeHTML(state.currentRoom.key)} graduates, department representatives, and university administration.</p>
-      `;
-    }
+  if (selectLabelEl) {
+    selectLabelEl.textContent = state.activeDept || 'DEPT';
   }
-
-  if (selectEl && isSuper) {
+  if (selectEl) {
     selectEl.innerHTML = state.rooms.map(r => `
       <option value="${escapeHTML(r.key)}" ${r.key === state.activeDept ? 'selected' : ''}>
         ${escapeHTML(r.key)} — ${escapeHTML(r.name)} (${Number(r.messageCount || 0)})
@@ -422,7 +416,7 @@ function handleChatLoadError(err) {
     showGate({
       mode: 'auth',
       title: 'Sign In to Open Department Chat',
-      desc: 'Department Chat is a private text-only space available only to signed-in GIET University Alumni, Department Representatives, and Administrators.',
+      desc: 'Department Chat is a private text-only channel for signed-in GIET University alumni, department representatives, and administrators.',
       primaryHref: 'login.html?next=chat.html',
       primaryLabel: 'Sign In with Alumni ID'
     });
@@ -433,7 +427,7 @@ function handleChatLoadError(err) {
     showGate({
       mode: 'unmapped',
       title: 'Academic Department Not Mapped Yet',
-      desc: err.message || 'Your alumni profile does not currently specify a branch mapped to a department room. Update your academic branch in My Profile or contact Admin.',
+      desc: err.message || 'Your alumni profile does not currently specify a branch mapped to a department room. Update your academic branch in My Profile or contact administration.',
       primaryHref: 'profile.html',
       primaryLabel: 'Update Academic Branch',
       secondaryHref: 'directory.html',
@@ -585,7 +579,7 @@ function bindUIEvents() {
   const syncInputMetrics = () => {
     if (!input) return;
     input.style.height = 'auto';
-    const nextHeight = Math.min(120, Math.max(36, input.scrollHeight));
+    const nextHeight = Math.min(120, Math.max(34, input.scrollHeight));
     input.style.height = `${nextHeight}px`;
     input.style.overflowY = input.scrollHeight > 120 ? 'auto' : 'hidden';
 
@@ -663,7 +657,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     showGate({
       mode: 'auth',
       title: 'Sign In to Open Department Chat',
-      desc: 'Department Chat is a private text-only space available only to signed-in GIET University Alumni, Department Representatives, and Administrators.',
+      desc: 'Department Chat is a private text-only channel for signed-in GIET University alumni, department representatives, and administrators.',
       primaryHref: 'login.html?next=chat.html',
       primaryLabel: 'Sign In with Alumni ID'
     });
