@@ -1,4 +1,5 @@
 import { getAlumniPage } from '../storage-service.js';
+import { EXTRA_FIELD_LABELS } from '../../lib/profile-fields.mjs';
 import {
   escapeHTML,
   safeImageURL,
@@ -441,9 +442,10 @@ function renderAlumniGrid(alumniList = null) {
     card.className = 'alumni-card id-badge-card';
     card.setAttribute('data-uid', alumnus.uid || '');
 
+    const extra = (alumnus.extra && typeof alumnus.extra === 'object') ? alumnus.extra : {};
     const roleText = (alumnus.jobTitle && alumnus.company)
       ? `${alumnus.jobTitle} \u00B7 ${alumnus.company}`
-      : (alumnus.jobTitle || alumnus.company || alumnus.headline || '');
+      : (alumnus.jobTitle || alumnus.company || alumnus.headline || extra.careerStatus || '');
 
     const acad = formatAcademicCredential(alumnus);
     const degreeCompact = acad.badge || alumnus.industry || 'GIET ALUMNI';
@@ -488,7 +490,7 @@ function renderAlumniGrid(alumniList = null) {
             ? `<a href="${escapeHTML(linkedinUrl)}" target="_blank" rel="noopener noreferrer" class="id-linkedin-link">LinkedIn</a>`
             : (locationText
               ? `<span class="id-location-fallback">${escapeHTML(locationText)}</span>`
-              : (alumnus.rollNo ? `<span class="id-location-fallback">${escapeHTML(alumnus.rollNo)}</span>` : '<span></span>'))}
+              : '<span></span>')}
           <a href="profile.html?id=${encodeURIComponent(alumnus.uid || '')}" class="id-view-profile-btn">View Profile</a>
         </div>
       </div>
@@ -562,8 +564,8 @@ function renderAlumniTable(alumniList = null) {
       </td>
       <td data-label="Role & Org">
         <div>
-          <div style="font-weight: 600; color: var(--color-primary);">${escapeHTML(a.jobTitle || '—')}</div>
-          ${a.company ? `<div style="font-size: var(--text-xs); color: var(--color-text-secondary);">${escapeHTML(a.company)}</div>` : ''}
+          <div style="font-weight: 600; color: var(--color-primary);">${escapeHTML(a.jobTitle || a.extra?.careerStatus || '—')}</div>
+          ${(a.company || a.extra?.workMode) ? `<div style="font-size: var(--text-xs); color: var(--color-text-secondary);">${escapeHTML([a.company, a.extra?.workMode].filter(Boolean).join(' · '))}</div>` : ''}
         </div>
       </td>
       <td data-label="Programme & Course">${escapeHTML(degreeLabel)}</td>
@@ -672,31 +674,45 @@ window.openAlumniModal = function(uid, triggerEl = null) {
   if (a.openToHire) availBadges.push('<span class="dossier-avail-badge">Hiring / Referrals</span>');
   if (a.openToSpeak) availBadges.push('<span class="dossier-avail-badge">Guest Speaker</span>');
 
+  const extra = (a.extra && typeof a.extra === 'object') ? a.extra : {};
   const credCells = [];
   const acad = formatAcademicCredential(a);
+  if (extra.careerStatus) credCells.push(['Current Status', extra.careerStatus]);
   if (acad.programme) credCells.push(['Programme', acad.programme]);
   if (acad.course) credCells.push(['Course / Branch', acad.course]);
   if (a.gradYear || a.batchLabel) credCells.push(['Academic Batch', a.gradYear ? `Class of ${a.gradYear}` : a.batchLabel]);
-  if (a.rollNo) credCells.push(['Alumni ID', a.rollNo]);
+  if (extra.admissionYear) credCells.push(['Admission Year', extra.admissionYear]);
+  if (extra.campusSchool) credCells.push(['School / Institute', extra.campusSchool]);
+  if (extra.sectionGroup) credCells.push(['Section / Group', extra.sectionGroup]);
+  if (extra.hostel) credCells.push(['Hostel / Residence', extra.hostel]);
+  if (a.campusClubs) credCells.push(['Campus Clubs & Societies', a.campusClubs]);
+  if (extra.finalYearProject) credCells.push(['Final Year Project / Thesis', extra.finalYearProject]);
   const loc = [a.city, a.country].filter(Boolean).join(', ');
   if (loc) credCells.push(['Location', loc]);
+  if (extra.hometown) credCells.push(['Hometown', extra.hometown]);
   if (a.industry) credCells.push(['Industry Domain', a.industry]);
   if (a.experienceYears) credCells.push(['Experience', a.experienceYears]);
-  if (a.campusClubs) credCells.push(['Campus Clubs & Hostel', a.campusClubs]);
+  if (extra.workMode) credCells.push(['Work Arrangement', extra.workMode]);
+  if (extra.languages) credCells.push(['Languages Known', extra.languages]);
   if (a.showPhone && a.phone) credCells.push(['Phone / WhatsApp', a.phone]);
   const optEmail = a.personalEmail || a.email;
   if (a.showEmail && optEmail) credCells.push(['Contact Email', optEmail]);
 
-  if (a.extra && typeof a.extra === 'object') {
-    Object.entries(a.extra).slice(0, 4).forEach(([k, v]) => {
-      if (v && !/password|hash|secret/i.test(k)) credCells.push([k, String(v)]);
-    });
-  }
+  const handledExtraKeys = new Set([
+    'careerStatus', 'admissionYear', 'campusSchool', 'sectionGroup', 'hostel',
+    'finalYearProject', 'campusMemory', 'hometown', 'workMode', 'languages', 'mentorshipTopics'
+  ]);
+  Object.entries(extra).forEach(([k, v]) => {
+    if (!handledExtraKeys.has(k) && v && !/password|hash|secret/i.test(k)) {
+      credCells.push([EXTRA_FIELD_LABELS[k] || k, String(v)]);
+    }
+  });
 
   const safeLinkedIn = safeExternalURL(a.linkedin, '');
   const safeGithub = safeExternalURL(a.github, '');
   const safeWebsite = safeExternalURL(a.website, '');
-  const safeSocial = safeExternalURL(a.twitter || a.instagram, '');
+  const safeTwitter = safeExternalURL(a.twitter, '');
+  const safeInstagram = safeExternalURL(a.instagram, '');
 
   body.innerHTML = `
     <div class="dossier-hero-banner">
@@ -722,6 +738,24 @@ window.openAlumniModal = function(uid, triggerEl = null) {
               <span class="dossier-cred-val">${escapeHTML(val)}</span>
             </div>
           `).join('')}
+        </div>
+      ` : ''}
+
+      ${extra.campusMemory ? `
+        <div class="dossier-section-block">
+          <div class="dossier-section-title">Favorite Campus Memory</div>
+          <div class="dossier-history-list">
+            <div class="dossier-history-row">${escapeHTML(extra.campusMemory)}</div>
+          </div>
+        </div>
+      ` : ''}
+
+      ${extra.mentorshipTopics ? `
+        <div class="dossier-section-block">
+          <div class="dossier-section-title">How I Can Help Students</div>
+          <div class="dossier-history-list">
+            <div class="dossier-history-row">${escapeHTML(extra.mentorshipTopics)}</div>
+          </div>
         </div>
       ` : ''}
 
@@ -770,7 +804,8 @@ window.openAlumniModal = function(uid, triggerEl = null) {
         ${safeLinkedIn ? `<a href="${escapeHTML(safeLinkedIn)}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm dossier-linkedin-btn">LinkedIn</a>` : ''}
         ${safeGithub ? `<a href="${escapeHTML(safeGithub)}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">GitHub</a>` : ''}
         ${safeWebsite ? `<a href="${escapeHTML(safeWebsite)}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">Website</a>` : ''}
-        ${safeSocial ? `<a href="${escapeHTML(safeSocial)}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">Social</a>` : ''}
+        ${safeTwitter ? `<a href="${escapeHTML(safeTwitter)}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">X</a>` : ''}
+        ${safeInstagram ? `<a href="${escapeHTML(safeInstagram)}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">Instagram</a>` : ''}
       </div>
     </div>
   `;

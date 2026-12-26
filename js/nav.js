@@ -439,6 +439,10 @@ function initAuthUI() {
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
                   My Profile
                 </a>
+                <a href="profile.html?edit=1" class="dropdown-item" role="menuitem">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
+                  Complete Your Profile
+                </a>
               ` : ''}
               <a href="chat.html" class="dropdown-item" role="menuitem">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
@@ -475,7 +479,7 @@ function initAuthUI() {
             <div style="font-size: var(--text-sm); font-weight: var(--font-bold); color: var(--color-primary); margin-bottom: 2px;">${escapeHTML(displayName)}</div>
             <div style="font-size: var(--text-xs); color: var(--color-text-secondary); margin-bottom: var(--space-3);">${escapeHTML(roleSubtitle)}</div>
             <div style="display: flex; flex-direction: column; gap: var(--space-2);">
-              ${!user.isSystemAccount ? `<a href="profile.html" class="btn btn-outline btn-sm btn-block">My Profile</a>` : ''}
+              ${!user.isSystemAccount ? `<a href="profile.html" class="btn btn-outline btn-sm btn-block">My Profile</a><a href="profile.html?edit=1" class="btn btn-primary btn-sm btn-block">Complete Your Profile</a>` : ''}
               <a href="chat.html" class="btn btn-outline btn-sm btn-block">Department Chat</a>
               ${isAdmin ? `<a href="admin.html" class="btn btn-accent btn-sm btn-block">${escapeHTML(adminNavLabel)}</a>` : ''}
               <button type="button" id="mobile-logout-btn" class="btn btn-outline btn-sm btn-block" style="color: var(--color-danger-ink); border-color: var(--color-danger);">Sign Out</button>
@@ -773,7 +777,8 @@ function initCommandPalette() {
     { title: 'News & Gazette Stories', desc: 'Campus breakthroughs, achievements & alumni dispatches', url: 'news.html', tag: 'Gazette', keys: 'news gazette stories articles achievements' },
     { title: 'Keynote Video Archive', desc: 'Lectures, alumni spotlights & campus documentaries', url: 'videos.html', tag: 'Videos', keys: 'videos watch talks keynote media' },
     { title: 'Endowment & Ways to Give', desc: 'Support scholarships, innovation labs & 80G funds', url: 'donate.html', tag: 'Giving', keys: 'donate endowment scholarship fund 80g' },
-    { title: 'My Alumni Profile', desc: 'View or update your official academic & career record', url: 'profile.html', tag: 'Portal', keys: 'profile edit account record bio', authOnly: true },
+    { title: 'My Alumni Profile', desc: 'View your official academic & career record', url: 'profile.html', tag: 'Portal', keys: 'profile account record bio', authOnly: true },
+    { title: 'Complete Your Profile', desc: 'Add student & career details and choose what to Show or Hide', url: 'profile.html?edit=1', tag: 'Profile', keys: 'complete profile edit privacy show hide details', authOnly: true },
     { title: 'Department Chat', desc: 'Signed-in text group discussion for your academic department', url: 'chat.html', tag: 'Community', keys: 'department chat group messages discussion', authOnly: true },
     { title: 'Submit an Alumni Story', desc: 'Share career milestones or batch news with the Gazette', url: 'news.html#submit', tag: 'Contribute', keys: 'submit story write publish news' },
     { title: 'Alumni Sign In / Registration', desc: 'Access your member portal or register as a graduate', url: 'login.html', tag: 'Account', keys: 'login signin signup register' },

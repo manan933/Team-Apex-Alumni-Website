@@ -44,7 +44,12 @@ function buildRoomMetadata(spec, messageCount = 0) {
 }
 
 function formatMessageForViewer(row, access) {
-  const base = serializeChatMessage(row);
+  const canSeeId = Boolean(
+    access.role === ROLE_SUPER_ADMIN ||
+    access.role === ROLE_DEPT_ADMIN ||
+    row.sender_uid === access.uid
+  );
+  const base = serializeChatMessage(row, { includePrivate: canSeeId });
   if (!base) return null;
   const canDelete = Boolean(
     access.role === ROLE_SUPER_ADMIN ||

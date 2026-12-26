@@ -8,6 +8,12 @@ import {
 } from '../auth.js';
 import { getAlumni, getAlumniById, saveAlumniProfile, uploadProfilePhoto, getSubmissions } from '../storage-service.js';
 import {
+  EXTRA_FIELD_LABELS,
+  EXTRA_FIELD_DEFS,
+  normalizeVisibilityMap,
+  computeProfileCompletion
+} from '../../lib/profile-fields.mjs';
+import {
   showToast,
   escapeHTML,
   safeImageURL,
@@ -21,12 +27,37 @@ import {
 let activeAlumnus = null;
 let currentLoggedUser = null;
 let currentPhotoURL = '';
+let currentVisibility = normalizeVisibilityMap({}, false, false);
+let pendingEditRedirect = false;
+
+function isFieldVisibleForOwnerPreview(alumnus, key) {
+  return Boolean(alumnus?.visibility?.[key] === false);
+}
+
+function hiddenBadgeHtml(alumnus, isOwner, key) {
+  if (isOwner && isFieldVisibleForOwnerPreview(alumnus, key)) {
+    return ' <span class="pub-hidden-note">Hidden from others</span>';
+  }
+  return '';
+}
+
+function openEditMode() {
+  const publicView = document.getElementById('public-profile-view');
+  const editView = document.getElementById('edit-profile-view');
+  if (!activeAlumnus) return;
+  if (publicView) publicView.style.display = 'none';
+  if (editView) editView.style.display = 'block';
+  populateEditForm(activeAlumnus);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
 
 document.addEventListener('DOMContentLoaded', () => {
   const urlParams = new URLSearchParams(window.location.search);
   const targetId = urlParams.get('id') || urlParams.get('uid');
+  pendingEditRedirect = urlParams.get('edit') === '1';
 
   initModeSwitchers();
+  initVisibilityToggles();
   initFormListeners();
   initPhotoUpload();
   initRepeaters();
@@ -48,6 +79,17 @@ document.addEventListener('DOMContentLoaded', () => {
         showNotFound();
       }
     }
+
+    if (
+      pendingEditRedirect &&
+      user &&
+      !user.isSystemAccount &&
+      activeAlumnus &&
+      activeAlumnus.uid === user.uid
+    ) {
+      pendingEditRedirect = false;
+      openEditMode();
+    }
   });
 });
 
@@ -59,6 +101,41 @@ function showNotFound() {
   if (publicView) publicView.style.display = 'none';
   if (editView) editView.style.display = 'none';
   if (notFoundView) notFoundView.style.display = 'block';
+}
+
+function renderOwnerCompletionBanner(alumnus, isOwner) {
+  const card = document.getElementById('owner-completion-card');
+  if (!card) return;
+  if (!isOwner || !alumnus) {
+    card.style.display = 'none';
+    return;
+  }
+
+  const stats = computeProfileCompletion(alumnus);
+  card.style.display = 'block';
+
+  const titleEl = document.getElementById('owner-completion-title');
+  const fillEl = document.getElementById('owner-completion-fill');
+  const statsEl = document.getElementById('owner-completion-stats');
+  const chipsEl = document.getElementById('owner-missing-chips');
+
+  if (titleEl) {
+    titleEl.textContent = stats.percentage >= 85
+      ? 'Your alumni profile looks comprehensive'
+      : 'Complete your alumni profile & choose what others see';
+  }
+  if (fillEl) {
+    fillEl.style.width = `${stats.percentage}%`;
+  }
+  if (statsEl) {
+    statsEl.textContent = `${stats.completedCount} of ${stats.totalCount} details added (${stats.percentage}%)`;
+  }
+  if (chipsEl) {
+    chipsEl.innerHTML = stats.missingTop
+      .slice(0, 4)
+      .map(m => `<span class="owner-missing-chip">+ ${escapeHTML(m.label)}</span>`)
+      .join('');
+  }
 }
 
 async function loadPublicProfile(uid, isExplicitLookup = false) {
@@ -83,6 +160,8 @@ async function loadPublicProfile(uid, isExplicitLookup = false) {
       publicView.style.display = 'block';
     }
 
+    const isOwner = Boolean(currentLoggedUser && currentLoggedUser.uid === activeAlumnus.uid);
+    const extra = (activeAlumnus.extra && typeof activeAlumnus.extra === 'object') ? activeAlumnus.extra : {};
     const roleCo = [activeAlumnus.jobTitle, activeAlumnus.company].filter(Boolean).join(' at ');
     document.title = `${activeAlumnus.name || 'Alumni Profile'}${roleCo ? ` — ${roleCo}` : ''} | GIET University Alumni`;
 
@@ -110,12 +189,15 @@ async function loadPublicProfile(uid, isExplicitLookup = false) {
 
     if (badgeRow) {
       const badges = [];
+      if (extra.careerStatus) {
+        badges.push(`<span class="badge badge-subtle">${escapeHTML(extra.careerStatus)}${hiddenBadgeHtml(activeAlumnus, isOwner, 'careerStatus')}</span>`);
+      }
       if (activeAlumnus.industry) {
-        badges.push(`<span class="badge badge-accent">${escapeHTML(activeAlumnus.industry)}</span>`);
+        badges.push(`<span class="badge badge-accent">${escapeHTML(activeAlumnus.industry)}${hiddenBadgeHtml(activeAlumnus, isOwner, 'industry')}</span>`);
       }
       if (activeAlumnus.batchLabel || activeAlumnus.gradYear) {
         const bText = activeAlumnus.gradYear ? `Class of ${activeAlumnus.gradYear}` : `Batch ${activeAlumnus.batchLabel}`;
-        badges.push(`<span class="badge badge-subtle">${escapeHTML(bText)}</span>`);
+        badges.push(`<span class="badge badge-subtle">${escapeHTML(bText)}${hiddenBadgeHtml(activeAlumnus, isOwner, 'gradYear')}</span>`);
       }
       if (activeAlumnus.openToMentor) badges.push('<span class="badge badge-success">Open to Mentor</span>');
       if (activeAlumnus.openToHire) badges.push('<span class="badge badge-success">Hiring / Referrals</span>');
@@ -125,9 +207,12 @@ async function loadPublicProfile(uid, isExplicitLookup = false) {
     }
 
     if (headlineEl) {
+      const roleHiddenNote = (!activeAlumnus.headline && isOwner && (isFieldVisibleForOwnerPreview(activeAlumnus, 'jobTitle') || isFieldVisibleForOwnerPreview(activeAlumnus, 'company')))
+        ? ' <span class="pub-hidden-note">Hidden from others</span>'
+        : '';
       const line = activeAlumnus.headline
-        ? escapeHTML(activeAlumnus.headline)
-        : formatRoleCompanyHtml(activeAlumnus.jobTitle, activeAlumnus.company, true);
+        ? `${escapeHTML(activeAlumnus.headline)}${hiddenBadgeHtml(activeAlumnus, isOwner, 'headline')}`
+        : `${formatRoleCompanyHtml(activeAlumnus.jobTitle, activeAlumnus.company, true)}${roleHiddenNote}`;
       if (line) {
         headlineEl.innerHTML = line;
         headlineEl.style.display = 'block';
@@ -159,6 +244,9 @@ async function loadPublicProfile(uid, isExplicitLookup = false) {
       if (activeAlumnus.experienceYears) {
         metaItems.push(`<span class="profile-meta-item">Exp: ${escapeHTML(activeAlumnus.experienceYears)}</span>`);
       }
+      if (extra.workMode) {
+        metaItems.push(`<span class="profile-meta-item">${escapeHTML(extra.workMode)}</span>`);
+      }
       metaTagsEl.innerHTML = metaItems.join('');
       metaTagsEl.style.display = metaItems.length ? 'flex' : 'none';
     }
@@ -169,11 +257,13 @@ async function loadPublicProfile(uid, isExplicitLookup = false) {
       const gh = safeExternalURL(activeAlumnus.github, '');
       const web = safeExternalURL(activeAlumnus.website, '');
       const tw = safeExternalURL(activeAlumnus.twitter, '');
+      const ig = safeExternalURL(activeAlumnus.instagram, '');
 
       if (li) btns.push(`<a href="${escapeHTML(li)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">LinkedIn &rarr;</a>`);
       if (gh) btns.push(`<a href="${escapeHTML(gh)}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">GitHub &rarr;</a>`);
       if (web) btns.push(`<a href="${escapeHTML(web)}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">Website &rarr;</a>`);
-      if (tw) btns.push(`<a href="${escapeHTML(tw)}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">Social &rarr;</a>`);
+      if (tw) btns.push(`<a href="${escapeHTML(tw)}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">X &rarr;</a>`);
+      if (ig) btns.push(`<a href="${escapeHTML(ig)}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">Instagram &rarr;</a>`);
 
       btns.push('<button type="button" id="pub-share-profile-btn" class="btn btn-outline btn-sm">Share Profile</button>');
       btns.push('<a href="directory.html" class="btn btn-outline btn-sm">Directory &rarr;</a>');
@@ -182,27 +272,71 @@ async function loadPublicProfile(uid, isExplicitLookup = false) {
       document.getElementById('pub-share-profile-btn')?.addEventListener('click', handleShareProfile);
     }
 
+    renderOwnerCompletionBanner(activeAlumnus, isOwner);
+
     const bioWrap = document.getElementById('pub-bio-wrap');
     const bioEl = document.getElementById('pub-bio');
     if (bioWrap && bioEl) {
       if (activeAlumnus.bio) {
-        bioEl.textContent = `"${activeAlumnus.bio}"`;
+        bioEl.innerHTML = `"${escapeHTML(activeAlumnus.bio)}"${hiddenBadgeHtml(activeAlumnus, isOwner, 'bio')}`;
         bioWrap.style.display = 'block';
       } else {
         bioWrap.style.display = 'none';
       }
     }
 
+    const memWrap = document.getElementById('pub-memory-wrap');
+    const memEl = document.getElementById('pub-campus-memory');
+    if (memWrap && memEl) {
+      if (extra.campusMemory) {
+        memEl.innerHTML = `${escapeHTML(extra.campusMemory)}${hiddenBadgeHtml(activeAlumnus, isOwner, 'campusMemory')}`;
+        memWrap.style.display = 'block';
+      } else {
+        memWrap.style.display = 'none';
+      }
+    }
+
     const skillsWrap = document.getElementById('pub-skills-wrap');
     const skillsList = document.getElementById('pub-skills-list');
+    const langWrap = document.getElementById('pub-languages-wrap');
+    const langList = document.getElementById('pub-languages-list');
     if (skillsWrap && skillsList) {
-      if (Array.isArray(activeAlumnus.skills) && activeAlumnus.skills.length) {
+      const hasSkills = Array.isArray(activeAlumnus.skills) && activeAlumnus.skills.length > 0;
+      const langItems = extra.languages ? String(extra.languages).split(',').map(v => v.trim()).filter(Boolean) : [];
+      const hasLangs = langItems.length > 0;
+
+      if (hasSkills) {
         skillsList.innerHTML = activeAlumnus.skills
           .map(s => `<span class="profile-skill-chip">${escapeHTML(s)}</span>`)
-          .join('');
-        skillsWrap.style.display = 'block';
+          .join('') + hiddenBadgeHtml(activeAlumnus, isOwner, 'skills');
+        skillsList.style.display = 'flex';
       } else {
-        skillsWrap.style.display = 'none';
+        skillsList.innerHTML = '';
+        skillsList.style.display = 'none';
+      }
+
+      if (langWrap && langList) {
+        if (hasLangs) {
+          langList.innerHTML = langItems
+            .map(l => `<span class="profile-skill-chip">${escapeHTML(l)}</span>`)
+            .join('') + hiddenBadgeHtml(activeAlumnus, isOwner, 'languages');
+          langWrap.style.display = 'block';
+        } else {
+          langWrap.style.display = 'none';
+        }
+      }
+
+      skillsWrap.style.display = (hasSkills || hasLangs) ? 'block' : 'none';
+    }
+
+    const mentorWrap = document.getElementById('pub-mentorship-wrap');
+    const mentorEl = document.getElementById('pub-mentorship-text');
+    if (mentorWrap && mentorEl) {
+      if (extra.mentorshipTopics) {
+        mentorEl.innerHTML = `${escapeHTML(extra.mentorshipTopics)}${hiddenBadgeHtml(activeAlumnus, isOwner, 'mentorshipTopics')}`;
+        mentorWrap.style.display = 'block';
+      } else {
+        mentorWrap.style.display = 'none';
       }
     }
 
@@ -219,11 +353,9 @@ async function loadPublicProfile(uid, isExplicitLookup = false) {
       }
     }
 
-    renderConditionalTimeline(activeAlumnus);
-
-    renderInstitutionalRecord(activeAlumnus);
-
-    renderContactCard(activeAlumnus);
+    renderConditionalTimeline(activeAlumnus, isOwner);
+    renderInstitutionalRecord(activeAlumnus, isOwner);
+    renderContactCard(activeAlumnus, isOwner);
 
     const ownerActions = document.getElementById('owner-toggle-actions');
     if (ownerActions) {
@@ -240,16 +372,17 @@ async function loadPublicProfile(uid, isExplicitLookup = false) {
   }
 }
 
-function renderConditionalTimeline(a) {
+function renderConditionalTimeline(a, isOwner = false) {
   const wrap = document.getElementById('pub-timeline-wrap');
   const list = document.getElementById('pub-timeline-list');
   if (!wrap || !list) return;
 
+  const extra = (a.extra && typeof a.extra === 'object') ? a.extra : {};
   const steps = [];
 
   if (a.jobTitle || a.company) {
     steps.push({
-      date: 'Current Role',
+      date: extra.workMode ? `Current Role · ${extra.workMode}` : 'Current Role',
       title: a.jobTitle || a.company,
       desc: a.company
         ? [a.company, a.industry, a.city].filter(Boolean).join(' • ')
@@ -282,15 +415,26 @@ function renderConditionalTimeline(a) {
   }
 
   const gietEdu = formatAcademicCredential(a).badge;
-  if (gietEdu || a.gradYear || a.batchLabel) {
-    const yr = a.gradYear ? `Class of ${a.gradYear}` : `Batch ${a.batchLabel}`;
+  if (gietEdu || a.gradYear || a.batchLabel || extra.campusSchool || extra.admissionYear || extra.sectionGroup || a.campusClubs) {
+    const yrRange = extra.admissionYear && a.gradYear
+      ? `${extra.admissionYear} – ${a.gradYear}`
+      : (a.gradYear ? `Class of ${a.gradYear}` : (a.batchLabel ? `Batch ${a.batchLabel}` : 'GIET University'));
     steps.push({
-      date: yr || 'GIET University',
-      title: gietEdu || 'GIET University Graduate',
+      date: yrRange,
+      title: gietEdu || extra.campusSchool || 'GIET University Graduate',
       desc: [
-        'GIET University, Gunupur',
+        extra.campusSchool || 'GIET University, Gunupur',
+        extra.sectionGroup ? `Section ${extra.sectionGroup}` : '',
         a.campusClubs ? `Activities: ${a.campusClubs}` : ''
       ].filter(Boolean).join(' • ')
+    });
+  }
+
+  if (extra.finalYearProject) {
+    steps.push({
+      date: 'Final Year Project / Thesis',
+      title: extra.finalYearProject,
+      desc: hiddenBadgeHtml(a, isOwner, 'finalYearProject') ? 'Hidden from others' : ''
     });
   }
 
@@ -336,30 +480,45 @@ function formatFriendlyLink(href) {
   }
 }
 
-function renderInstitutionalRecord(a) {
+function renderInstitutionalRecord(a, isOwner = false) {
   const list = document.getElementById('pub-record-details');
   if (!list) return;
 
+  const canSeeAlumniId = Boolean(currentLoggedUser && (currentLoggedUser.uid === a.uid || currentLoggedUser.isAdmin));
+  const extra = (a.extra && typeof a.extra === 'object') ? a.extra : {};
   const rows = [];
   const acadRecord = formatAcademicCredential(a);
-  if (a.rollNo) rows.push({ label: 'Alumni ID', html: `<code class="record-id-code">${escapeHTML(a.rollNo)}</code>` });
-  if (a.gradYear || a.batchLabel) rows.push({ label: 'Batch / Class', html: `<strong>${escapeHTML(a.gradYear ? `Class of ${a.gradYear}` : a.batchLabel)}</strong>` });
-  if (acadRecord.programme) rows.push({ label: 'Programme', html: `<strong>${escapeHTML(acadRecord.programme)}</strong>` });
-  if (acadRecord.course) rows.push({ label: 'Course / Branch', html: `<strong>${escapeHTML(acadRecord.course)}</strong>` });
-  if (a.campusClubs) rows.push({ label: 'Clubs & Hostel', html: `<strong>${escapeHTML(a.campusClubs)}</strong>` });
-  if (a.city) rows.push({ label: 'City Hub', html: `<strong>${escapeHTML(formatDisplayLocation(a.city.split(',')[0]))}</strong>` });
+
+  if (canSeeAlumniId && a.rollNo) {
+    rows.push({
+      label: 'Alumni ID (Private)',
+      html: `<code class="record-id-code">${escapeHTML(a.rollNo)}</code>`
+    });
+  }
+  if (extra.careerStatus) rows.push({ label: 'Current Status', html: `<strong>${escapeHTML(extra.careerStatus)}${hiddenBadgeHtml(a, isOwner, 'careerStatus')}</strong>` });
+  if (a.gradYear || a.batchLabel) rows.push({ label: 'Batch / Class', html: `<strong>${escapeHTML(a.gradYear ? `Class of ${a.gradYear}` : a.batchLabel)}${hiddenBadgeHtml(a, isOwner, 'gradYear')}</strong>` });
+  if (extra.admissionYear) rows.push({ label: 'Admission Year', html: `<strong>${escapeHTML(extra.admissionYear)}${hiddenBadgeHtml(a, isOwner, 'admissionYear')}</strong>` });
+  if (acadRecord.programme) rows.push({ label: 'Programme', html: `<strong>${escapeHTML(acadRecord.programme)}${hiddenBadgeHtml(a, isOwner, 'degree')}</strong>` });
+  if (acadRecord.course) rows.push({ label: 'Course / Branch', html: `<strong>${escapeHTML(acadRecord.course)}${hiddenBadgeHtml(a, isOwner, 'branch')}</strong>` });
+  if (extra.campusSchool) rows.push({ label: 'School / Institute', html: `<strong>${escapeHTML(extra.campusSchool)}${hiddenBadgeHtml(a, isOwner, 'campusSchool')}</strong>` });
+  if (extra.sectionGroup) rows.push({ label: 'Section / Group', html: `<strong>${escapeHTML(extra.sectionGroup)}${hiddenBadgeHtml(a, isOwner, 'sectionGroup')}</strong>` });
+  if (extra.hostel) rows.push({ label: 'Hostel / Residence', html: `<strong>${escapeHTML(extra.hostel)}${hiddenBadgeHtml(a, isOwner, 'hostel')}</strong>` });
+  if (a.campusClubs) rows.push({ label: 'Clubs & Societies', html: `<strong>${escapeHTML(a.campusClubs)}${hiddenBadgeHtml(a, isOwner, 'campusClubs')}</strong>` });
+  if (extra.workMode) rows.push({ label: 'Work Mode', html: `<strong>${escapeHTML(extra.workMode)}${hiddenBadgeHtml(a, isOwner, 'workMode')}</strong>` });
+  if (a.city) rows.push({ label: 'City Hub', html: `<strong>${escapeHTML(formatDisplayLocation(a.city.split(',')[0]))}${hiddenBadgeHtml(a, isOwner, 'city')}</strong>` });
+  if (extra.hometown) rows.push({ label: 'Hometown', html: `<strong>${escapeHTML(extra.hometown)}${hiddenBadgeHtml(a, isOwner, 'hometown')}</strong>` });
+
   rows.push({
     label: 'Status',
     html: `<span class="record-status-pill ${a.verified ? 'is-verified' : 'is-member'}">${a.verified ? 'Verified Alumnus' : 'Registered Member'}</span>`
   });
 
-  if (a.extra && typeof a.extra === 'object') {
-    Object.entries(a.extra).slice(0, 5).forEach(([k, v]) => {
-      if (v && !/password|hash|secret/i.test(k)) {
-        rows.push({ label: k, html: `<strong>${escapeHTML(String(v))}</strong>` });
-      }
-    });
-  }
+  const shownExtraKeys = new Set(['careerStatus', 'admissionYear', 'campusSchool', 'sectionGroup', 'hostel', 'workMode', 'hometown', 'finalYearProject', 'campusMemory', 'languages', 'mentorshipTopics']);
+  Object.entries(extra).forEach(([k, v]) => {
+    if (!shownExtraKeys.has(k) && v && !/password|hash|secret/i.test(k)) {
+      rows.push({ label: EXTRA_FIELD_LABELS[k] || k, html: `<strong>${escapeHTML(String(v))}</strong>` });
+    }
+  });
 
   list.innerHTML = rows.map(row => `
     <div class="record-detail-row">
@@ -369,40 +528,42 @@ function renderInstitutionalRecord(a) {
   `).join('');
 }
 
-function renderContactCard(a) {
+function renderContactCard(a, isOwner = false) {
   const card = document.getElementById('pub-contact-card');
   const list = document.getElementById('pub-contact-list');
   if (!card || !list) return;
 
   const rows = [];
   const emailToShow = a.personalEmail || a.email;
-  if (emailToShow && (a.showEmail || (currentLoggedUser && currentLoggedUser.uid === a.uid))) {
+  if (emailToShow && (a.showEmail || isOwner)) {
     rows.push(`
       <div class="profile-contact-row">
-        <span>Email${a.showEmail ? '' : ' (Private to You)'}</span>
+        <span>Email${a.showEmail ? '' : ' (Hidden from others)'}</span>
         <a href="mailto:${escapeHTML(emailToShow)}" class="profile-contact-link">${escapeHTML(emailToShow)}</a>
       </div>
     `);
   }
-  if (a.phone && (a.showPhone || (currentLoggedUser && currentLoggedUser.uid === a.uid))) {
+  if (a.phone && (a.showPhone || isOwner)) {
     rows.push(`
       <div class="profile-contact-row">
-        <span>Phone / WhatsApp${a.showPhone ? '' : ' (Private to You)'}</span>
+        <span>Phone / WhatsApp${a.showPhone ? '' : ' (Hidden from others)'}</span>
         <strong>${escapeHTML(a.phone)}</strong>
       </div>
     `);
   }
   const links = [
-    ['LinkedIn', safeExternalURL(a.linkedin, '')],
-    ['GitHub', safeExternalURL(a.github, '')],
-    ['Website', safeExternalURL(a.website, '')],
-    ['Social', safeExternalURL(a.twitter || a.instagram, '')]
+    ['LinkedIn', safeExternalURL(a.linkedin, ''), 'linkedin'],
+    ['GitHub', safeExternalURL(a.github, ''), 'github'],
+    ['Website', safeExternalURL(a.website, ''), 'website'],
+    ['X (Twitter)', safeExternalURL(a.twitter, ''), 'social'],
+    ['Instagram', safeExternalURL(a.instagram, ''), 'instagram']
   ];
-  links.forEach(([label, href]) => {
+  links.forEach(([label, href, visKey]) => {
     if (href) {
+      const hiddenNote = (isOwner && isFieldVisibleForOwnerPreview(a, visKey)) ? ' (Hidden)' : '';
       rows.push(`
         <div class="profile-contact-row">
-          <span>${escapeHTML(label)}</span>
+          <span>${escapeHTML(label)}${escapeHTML(hiddenNote)}</span>
           <a href="${escapeHTML(href)}" target="_blank" rel="noopener noreferrer" class="profile-contact-link" title="${escapeHTML(href)}">${escapeHTML(formatFriendlyLink(href))} &#8599;</a>
         </div>
       `);
@@ -470,20 +631,59 @@ function initModeSwitchers() {
   const publicView = document.getElementById('public-profile-view');
   const editView = document.getElementById('edit-profile-view');
   const switchToEditBtn = document.getElementById('switch-to-edit-btn');
+  const completeBannerBtn = document.getElementById('complete-profile-banner-btn');
   const switchToPublicBtn = document.getElementById('switch-to-public-btn');
 
-  switchToEditBtn?.addEventListener('click', () => {
-    if (publicView) publicView.style.display = 'none';
-    if (editView) editView.style.display = 'block';
-    populateEditForm(activeAlumnus);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  });
+  switchToEditBtn?.addEventListener('click', openEditMode);
+  completeBannerBtn?.addEventListener('click', openEditMode);
 
   switchToPublicBtn?.addEventListener('click', () => {
     if (editView) editView.style.display = 'none';
     if (publicView) publicView.style.display = 'block';
     loadPublicProfile(activeAlumnus.uid, true);
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+}
+
+function syncVisibilityButtonsUI() {
+  document.querySelectorAll('.vis-toggle-btn[data-vis-key]').forEach(btn => {
+    const key = btn.getAttribute('data-vis-key');
+    if (!key) return;
+    const isVisible = currentVisibility[key] !== false;
+    btn.classList.toggle('is-hidden', !isVisible);
+    btn.setAttribute('aria-pressed', isVisible ? 'true' : 'false');
+    const textEl = btn.querySelector('.vis-text');
+    if (textEl) textEl.textContent = isVisible ? 'Show' : 'Hidden';
+    btn.title = isVisible ? 'Visible to other alumni — click to hide' : 'Hidden from other alumni — click to show';
+  });
+}
+
+function initVisibilityToggles() {
+  document.querySelectorAll('.vis-toggle-btn[data-vis-key]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const key = btn.getAttribute('data-vis-key');
+      if (!key) return;
+      const curVal = currentVisibility[key] !== false;
+      currentVisibility[key] = !curVal;
+      syncVisibilityButtonsUI();
+      updateLivePreview();
+    });
+  });
+
+  document.getElementById('vis-show-all-btn')?.addEventListener('click', () => {
+    Object.keys(currentVisibility).forEach(k => {
+      if (k !== 'phone' && k !== 'email') currentVisibility[k] = true;
+    });
+    syncVisibilityButtonsUI();
+    updateLivePreview();
+    showToast('All non-contact profile fields set to Show. Save to apply.', 'info');
+  });
+
+  document.getElementById('vis-hide-contact-btn')?.addEventListener('click', () => {
+    currentVisibility.phone = false;
+    currentVisibility.email = false;
+    syncVisibilityButtonsUI();
+    showToast('Phone and email set to Hidden. Save to apply.', 'info');
   });
 }
 
@@ -497,7 +697,11 @@ function addRepeaterRow(containerId, fields, values = {}) {
     <input type="text" class="form-control" data-key="${escapeHTML(f.key)}" placeholder="${escapeHTML(f.placeholder)}" value="${escapeHTML(values[f.key] || '')}" />
   `).join('') + `<button type="button" class="btn btn-outline btn-sm repeater-remove-btn" aria-label="Remove item">&times;</button>`;
 
-  row.querySelector('.repeater-remove-btn')?.addEventListener('click', () => row.remove());
+  row.querySelector('.repeater-remove-btn')?.addEventListener('click', () => {
+    row.remove();
+    updateEditorCompletion();
+  });
+  row.querySelectorAll('input').forEach(inp => inp.addEventListener('input', updateEditorCompletion));
   container.appendChild(row);
 }
 
@@ -525,6 +729,7 @@ function initRepeaters() {
       { key: 'company', placeholder: 'Company' },
       { key: 'period', placeholder: '2020–2023' }
     ]);
+    updateEditorCompletion();
   });
 
   document.getElementById('add-study-btn')?.addEventListener('click', () => {
@@ -533,12 +738,87 @@ function initRepeaters() {
       { key: 'institution', placeholder: 'Institute' },
       { key: 'year', placeholder: 'Year' }
     ]);
+    updateEditorCompletion();
   });
+}
+
+function readEditorFormPayload() {
+  const val = (id) => document.getElementById(id)?.value.trim() || '';
+  const checked = (id) => Boolean(document.getElementById(id)?.checked);
+
+  const extra = {};
+  const extraInputMap = {
+    careerStatus: 'profile-career-status',
+    workMode: 'profile-work-mode',
+    admissionYear: 'profile-admission-year',
+    campusSchool: 'profile-campus-school',
+    sectionGroup: 'profile-section-group',
+    hostel: 'profile-hostel',
+    finalYearProject: 'profile-final-project',
+    campusMemory: 'profile-campus-memory',
+    hometown: 'profile-hometown',
+    languages: 'profile-languages',
+    mentorshipTopics: 'profile-mentorship-topics'
+  };
+  for (const def of EXTRA_FIELD_DEFS) {
+    const domId = extraInputMap[def.key];
+    extra[def.key] = domId ? val(domId) : '';
+  }
+
+  return {
+    name: val('profile-name') || activeAlumnus?.name || '',
+    gradYear: val('profile-gradyear') ? parseInt(val('profile-gradyear'), 10) : null,
+    degree: val('profile-degree'),
+    branch: val('profile-branch'),
+    campusClubs: val('profile-clubs'),
+    headline: val('profile-headline'),
+    jobTitle: val('profile-jobtitle'),
+    company: val('profile-company'),
+    industry: val('profile-industry'),
+    experienceYears: val('profile-experience'),
+    city: val('profile-city'),
+    country: val('profile-country'),
+    skills: val('profile-skills').split(',').map(s => s.trim()).filter(Boolean),
+    achievements: val('profile-achievements').split(',').map(s => s.trim()).filter(Boolean),
+    bio: val('profile-bio'),
+    careerHistory: collectRepeaterRows('career-repeater-list'),
+    higherStudies: collectRepeaterRows('study-repeater-list'),
+    openToMentor: checked('profile-mentor'),
+    openToHire: checked('profile-hire'),
+    openToSpeak: checked('profile-speak'),
+    linkedin: safeExternalURL(val('profile-linkedin'), ''),
+    github: safeExternalURL(val('profile-github'), ''),
+    website: safeExternalURL(val('profile-website'), ''),
+    twitter: safeExternalURL(val('profile-twitter'), ''),
+    instagram: safeExternalURL(val('profile-instagram'), ''),
+    phone: val('profile-phone'),
+    email: val('profile-email'),
+    personalEmail: val('profile-personal-email'),
+    showPhone: Boolean(currentVisibility.phone),
+    showEmail: Boolean(currentVisibility.email),
+    photoURL: currentPhotoURL,
+    extra,
+    visibility: { ...currentVisibility }
+  };
+}
+
+function updateEditorCompletion() {
+  const draft = readEditorFormPayload();
+  const stats = computeProfileCompletion(draft);
+  const labelEl = document.getElementById('editor-completion-label');
+  const fillEl = document.getElementById('editor-completion-fill');
+  if (labelEl) {
+    labelEl.textContent = `${stats.completedCount} of ${stats.totalCount} details added (${stats.percentage}%)`;
+  }
+  if (fillEl) {
+    fillEl.style.width = `${stats.percentage}%`;
+  }
 }
 
 function populateEditForm(profile) {
   if (!profile) return;
 
+  const extra = (profile.extra && typeof profile.extra === 'object') ? profile.extra : {};
   const setVal = (id, val) => {
     const el = document.getElementById(id);
     if (el) el.value = val ?? '';
@@ -554,6 +834,14 @@ function populateEditForm(profile) {
   setVal('profile-degree', profile.degree);
   setVal('profile-branch', profile.branch);
   setVal('profile-clubs', profile.campusClubs);
+  setVal('profile-admission-year', extra.admissionYear || '');
+  setVal('profile-campus-school', extra.campusSchool || '');
+  setVal('profile-section-group', extra.sectionGroup || '');
+  setVal('profile-hostel', extra.hostel || '');
+  setVal('profile-final-project', extra.finalYearProject || '');
+  setVal('profile-campus-memory', extra.campusMemory || '');
+  setVal('profile-career-status', extra.careerStatus || '');
+  setVal('profile-work-mode', extra.workMode || '');
   setVal('profile-headline', profile.headline);
   setVal('profile-jobtitle', profile.jobTitle);
   setVal('profile-company', profile.company);
@@ -561,22 +849,27 @@ function populateEditForm(profile) {
   setVal('profile-experience', profile.experienceYears);
   setVal('profile-city', profile.city);
   setVal('profile-country', profile.country);
+  setVal('profile-hometown', extra.hometown || '');
+  setVal('profile-languages', extra.languages || '');
   setVal('profile-skills', Array.isArray(profile.skills) ? profile.skills.join(', ') : '');
   setVal('profile-achievements', Array.isArray(profile.achievements) ? profile.achievements.join(', ') : '');
   setVal('profile-bio', profile.bio);
+  setVal('profile-mentorship-topics', extra.mentorshipTopics || '');
   setVal('profile-linkedin', profile.linkedin);
   setVal('profile-github', profile.github);
   setVal('profile-website', profile.website);
-  setVal('profile-twitter', profile.twitter || profile.instagram);
+  setVal('profile-twitter', profile.twitter);
+  setVal('profile-instagram', profile.instagram);
   setVal('profile-phone', profile.phone);
   setVal('profile-email', profile.email);
   setVal('profile-personal-email', profile.personalEmail);
 
-  setCheck('profile-show-phone', profile.showPhone);
-  setCheck('profile-show-email', profile.showEmail);
   setCheck('profile-mentor', profile.openToMentor);
   setCheck('profile-hire', profile.openToHire);
   setCheck('profile-speak', profile.openToSpeak);
+
+  currentVisibility = normalizeVisibilityMap(profile.visibility || {}, profile.showPhone, profile.showEmail);
+  syncVisibilityButtonsUI();
 
   const careerList = document.getElementById('career-repeater-list');
   if (careerList) {
@@ -605,6 +898,7 @@ function populateEditForm(profile) {
   currentPhotoURL = profile.photoURL || '';
   refreshAvatarUI(profile.name, currentPhotoURL);
   updateLivePreview();
+  updateEditorCompletion();
   loadMySubmissions(profile.uid);
 }
 
@@ -627,11 +921,12 @@ function initFormListeners() {
   const form = document.getElementById('profile-form');
   if (!form) return;
 
-  [
-    'profile-name', 'profile-jobtitle', 'profile-company', 'profile-headline',
-    'profile-gradyear', 'profile-degree', 'profile-branch', 'profile-city', 'profile-country'
-  ].forEach(id => {
-    document.getElementById(id)?.addEventListener('input', updateLivePreview);
+  form.querySelectorAll('input, select, textarea').forEach(el => {
+    const evt = el.tagName === 'SELECT' || el.type === 'checkbox' ? 'change' : 'input';
+    el.addEventListener(evt, () => {
+      updateLivePreview();
+      updateEditorCompletion();
+    });
   });
 
   form.addEventListener('submit', async (e) => {
@@ -639,45 +934,11 @@ function initFormListeners() {
     const saveBtn = document.getElementById('save-profile-btn');
     if (!saveBtn || !activeAlumnus) return;
 
-    const val = (id) => document.getElementById(id)?.value.trim() || '';
-    const checked = (id) => Boolean(document.getElementById(id)?.checked);
-
     saveBtn.disabled = true;
     saveBtn.textContent = 'Saving Profile...';
 
     try {
-      const updatedProfile = {
-        name: val('profile-name') || activeAlumnus.name,
-        gradYear: val('profile-gradyear') ? parseInt(val('profile-gradyear'), 10) : null,
-        degree: val('profile-degree'),
-        branch: val('profile-branch'),
-        campusClubs: val('profile-clubs'),
-        headline: val('profile-headline'),
-        jobTitle: val('profile-jobtitle'),
-        company: val('profile-company'),
-        industry: val('profile-industry'),
-        experienceYears: val('profile-experience'),
-        city: val('profile-city'),
-        country: val('profile-country'),
-        skills: val('profile-skills').split(',').map(s => s.trim()).filter(Boolean),
-        achievements: val('profile-achievements').split(',').map(s => s.trim()).filter(Boolean),
-        bio: val('profile-bio'),
-        careerHistory: collectRepeaterRows('career-repeater-list'),
-        higherStudies: collectRepeaterRows('study-repeater-list'),
-        openToMentor: checked('profile-mentor'),
-        openToHire: checked('profile-hire'),
-        openToSpeak: checked('profile-speak'),
-        linkedin: safeExternalURL(val('profile-linkedin'), ''),
-        github: safeExternalURL(val('profile-github'), ''),
-        website: safeExternalURL(val('profile-website'), ''),
-        twitter: safeExternalURL(val('profile-twitter'), ''),
-        phone: val('profile-phone'),
-        personalEmail: val('profile-personal-email'),
-        showPhone: checked('profile-show-phone'),
-        showEmail: checked('profile-show-email'),
-        photoURL: currentPhotoURL
-      };
-
+      const updatedProfile = readEditorFormPayload();
       const saved = await saveAlumniProfile(activeAlumnus.uid, updatedProfile);
       activeAlumnus = saved || { ...activeAlumnus, ...updatedProfile };
 
@@ -685,10 +946,10 @@ function initFormListeners() {
         syncCachedUser(activeAlumnus);
       }
 
-      showToast('Profile saved and live in Directory!', 'success');
+      showToast('Profile and visibility settings saved!', 'success');
       setTimeout(() => {
         document.getElementById('switch-to-public-btn')?.click();
-      }, 500);
+      }, 450);
     } catch (err) {
       console.error(err);
       showToast('Error saving profile: ' + err.message, 'danger');
@@ -702,17 +963,19 @@ function initFormListeners() {
 function updateLivePreview() {
   const val = (id) => document.getElementById(id)?.value.trim() || '';
   const name = val('profile-name') || 'Your Name';
-  const jobTitle = val('profile-jobtitle');
-  const company = val('profile-company');
-  const headline = val('profile-headline');
-  const gradYear = val('profile-gradyear');
+  const vis = currentVisibility;
+
+  const jobTitle = vis.jobTitle !== false ? val('profile-jobtitle') : '';
+  const company = vis.company !== false ? val('profile-company') : '';
+  const headline = vis.headline !== false ? val('profile-headline') : '';
+  const gradYear = vis.gradYear !== false ? val('profile-gradyear') : '';
   const degreeBadge = formatAcademicCredential({
-    degree: val('profile-degree'),
-    branch: val('profile-branch'),
-    rollNo: val('profile-rollno')
+    degree: vis.degree !== false ? val('profile-degree') : '',
+    branch: vis.branch !== false ? val('profile-branch') : '',
+    rollNo: (vis.degree !== false && vis.branch !== false) ? val('profile-rollno') : ''
   }).badge || 'GIET ALUMNI';
-  const city = val('profile-city');
-  const country = val('profile-country');
+  const city = vis.city !== false ? val('profile-city') : '';
+  const country = vis.country !== false ? val('profile-country') : '';
 
   const previewName = document.getElementById('preview-name');
   const previewDegree = document.getElementById('preview-degree');
@@ -743,7 +1006,8 @@ function updateLivePreview() {
 
   if (previewAvatar) {
     const fb = getFallbackAvatarDataURI(name);
-    previewAvatar.src = safeImageURL(currentPhotoURL, fb);
+    const visiblePhoto = vis.photoURL !== false ? currentPhotoURL : '';
+    previewAvatar.src = safeImageURL(visiblePhoto, fb);
     previewAvatar.onerror = () => { if (previewAvatar.src !== fb) previewAvatar.src = fb; };
   }
 }
@@ -759,6 +1023,7 @@ function initPhotoUpload() {
     currentPhotoURL = '';
     refreshAvatarUI(document.getElementById('profile-name')?.value, '');
     updateLivePreview();
+    updateEditorCompletion();
     showToast('Profile picture cleared. Click Save Profile to apply.', 'info');
   });
 
@@ -786,6 +1051,7 @@ function initPhotoUpload() {
 
       refreshAvatarUI(document.getElementById('profile-name')?.value, currentPhotoURL);
       updateLivePreview();
+      updateEditorCompletion();
       showToast('Profile picture uploaded! Remember to click Save Profile.', 'success');
     } catch (err) {
       showToast('Photo upload failed: ' + err.message, 'danger');

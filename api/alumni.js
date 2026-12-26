@@ -1,6 +1,7 @@
 import { getDb, ensureSchema, safeJsonParse, serializeAlumnus } from '../lib/db.mjs';
 import { normalizeAcademicProgram } from '../lib/academic.mjs';
-import { ROLE_DEPT_ADMIN, doesAlumnusMatchDepartment } from '../lib/departments.mjs';
+import { EXTRA_FIELD_DEFS, normalizeVisibilityMap } from '../lib/profile-fields.mjs';
+import { ROLE_SUPER_ADMIN, ROLE_DEPT_ADMIN, doesAlumnusMatchDepartment } from '../lib/departments.mjs';
 import {
   getSession,
   getVerifiedSession,
@@ -20,7 +21,7 @@ const DIRECTORY_SELECT_COLS = `
   experience_years, bio, skills_json, achievements_json, career_history_json, higher_studies_json,
   campus_clubs, linkedin, github, website, twitter, instagram,
   show_phone, show_email, open_to_mentor, open_to_hire, open_to_speak,
-  extra_json, created_at, updated_at
+  extra_json, visibility_json, created_at, updated_at
 `;
 
 const FACETS_TTL_MS = 3 * 60 * 1000;
@@ -76,9 +77,16 @@ export default async function handler(req, res) {
           return sendJson(res, 404, { error: 'Alumni profile not found.' });
         }
         const session = getSession(req)?.uid ? await getVerifiedSession(req, db) : null;
-        const includePrivate = Boolean(session && (session.uid === uid || session.isAdmin));
+        const row = rs.rows[0];
+        const includePrivate = Boolean(
+          session && (
+            session.uid === uid ||
+            session.role === ROLE_SUPER_ADMIN ||
+            (session.role === ROLE_DEPT_ADMIN && doesAlumnusMatchDepartment(session.adminDept, row.degree, row.branch, row.roll_no))
+          )
+        );
         return sendJson(res, 200, {
-          alumnus: serializeAlumnus(rs.rows[0], { includePrivate })
+          alumnus: serializeAlumnus(row, { includePrivate })
         });
       }
 
@@ -108,44 +116,54 @@ export default async function handler(req, res) {
       }
       if (batch) {
         if (/^\d{4}$/.test(batch)) {
-          conditions.push('(grad_year = ? OR batch_label = ?)');
+          conditions.push("(grad_year = ? OR batch_label = ?) AND COALESCE(json_extract(visibility_json, '$.gradYear'), 1) != 0");
           args.push(Number(batch), batch);
         } else {
-          conditions.push('batch_label = ?');
+          conditions.push("batch_label = ? AND COALESCE(json_extract(visibility_json, '$.gradYear'), 1) != 0");
           args.push(batch);
         }
       }
       if (company) {
-        conditions.push('company = ?');
+        conditions.push("company = ? AND COALESCE(json_extract(visibility_json, '$.company'), 1) != 0");
         args.push(company);
       }
       if (industry) {
-        conditions.push('LOWER(industry) = LOWER(?)');
+        conditions.push("LOWER(industry) = LOWER(?) AND COALESCE(json_extract(visibility_json, '$.industry'), 1) != 0");
         args.push(industry);
       }
       if (degree) {
         const acadFilter = normalizeAcademicProgram('', degree);
         if (acadFilter.programme && acadFilter.course) {
-          conditions.push('(LOWER(degree) = LOWER(?) AND LOWER(branch) = LOWER(?))');
+          conditions.push("(LOWER(degree) = LOWER(?) AND LOWER(branch) = LOWER(?) AND COALESCE(json_extract(visibility_json, '$.degree'), 1) != 0 AND COALESCE(json_extract(visibility_json, '$.branch'), 1) != 0)");
           args.push(acadFilter.programme, acadFilter.course);
         } else {
-          conditions.push('(LOWER(degree) = LOWER(?) OR LOWER(branch) = LOWER(?))');
+          conditions.push("((LOWER(degree) = LOWER(?) AND COALESCE(json_extract(visibility_json, '$.degree'), 1) != 0) OR (LOWER(branch) = LOWER(?) AND COALESCE(json_extract(visibility_json, '$.branch'), 1) != 0))");
           args.push(degree, degree);
         }
       }
       if (branch) {
-        conditions.push('branch = ?');
+        conditions.push("branch = ? AND COALESCE(json_extract(visibility_json, '$.branch'), 1) != 0");
         args.push(branch);
       }
       if (q) {
         const pattern = `%${q}%`;
-        const searchCols = [
-          'name', 'roll_no', 'job_title', 'company',
-          'degree', 'branch', 'city', 'industry', 'headline'
+        const searchColRules = [
+          ['name', null],
+          ['job_title', 'jobTitle'],
+          ['company', 'company'],
+          ['degree', 'degree'],
+          ['branch', 'branch'],
+          ['city', 'city'],
+          ['industry', 'industry'],
+          ['headline', 'headline']
         ];
-        const colChecks = searchCols.map(c => `LOWER(COALESCE(${c}, '')) LIKE ?`);
+        const colChecks = searchColRules.map(([col, visKey]) => {
+          args.push(pattern);
+          return visKey
+            ? `(LOWER(COALESCE(${col}, '')) LIKE ? AND COALESCE(json_extract(visibility_json, '$.${visKey}'), 1) != 0)`
+            : `LOWER(COALESCE(${col}, '')) LIKE ?`;
+        });
         conditions.push(`(${colChecks.join(' OR ')})`);
-        searchCols.forEach(() => args.push(pattern));
       }
 
       const whereSql = conditions.length ? `WHERE ${conditions.join(' AND ')}` : '';
@@ -166,13 +184,13 @@ export default async function handler(req, res) {
 
       if (needFacetsQuery) {
         queries.push(
-          { sql: 'SELECT DISTINCT grad_year FROM alumni WHERE COALESCE(is_system_account, 0) = 0 AND grad_year IS NOT NULL ORDER BY grad_year DESC', args: [] },
+          { sql: "SELECT DISTINCT grad_year FROM alumni WHERE COALESCE(is_system_account, 0) = 0 AND grad_year IS NOT NULL AND COALESCE(json_extract(visibility_json, '$.gradYear'), 1) != 0 ORDER BY grad_year DESC", args: [] },
           {
-            sql: "SELECT COALESCE(degree, '') AS deg, COALESCE(branch, '') AS br, COUNT(*) AS cnt FROM alumni WHERE COALESCE(is_system_account, 0) = 0 AND (COALESCE(degree, '') != '' OR COALESCE(branch, '') != '') GROUP BY degree, branch ORDER BY cnt DESC LIMIT 350",
+            sql: "SELECT COALESCE(degree, '') AS deg, COALESCE(branch, '') AS br, COUNT(*) AS cnt FROM alumni WHERE COALESCE(is_system_account, 0) = 0 AND (COALESCE(degree, '') != '' OR COALESCE(branch, '') != '') AND COALESCE(json_extract(visibility_json, '$.degree'), 1) != 0 AND COALESCE(json_extract(visibility_json, '$.branch'), 1) != 0 GROUP BY degree, branch ORDER BY cnt DESC LIMIT 350",
             args: []
           },
-          { sql: "SELECT industry AS val, COUNT(*) AS cnt FROM alumni WHERE COALESCE(is_system_account, 0) = 0 AND industry != '' GROUP BY industry ORDER BY cnt DESC, val ASC LIMIT 80", args: [] },
-          { sql: "SELECT company AS val, COUNT(*) AS cnt FROM alumni WHERE COALESCE(is_system_account, 0) = 0 AND company != '' GROUP BY company ORDER BY cnt DESC, val ASC LIMIT 120", args: [] }
+          { sql: "SELECT industry AS val, COUNT(*) AS cnt FROM alumni WHERE COALESCE(is_system_account, 0) = 0 AND industry != '' AND COALESCE(json_extract(visibility_json, '$.industry'), 1) != 0 GROUP BY industry ORDER BY cnt DESC, val ASC LIMIT 80", args: [] },
+          { sql: "SELECT company AS val, COUNT(*) AS cnt FROM alumni WHERE COALESCE(is_system_account, 0) = 0 AND company != '' AND COALESCE(json_extract(visibility_json, '$.company'), 1) != 0 GROUP BY company ORDER BY cnt DESC, val ASC LIMIT 120", args: [] }
         );
       }
 
@@ -290,16 +308,46 @@ export default async function handler(req, res) {
       const instagram = body.instagram !== undefined ? sanitizeExternalUrl(body.instagram) : cur.instagram;
       const phone = body.phone !== undefined ? sanitizeText(body.phone, 40) : cur.phone;
       const personalEmail = body.personalEmail !== undefined ? sanitizeText(body.personalEmail, 200) : cur.personal_email;
-      const showPhone = body.showPhone !== undefined ? Number(Boolean(body.showPhone)) : Number(cur.show_phone);
-      const showEmail = body.showEmail !== undefined ? Number(Boolean(body.showEmail)) : Number(cur.show_email);
+
+      const curExtra = safeJsonParse(cur.extra_json, {});
+      const nextExtra = (curExtra && typeof curExtra === 'object' && !Array.isArray(curExtra)) ? { ...curExtra } : {};
+      const incomingExtra = (body.extra && typeof body.extra === 'object' && !Array.isArray(body.extra)) ? body.extra : {};
+      for (const def of EXTRA_FIELD_DEFS) {
+        const val = body[def.key] !== undefined ? body[def.key] : incomingExtra[def.key];
+        if (val !== undefined) {
+          const cleaned = sanitizeText(val, 400);
+          if (cleaned) nextExtra[def.key] = cleaned;
+          else delete nextExtra[def.key];
+        }
+      }
+
+      const curVis = normalizeVisibilityMap(
+        safeJsonParse(cur.visibility_json, {}),
+        Boolean(Number(cur.show_phone)),
+        Boolean(Number(cur.show_email))
+      );
+      const mergedVisRaw = (body.visibility && typeof body.visibility === 'object' && !Array.isArray(body.visibility))
+        ? { ...curVis, ...body.visibility }
+        : { ...curVis };
+      if (body.showPhone !== undefined) mergedVisRaw.phone = Boolean(body.showPhone);
+      if (body.showEmail !== undefined) mergedVisRaw.email = Boolean(body.showEmail);
+      const nextVis = normalizeVisibilityMap(
+        mergedVisRaw,
+        body.showPhone !== undefined ? Boolean(body.showPhone) : Boolean(curVis.phone),
+        body.showEmail !== undefined ? Boolean(body.showEmail) : Boolean(curVis.email)
+      );
+
+      const showPhone = Number(Boolean(nextVis.phone));
+      const showEmail = Number(Boolean(nextVis.email));
       const openToMentor = body.openToMentor !== undefined ? Number(Boolean(body.openToMentor)) : Number(cur.open_to_mentor);
       const openToHire = body.openToHire !== undefined ? Number(Boolean(body.openToHire)) : Number(cur.open_to_hire);
       const openToSpeak = body.openToSpeak !== undefined ? Number(Boolean(body.openToSpeak)) : Number(cur.open_to_speak);
 
       const hasAnyEnrichment = Boolean(
-        photoUrl || headline || jobTitle || company || city || bio ||
-        skills.length || achievements.length || careerHistory.length || higherStudies.length ||
-        linkedin || github || website
+        photoUrl || headline || jobTitle || company || city || country || bio ||
+        campusClubs || experienceYears || skills.length || achievements.length ||
+        careerHistory.length || higherStudies.length || linkedin || github || website ||
+        twitter || instagram || Object.values(nextExtra).some(Boolean)
       );
 
       await db.execute({
@@ -311,7 +359,7 @@ export default async function handler(req, res) {
           linkedin = ?, github = ?, website = ?, twitter = ?, instagram = ?,
           phone = ?, personal_email = ?, show_phone = ?, show_email = ?,
           open_to_mentor = ?, open_to_hire = ?, open_to_speak = ?,
-          profile_complete = ?, updated_at = ?
+          extra_json = ?, visibility_json = ?, profile_complete = ?, updated_at = ?
         WHERE uid = ?`,
         args: [
           name, gradYear, batchLabel, degree, branch,
@@ -321,6 +369,7 @@ export default async function handler(req, res) {
           linkedin, github, website, twitter, instagram,
           phone, personalEmail, showPhone, showEmail,
           openToMentor, openToHire, openToSpeak,
+          JSON.stringify(nextExtra), JSON.stringify(nextVis),
           Number(hasAnyEnrichment), new Date().toISOString(),
           targetUid
         ]

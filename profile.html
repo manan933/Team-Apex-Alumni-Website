@@ -151,18 +151,50 @@
 
           <div class="profile-left-col">
 
+            <div class="owner-completion-card" id="owner-completion-card" style="display: none;">
+              <div class="owner-completion-head">
+                <div>
+                  <span class="owner-completion-kicker">Complete Your Profile</span>
+                  <h2 class="owner-completion-title" id="owner-completion-title">Build your complete alumni profile</h2>
+                </div>
+                <button type="button" id="complete-profile-banner-btn" class="btn btn-primary btn-sm">Complete Profile &amp; Visibility &rarr;</button>
+              </div>
+              <div class="owner-progress-track" aria-hidden="true">
+                <div class="owner-progress-fill" id="owner-completion-fill" style="width: 0%;"></div>
+              </div>
+              <div class="owner-completion-meta">
+                <span id="owner-completion-stats">0 of 35 details added</span>
+                <div class="owner-missing-chips" id="owner-missing-chips"></div>
+              </div>
+            </div>
+
             <div class="profile-narrative-card" id="pub-bio-wrap" style="display: none;">
+              <h2 class="profile-subheading">About &amp; Journey</h2>
               <blockquote class="profile-quote" id="pub-bio"></blockquote>
             </div>
 
+            <div class="profile-detail-card" id="pub-memory-wrap" style="display: none;">
+              <h2 class="profile-subheading">Favorite GIET Campus Memory</h2>
+              <p id="pub-campus-memory" class="profile-memory-text"></p>
+            </div>
+
             <div class="profile-detail-card" id="pub-skills-wrap" style="display: none;">
-              <h2 class="profile-subheading">Skills &amp; Expertise</h2>
+              <h2 class="profile-subheading">Skills &amp; Languages</h2>
               <div id="pub-skills-list" class="profile-chips-list"></div>
+              <div id="pub-languages-wrap" class="profile-sub-block" style="display: none;">
+                <span class="profile-sub-label">Languages Known</span>
+                <div id="pub-languages-list" class="profile-chips-list"></div>
+              </div>
             </div>
 
             <div class="profile-timeline-card" id="pub-timeline-wrap">
               <h2 class="profile-subheading">Academic &amp; Career Record</h2>
               <div class="career-timeline" id="pub-timeline-list"></div>
+            </div>
+
+            <div class="profile-detail-card" id="pub-mentorship-wrap" style="display: none;">
+              <h2 class="profile-subheading">How I Can Help Students &amp; Alumni</h2>
+              <p id="pub-mentorship-text" class="profile-memory-text"></p>
             </div>
 
             <div class="profile-detail-card" id="pub-achievements-wrap" style="display: none;">
@@ -208,14 +240,30 @@
 
           <div class="profile-editor-header">
             <div>
-              <h1 style="font-family: var(--font-display); font-size: var(--text-3xl); color: var(--color-primary); margin-bottom: 4px;">Edit My Alumni Dossier</h1>
+              <h1 style="font-family: var(--font-display); font-size: var(--text-3xl); color: var(--color-primary); margin-bottom: 4px;">Complete Your Alumni Profile</h1>
               <p style="font-size: var(--text-sm); color: var(--color-text-secondary); margin: 0;">
-                Everything below is optional. Only the fields you fill in will be displayed on your Directory Card and Dossier.
+                Fill any details you want — only completed items marked <strong>Show</strong> appear on your Directory Card and Public Profile.
               </p>
             </div>
             <button type="button" id="switch-to-public-btn" class="btn btn-outline btn-sm">
               &larr; Back to Public Dossier View
             </button>
+          </div>
+
+          <div class="editor-completion-bar" id="editor-completion-bar">
+            <div class="editor-completion-top">
+              <div>
+                <strong id="editor-completion-label">0 of 35 details added (0%)</strong>
+                <span class="editor-privacy-sub">Alumni ID is always private to you &amp; university admins. Use the Show/Hidden toggle on any field to control visibility.</span>
+              </div>
+              <div class="editor-privacy-presets">
+                <button type="button" id="vis-show-all-btn" class="btn btn-outline btn-sm">Show All Non-Contact</button>
+                <button type="button" id="vis-hide-contact-btn" class="btn btn-outline btn-sm">Keep Phone &amp; Email Hidden</button>
+              </div>
+            </div>
+            <div class="owner-progress-track" aria-hidden="true">
+              <div class="owner-progress-fill" id="editor-completion-fill" style="width: 0%;"></div>
+            </div>
           </div>
 
           <div class="profile-layout">
@@ -227,75 +275,188 @@
                     <img id="avatar-preview-img" src="data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20160%20160%27%3E%3Crect%20width%3D%27160%27%20height%3D%27160%27%20fill%3D%27%23E2E8F0%27%2F%3E%3Ccircle%20cx%3D%2780%27%20cy%3D%2760%27%20r%3D%2727%27%20fill%3D%27%2394A3B8%27%2F%3E%3Cpath%20d%3D%27M32%20146c0-26.5%2021.5-44%2048-44s48%2017.5%2048%2044%27%20fill%3D%27%2394A3B8%27%2F%3E%3C%2Fsvg%3E" alt="Profile Photo Preview" class="avatar-preview-img" />
                   </div>
                   <div class="avatar-upload-info">
-                    <div style="display: flex; gap: var(--space-2); flex-wrap: wrap;">
+                    <div style="display: flex; gap: var(--space-2); flex-wrap: wrap; align-items: center;">
                       <button type="button" id="upload-photo-btn" class="btn btn-primary btn-sm">
                         Add Profile Picture
                       </button>
                       <button type="button" id="remove-photo-btn" class="btn btn-outline btn-sm" style="display: none;">
                         Remove Photo
                       </button>
+                      <button type="button" class="vis-toggle-btn" data-vis-key="photoURL" aria-pressed="true">
+                        <span class="vis-dot"></span><span class="vis-text">Show</span>
+                      </button>
                     </div>
                     <input type="file" id="avatar-file-input" class="avatar-file-input" accept="image/*" />
-                    <span class="form-hint">Optional portrait photo (WebP, JPG, or PNG, max 4 MB — automatically resized cleanly).</span>
+                    <span class="form-hint">Optional portrait photo (WebP, JPG, or PNG, max 4 MB — resized automatically).</span>
                   </div>
                 </div>
 
-                <h2 class="editor-section-heading">Basic Academic Identity</h2>
+                <h2 class="editor-section-heading">Academic &amp; Student Identity at GIET</h2>
                 <div class="form-row-2">
                   <div class="form-group">
-                    <label for="profile-name" class="form-label">Full Name <span class="required">*</span></label>
+                    <div class="field-label-bar">
+                      <label for="profile-name" class="form-label">Full Name <span class="required">*</span></label>
+                      <span class="vis-locked-pill">Public Identity</span>
+                    </div>
                     <input type="text" id="profile-name" class="form-control" autocomplete="name" required />
                   </div>
                   <div class="form-group">
-                    <label for="profile-rollno" class="form-label">Alumni ID</label>
+                    <div class="field-label-bar">
+                      <label for="profile-rollno" class="form-label">Alumni ID</label>
+                      <span class="vis-locked-pill is-private">Private to You Only</span>
+                    </div>
                     <input type="text" id="profile-rollno" class="form-control" disabled />
                   </div>
                 </div>
 
                 <div class="form-row-2">
                   <div class="form-group">
-                    <label for="profile-gradyear" class="form-label">Graduation Year</label>
-                    <input type="number" inputmode="numeric" id="profile-gradyear" class="form-control" min="1997" max="2035" placeholder="e.g. 2022" />
+                    <div class="field-label-bar">
+                      <label for="profile-admission-year" class="form-label">Admission / Joining Year</label>
+                      <button type="button" class="vis-toggle-btn" data-vis-key="admissionYear" aria-pressed="true"><span class="vis-dot"></span><span class="vis-text">Show</span></button>
+                    </div>
+                    <input type="text" inputmode="numeric" id="profile-admission-year" class="form-control" placeholder="e.g. 2018" />
                   </div>
                   <div class="form-group">
-                    <label for="profile-degree" class="form-label">Programme</label>
-                    <input type="text" id="profile-degree" class="form-control" placeholder="e.g. BTECH, MTECH, MBA" />
+                    <div class="field-label-bar">
+                      <label for="profile-gradyear" class="form-label">Graduation / Passout Year</label>
+                      <button type="button" class="vis-toggle-btn" data-vis-key="gradYear" aria-pressed="true"><span class="vis-dot"></span><span class="vis-text">Show</span></button>
+                    </div>
+                    <input type="number" inputmode="numeric" id="profile-gradyear" class="form-control" min="1997" max="2035" placeholder="e.g. 2022" />
                   </div>
                 </div>
 
                 <div class="form-row-2">
                   <div class="form-group">
-                    <label for="profile-branch" class="form-label">Course / Branch</label>
-                    <input type="text" id="profile-branch" class="form-control" placeholder="e.g. CSE, EE, MECH" />
+                    <div class="field-label-bar">
+                      <label for="profile-degree" class="form-label">Programme</label>
+                      <button type="button" class="vis-toggle-btn" data-vis-key="degree" aria-pressed="true"><span class="vis-dot"></span><span class="vis-text">Show</span></button>
+                    </div>
+                    <input type="text" id="profile-degree" class="form-control" placeholder="e.g. BTECH, MTECH, MBA, MCA" />
                   </div>
                   <div class="form-group">
-                    <label for="profile-clubs" class="form-label">Campus Clubs / Hostel / Societies</label>
-                    <input type="text" id="profile-clubs" class="form-control" placeholder="e.g. Robotics Club, NSS, Hostel 2" />
+                    <div class="field-label-bar">
+                      <label for="profile-branch" class="form-label">Course / Branch</label>
+                      <button type="button" class="vis-toggle-btn" data-vis-key="branch" aria-pressed="true"><span class="vis-dot"></span><span class="vis-text">Show</span></button>
+                    </div>
+                    <input type="text" id="profile-branch" class="form-control" placeholder="e.g. CSE, EE, ECE, MECH" />
                   </div>
                 </div>
 
-                <h2 class="editor-section-heading">Career &amp; Location (Optional)</h2>
+                <div class="form-row-2">
+                  <div class="form-group">
+                    <div class="field-label-bar">
+                      <label for="profile-campus-school" class="form-label">School / Institute</label>
+                      <button type="button" class="vis-toggle-btn" data-vis-key="campusSchool" aria-pressed="true"><span class="vis-dot"></span><span class="vis-text">Show</span></button>
+                    </div>
+                    <input type="text" id="profile-campus-school" class="form-control" placeholder="e.g. School of Engineering &amp; Technology" />
+                  </div>
+                  <div class="form-group">
+                    <div class="field-label-bar">
+                      <label for="profile-section-group" class="form-label">Section / Class Group</label>
+                      <button type="button" class="vis-toggle-btn" data-vis-key="sectionGroup" aria-pressed="true"><span class="vis-dot"></span><span class="vis-text">Show</span></button>
+                    </div>
+                    <input type="text" id="profile-section-group" class="form-control" placeholder="e.g. CSE-B / Sec 2" />
+                  </div>
+                </div>
+
+                <div class="form-row-2">
+                  <div class="form-group">
+                    <div class="field-label-bar">
+                      <label for="profile-hostel" class="form-label">Hostel / Residence at Campus</label>
+                      <button type="button" class="vis-toggle-btn" data-vis-key="hostel" aria-pressed="true"><span class="vis-dot"></span><span class="vis-text">Show</span></button>
+                    </div>
+                    <input type="text" id="profile-hostel" class="form-control" placeholder="e.g. Boys Hostel 3 / Girls Hostel 1 / Day Scholar" />
+                  </div>
+                  <div class="form-group">
+                    <div class="field-label-bar">
+                      <label for="profile-clubs" class="form-label">Clubs, NSS, NCC &amp; Societies</label>
+                      <button type="button" class="vis-toggle-btn" data-vis-key="campusClubs" aria-pressed="true"><span class="vis-dot"></span><span class="vis-text">Show</span></button>
+                    </div>
+                    <input type="text" id="profile-clubs" class="form-control" placeholder="e.g. Robotics Club, IEEE, Coding Club, NSS" />
+                  </div>
+                </div>
+
                 <div class="form-group">
-                  <label for="profile-headline" class="form-label">Profile Headline</label>
+                  <div class="field-label-bar">
+                    <label for="profile-final-project" class="form-label">Final Year Project / Thesis Title</label>
+                    <button type="button" class="vis-toggle-btn" data-vis-key="finalYearProject" aria-pressed="true"><span class="vis-dot"></span><span class="vis-text">Show</span></button>
+                  </div>
+                  <input type="text" id="profile-final-project" class="form-control" placeholder="e.g. Smart Microgrid Fault Detection using Edge AI" />
+                </div>
+
+                <div class="form-group">
+                  <div class="field-label-bar">
+                    <label for="profile-campus-memory" class="form-label">Favorite Campus Memory / Spot</label>
+                    <button type="button" class="vis-toggle-btn" data-vis-key="campusMemory" aria-pressed="true"><span class="vis-dot"></span><span class="vis-text">Show</span></button>
+                  </div>
+                  <input type="text" id="profile-campus-memory" class="form-control" placeholder="e.g. Late-night hackathon prep &amp; Sankalp cultural nights" />
+                </div>
+
+                <h2 class="editor-section-heading">Career, Profession &amp; Location (Optional)</h2>
+                <div class="form-row-2">
+                  <div class="form-group">
+                    <div class="field-label-bar">
+                      <label for="profile-career-status" class="form-label">Current Status</label>
+                      <button type="button" class="vis-toggle-btn" data-vis-key="careerStatus" aria-pressed="true"><span class="vis-dot"></span><span class="vis-text">Show</span></button>
+                    </div>
+                    <select id="profile-career-status" class="form-control">
+                      <option value="">Not specified</option>
+                      <option value="Working Professional">Working Professional</option>
+                      <option value="Entrepreneur / Founder">Entrepreneur / Founder</option>
+                      <option value="Higher Studies / Research">Higher Studies / Research</option>
+                      <option value="Academic / Faculty">Academic / Faculty</option>
+                      <option value="Public Sector / Civil Services">Public Sector / Civil Services</option>
+                      <option value="Looking for Opportunities">Looking for Opportunities</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <div class="field-label-bar">
+                      <label for="profile-work-mode" class="form-label">Work Arrangement</label>
+                      <button type="button" class="vis-toggle-btn" data-vis-key="workMode" aria-pressed="true"><span class="vis-dot"></span><span class="vis-text">Show</span></button>
+                    </div>
+                    <select id="profile-work-mode" class="form-control">
+                      <option value="">Not specified</option>
+                      <option value="Onsite">Onsite</option>
+                      <option value="Hybrid">Hybrid</option>
+                      <option value="Remote">Remote</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <div class="field-label-bar">
+                    <label for="profile-headline" class="form-label">Profile Headline</label>
+                    <button type="button" class="vis-toggle-btn" data-vis-key="headline" aria-pressed="true"><span class="vis-dot"></span><span class="vis-text">Show</span></button>
+                  </div>
                   <input type="text" id="profile-headline" class="form-control" placeholder="e.g. Backend Engineer building cloud systems | Ex-TCS | GIET '19" />
                 </div>
 
                 <div class="form-row-2">
                   <div class="form-group">
-                    <label for="profile-jobtitle" class="form-label">Current Job Title / Role</label>
+                    <div class="field-label-bar">
+                      <label for="profile-jobtitle" class="form-label">Current Job Title / Role</label>
+                      <button type="button" class="vis-toggle-btn" data-vis-key="jobTitle" aria-pressed="true"><span class="vis-dot"></span><span class="vis-text">Show</span></button>
+                    </div>
                     <input type="text" id="profile-jobtitle" class="form-control" placeholder="e.g. Software Engineer" />
                   </div>
                   <div class="form-group">
-                    <label for="profile-company" class="form-label">Current Company / Organization</label>
+                    <div class="field-label-bar">
+                      <label for="profile-company" class="form-label">Current Company / Organization</label>
+                      <button type="button" class="vis-toggle-btn" data-vis-key="company" aria-pressed="true"><span class="vis-dot"></span><span class="vis-text">Show</span></button>
+                    </div>
                     <input type="text" id="profile-company" class="form-control" placeholder="e.g. Amazon / Infosys / Own Startup" />
                   </div>
                 </div>
 
                 <div class="form-row-2">
                   <div class="form-group">
-                    <label for="profile-industry" class="form-label">Industry Domain</label>
+                    <div class="field-label-bar">
+                      <label for="profile-industry" class="form-label">Industry Domain</label>
+                      <button type="button" class="vis-toggle-btn" data-vis-key="industry" aria-pressed="true"><span class="vis-dot"></span><span class="vis-text">Show</span></button>
+                    </div>
                     <select id="profile-industry" class="form-control">
-                      <option value="">Not specified (keep hidden)</option>
+                      <option value="">Not specified</option>
                       <option value="Software &amp; IT">Software &amp; IT</option>
                       <option value="Core &amp; Manufacturing">Core &amp; Manufacturing</option>
                       <option value="Telecom &amp; Infrastructure">Telecom &amp; Infrastructure</option>
@@ -307,42 +468,80 @@
                     </select>
                   </div>
                   <div class="form-group">
-                    <label for="profile-experience" class="form-label">Years of Experience</label>
+                    <div class="field-label-bar">
+                      <label for="profile-experience" class="form-label">Years of Experience</label>
+                      <button type="button" class="vis-toggle-btn" data-vis-key="experienceYears" aria-pressed="true"><span class="vis-dot"></span><span class="vis-text">Show</span></button>
+                    </div>
                     <input type="text" id="profile-experience" class="form-control" placeholder="e.g. 4+ Years" />
                   </div>
                 </div>
 
                 <div class="form-row-2">
                   <div class="form-group">
-                    <label for="profile-city" class="form-label">Current City</label>
+                    <div class="field-label-bar">
+                      <label for="profile-city" class="form-label">Current City</label>
+                      <button type="button" class="vis-toggle-btn" data-vis-key="city" aria-pressed="true"><span class="vis-dot"></span><span class="vis-text">Show</span></button>
+                    </div>
                     <input type="text" id="profile-city" class="form-control" placeholder="e.g. Bengaluru, Karnataka" />
                   </div>
                   <div class="form-group">
-                    <label for="profile-country" class="form-label">Country</label>
+                    <div class="field-label-bar">
+                      <label for="profile-country" class="form-label">Current Country</label>
+                      <button type="button" class="vis-toggle-btn" data-vis-key="country" aria-pressed="true"><span class="vis-dot"></span><span class="vis-text">Show</span></button>
+                    </div>
                     <input type="text" id="profile-country" class="form-control" placeholder="e.g. India" />
+                  </div>
+                </div>
+
+                <div class="form-row-2">
+                  <div class="form-group">
+                    <div class="field-label-bar">
+                      <label for="profile-hometown" class="form-label">Hometown / Home State</label>
+                      <button type="button" class="vis-toggle-btn" data-vis-key="hometown" aria-pressed="true"><span class="vis-dot"></span><span class="vis-text">Show</span></button>
+                    </div>
+                    <input type="text" id="profile-hometown" class="form-control" placeholder="e.g. Cuttack, Odisha" />
+                  </div>
+                  <div class="form-group">
+                    <div class="field-label-bar">
+                      <label for="profile-languages" class="form-label">Languages Known</label>
+                      <button type="button" class="vis-toggle-btn" data-vis-key="languages" aria-pressed="true"><span class="vis-dot"></span><span class="vis-text">Show</span></button>
+                    </div>
+                    <input type="text" id="profile-languages" class="form-control" placeholder="e.g. English, Hindi, Odia" />
                   </div>
                 </div>
 
                 <h2 class="editor-section-heading">Skills, Bio &amp; Achievements (Optional)</h2>
                 <div class="form-group">
-                  <label for="profile-skills" class="form-label">Skills / Tech Stack (comma-separated)</label>
+                  <div class="field-label-bar">
+                    <label for="profile-skills" class="form-label">Skills / Tech Stack (comma-separated)</label>
+                    <button type="button" class="vis-toggle-btn" data-vis-key="skills" aria-pressed="true"><span class="vis-dot"></span><span class="vis-text">Show</span></button>
+                  </div>
                   <input type="text" id="profile-skills" class="form-control" placeholder="e.g. Python, Cloud Architecture, React, CAD, Project Management" />
                 </div>
 
                 <div class="form-group">
-                  <label for="profile-achievements" class="form-label">Notable Achievements, Awards or Patents (comma-separated)</label>
+                  <div class="field-label-bar">
+                    <label for="profile-achievements" class="form-label">Notable Achievements, Awards or Patents (comma-separated)</label>
+                    <button type="button" class="vis-toggle-btn" data-vis-key="achievements" aria-pressed="true"><span class="vis-dot"></span><span class="vis-text">Show</span></button>
+                  </div>
                   <input type="text" id="profile-achievements" class="form-control" placeholder="e.g. Smart India Hackathon Winner, IEEE Paper Author" />
                 </div>
 
                 <div class="form-group">
-                  <label for="profile-bio" class="form-label">About / Bio</label>
+                  <div class="field-label-bar">
+                    <label for="profile-bio" class="form-label">About / Personal Journey</label>
+                    <button type="button" class="vis-toggle-btn" data-vis-key="bio" aria-pressed="true"><span class="vis-dot"></span><span class="vis-text">Show</span></button>
+                  </div>
                   <textarea id="profile-bio" class="form-control" rows="4" placeholder="Write about your career journey, campus memories, or areas where students can connect with you..."></textarea>
                 </div>
 
                 <h2 class="editor-section-heading">Past Career &amp; Higher Education (Optional)</h2>
                 <div class="form-group">
                   <div class="repeater-head">
-                    <label class="form-label" style="margin-bottom:0;">Previous Roles / Companies</label>
+                    <div class="repeater-label-wrap">
+                      <label class="form-label" style="margin-bottom:0;">Previous Roles / Companies</label>
+                      <button type="button" class="vis-toggle-btn" data-vis-key="careerHistory" aria-pressed="true"><span class="vis-dot"></span><span class="vis-text">Show</span></button>
+                    </div>
                     <button type="button" id="add-career-btn" class="btn btn-outline btn-sm">+ Add Past Role</button>
                   </div>
                   <div id="career-repeater-list" class="repeater-list"></div>
@@ -350,72 +549,107 @@
 
                 <div class="form-group">
                   <div class="repeater-head">
-                    <label class="form-label" style="margin-bottom:0;">Higher Studies / Certifications</label>
+                    <div class="repeater-label-wrap">
+                      <label class="form-label" style="margin-bottom:0;">Higher Studies / Certifications</label>
+                      <button type="button" class="vis-toggle-btn" data-vis-key="higherStudies" aria-pressed="true"><span class="vis-dot"></span><span class="vis-text">Show</span></button>
+                    </div>
                     <button type="button" id="add-study-btn" class="btn btn-outline btn-sm">+ Add Degree / Cert</button>
                   </div>
                   <div id="study-repeater-list" class="repeater-list"></div>
                 </div>
 
-                <h2 class="editor-section-heading">Alumni Community Availability (Optional)</h2>
-                <div class="checkbox-grid-row">
-                  <label class="profile-check-pill">
-                    <input type="checkbox" id="profile-mentor" />
-                    <span>Open to Mentor Students</span>
-                  </label>
-                  <label class="profile-check-pill">
-                    <input type="checkbox" id="profile-hire" />
-                    <span>Open to Hiring / Referrals</span>
-                  </label>
-                  <label class="profile-check-pill">
-                    <input type="checkbox" id="profile-speak" />
-                    <span>Available for Guest Talks</span>
-                  </label>
+                <h2 class="editor-section-heading">Community, Mentorship &amp; Support (Optional)</h2>
+                <div class="form-group">
+                  <div class="field-label-bar">
+                    <label class="form-label" style="margin-bottom: 0;">Availability Badges</label>
+                    <button type="button" class="vis-toggle-btn" data-vis-key="availability" aria-pressed="true"><span class="vis-dot"></span><span class="vis-text">Show</span></button>
+                  </div>
+                  <div class="checkbox-grid-row" style="margin-top: 8px;">
+                    <label class="profile-check-pill">
+                      <input type="checkbox" id="profile-mentor" />
+                      <span>Open to Mentor Students</span>
+                    </label>
+                    <label class="profile-check-pill">
+                      <input type="checkbox" id="profile-hire" />
+                      <span>Open to Hiring / Referrals</span>
+                    </label>
+                    <label class="profile-check-pill">
+                      <input type="checkbox" id="profile-speak" />
+                      <span>Available for Guest Talks</span>
+                    </label>
+                  </div>
                 </div>
 
-                <h2 class="editor-section-heading">Links &amp; Optional Public Contact</h2>
+                <div class="form-group">
+                  <div class="field-label-bar">
+                    <label for="profile-mentorship-topics" class="form-label">How I Can Help Students &amp; Juniors</label>
+                    <button type="button" class="vis-toggle-btn" data-vis-key="mentorshipTopics" aria-pressed="true"><span class="vis-dot"></span><span class="vis-text">Show</span></button>
+                  </div>
+                  <input type="text" id="profile-mentorship-topics" class="form-control" placeholder="e.g. Resume reviews, GATE prep, System Design mock interviews" />
+                </div>
+
+                <h2 class="editor-section-heading">Links &amp; Direct Contact Privacy</h2>
                 <div class="form-row-2">
                   <div class="form-group">
-                    <label for="profile-linkedin" class="form-label">LinkedIn Profile URL</label>
+                    <div class="field-label-bar">
+                      <label for="profile-linkedin" class="form-label">LinkedIn Profile URL</label>
+                      <button type="button" class="vis-toggle-btn" data-vis-key="linkedin" aria-pressed="true"><span class="vis-dot"></span><span class="vis-text">Show</span></button>
+                    </div>
                     <input type="url" id="profile-linkedin" class="form-control" placeholder="https://linkedin.com/in/username" autocapitalize="none" autocorrect="off" />
                   </div>
                   <div class="form-group">
-                    <label for="profile-github" class="form-label">GitHub Profile URL</label>
+                    <div class="field-label-bar">
+                      <label for="profile-github" class="form-label">GitHub Profile URL</label>
+                      <button type="button" class="vis-toggle-btn" data-vis-key="github" aria-pressed="true"><span class="vis-dot"></span><span class="vis-text">Show</span></button>
+                    </div>
                     <input type="url" id="profile-github" class="form-control" placeholder="https://github.com/username" autocapitalize="none" autocorrect="off" />
                   </div>
                 </div>
 
                 <div class="form-row-2">
                   <div class="form-group">
-                    <label for="profile-website" class="form-label">Personal Website / Portfolio</label>
+                    <div class="field-label-bar">
+                      <label for="profile-website" class="form-label">Personal Website / Portfolio</label>
+                      <button type="button" class="vis-toggle-btn" data-vis-key="website" aria-pressed="true"><span class="vis-dot"></span><span class="vis-text">Show</span></button>
+                    </div>
                     <input type="url" id="profile-website" class="form-control" placeholder="https://yoursite.com" autocapitalize="none" autocorrect="off" />
                   </div>
                   <div class="form-group">
-                    <label for="profile-twitter" class="form-label">X (Twitter) / Instagram URL</label>
+                    <div class="field-label-bar">
+                      <label for="profile-twitter" class="form-label">X (Twitter) URL</label>
+                      <button type="button" class="vis-toggle-btn" data-vis-key="social" aria-pressed="true"><span class="vis-dot"></span><span class="vis-text">Show</span></button>
+                    </div>
                     <input type="url" id="profile-twitter" class="form-control" placeholder="https://x.com/username" autocapitalize="none" autocorrect="off" />
                   </div>
                 </div>
 
+                <div class="form-group">
+                  <div class="field-label-bar">
+                    <label for="profile-instagram" class="form-label">Instagram Profile URL</label>
+                    <button type="button" class="vis-toggle-btn" data-vis-key="instagram" aria-pressed="true"><span class="vis-dot"></span><span class="vis-text">Show</span></button>
+                  </div>
+                  <input type="url" id="profile-instagram" class="form-control" placeholder="https://instagram.com/username" autocapitalize="none" autocorrect="off" />
+                </div>
+
                 <div class="form-row-2">
                   <div class="form-group">
-                    <label for="profile-phone" class="form-label">Phone / WhatsApp</label>
+                    <div class="field-label-bar">
+                      <label for="profile-phone" class="form-label">Phone / WhatsApp</label>
+                      <button type="button" class="vis-toggle-btn is-hidden" data-vis-key="phone" aria-pressed="false"><span class="vis-dot"></span><span class="vis-text">Hidden</span></button>
+                    </div>
                     <input type="tel" inputmode="tel" id="profile-phone" class="form-control" autocomplete="tel" placeholder="+91 98..." />
-                    <label class="privacy-opt-in">
-                      <input type="checkbox" id="profile-show-phone" />
-                      <span>Show phone on public Directory Dossier</span>
-                    </label>
                   </div>
                   <div class="form-group">
-                    <label for="profile-email" class="form-label">Account / Contact Email</label>
+                    <div class="field-label-bar">
+                      <label for="profile-email" class="form-label">Account / Contact Email</label>
+                      <button type="button" class="vis-toggle-btn is-hidden" data-vis-key="email" aria-pressed="false"><span class="vis-dot"></span><span class="vis-text">Hidden</span></button>
+                    </div>
                     <input type="email" id="profile-email" class="form-control" disabled />
-                    <label class="privacy-opt-in">
-                      <input type="checkbox" id="profile-show-email" />
-                      <span>Show email on public Directory Dossier</span>
-                    </label>
                   </div>
                 </div>
 
                 <div class="form-group">
-                  <label for="profile-personal-email" class="form-label">Alternate / Work Contact Email (only shown if "Show email" is checked above)</label>
+                  <label for="profile-personal-email" class="form-label">Alternate / Work Contact Email (uses Email Show/Hidden toggle above)</label>
                   <input type="email" id="profile-personal-email" class="form-control" autocomplete="email" placeholder="work@company.com" />
                 </div>
 
