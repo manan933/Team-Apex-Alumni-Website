@@ -75,7 +75,7 @@
     {
       "name": "Upcoming Events",
       "short_name": "Events",
-      "description": "View and RSVP for alumni reunions & webinars",
+      "description": "View upcoming campus events & gatherings",
       "url": "./events.html",
       "icons": [{ "src": "icons/icon-96x96.png", "sizes": "96x96" }]
     },
@@ -89,7 +89,7 @@
     {
       "name": "Video Gallery",
       "short_name": "Videos",
-      "description": "Watch campus lectures, reunions, and spotlights",
+      "description": "Watch campus lectures, events, and spotlights",
       "url": "./videos.html",
       "icons": [{ "src": "icons/icon-96x96.png", "sizes": "96x96" }]
     }

@@ -13,10 +13,13 @@
   <meta property="og:description" content="Alumni achievements, campus innovations, placement spotlights, and official GIET University Gazette stories." />
   <meta property="og:url" content="https://apexalumni.vercel.app/news.html" />
   <meta property="og:image" content="https://apexalumni.vercel.app/images/news/education-excellence-award.webp" />
+  <meta property="og:image:alt" content="GIET University Alumni News and Gazette" />
+  <meta property="og:locale" content="en_US" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Alumni News &amp; Gazette — GIET University" />
   <meta name="twitter:description" content="Read GIET University alumni stories, breakthroughs, and placement spotlights." />
   <meta name="twitter:image" content="https://apexalumni.vercel.app/images/news/education-excellence-award.webp" />
+  <meta name="twitter:image:alt" content="GIET University Alumni News and Gazette" />
 
   <script type="application/ld+json">
   {
@@ -32,7 +35,9 @@
   <link rel="preload" as="image" href="images/news/education-excellence-award.webp" fetchpriority="high" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" /></noscript>
 
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#0B192C" />
@@ -46,6 +51,20 @@
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/components.css">
   <link rel="stylesheet" href="css/pages/news.css">
+  <link rel="modulepreload" href="js/nav.js" />
+  <link rel="modulepreload" href="js/storage-service.js" />
+  <link rel="modulepreload" href="js/auth.js" />
+  <link rel="modulepreload" href="js/pages/news.js" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://apexalumni.vercel.app/" },
+      { "@type": "ListItem", "position": 2, "name": "News & Stories", "item": "https://apexalumni.vercel.app/news.html" }
+    ]
+  }
+  </script>
 </head>
 <body>
 
@@ -53,7 +72,7 @@
     <div class="container header-inner">
       <a href="index.html" class="brand" aria-label="GIET University Alumni Network Home">
         <div class="brand-crest">
-          <img src="giet-logo.webp" alt="GIET University Crest" class="brand-logo-img" decoding="async" />
+          <img src="giet-logo.webp" alt="GIET University Crest" class="brand-logo-img" width="242" height="230" decoding="async" />
         </div>
         <div class="brand-info">
           <span class="brand-title">GIET University</span>
@@ -84,7 +103,7 @@
     <div class="mobile-drawer-header">
       <a href="index.html" class="brand" aria-label="GIET University Alumni Network Home">
         <div class="brand-crest">
-          <img src="giet-logo.webp" alt="GIET University Logo" class="brand-logo-img" decoding="async" />
+          <img src="giet-logo.webp" alt="GIET University Logo" class="brand-logo-img" width="242" height="230" decoding="async" />
         </div>
         <div class="brand-info">
           <span class="brand-title">GIET University</span>
@@ -576,7 +595,7 @@
         <div class="footer-brand">
           <div class="brand" style="color: #fff;">
             <div class="brand-crest">
-              <img src="giet-logo.webp" alt="GIET University Logo" class="brand-logo-img" loading="lazy" decoding="async" />
+              <img src="giet-logo.webp" alt="GIET University Logo" class="brand-logo-img" width="242" height="230" loading="lazy" decoding="async" />
             </div>
             <div class="brand-info">
               <span class="brand-title" style="color: #fff;">GIET University</span>

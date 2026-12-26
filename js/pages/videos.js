@@ -12,9 +12,16 @@ let videoMap = new Map();
 let currentPage = 1;
 const VIDEOS_PER_PAGE = 3;
 
+const initialVideosFetch = getContentSection('video').then(
+  (data) => ({ ok: true, data }),
+  (err) => ({ ok: false, err })
+);
+
 document.addEventListener('DOMContentLoaded', async () => {
   try {
-    const raw = await getContentSection('video');
+    const result = await initialVideosFetch;
+    if (!result.ok) throw result.err;
+    const raw = result.data;
     videos = (raw || []).map(v => ({
       id: v.id,
       youtubeId: extractYouTubeId(v.embedId || v.mediaUrl || ''),

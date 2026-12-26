@@ -1,4 +1,33 @@
+const MUTATION_BYPASS_MS = 120 * 1000;
+const MUTATION_STORAGE_KEY = 'giet_cms_mutated_at';
+const inFlightGets = new Map();
+
+function markRecentMutation() {
+  try {
+    localStorage.setItem(MUTATION_STORAGE_KEY, String(Date.now()));
+  } catch {}
+  inFlightGets.clear();
+}
+
+function shouldBypassPublicCache() {
+  try {
+    const ts = Number(localStorage.getItem(MUTATION_STORAGE_KEY) || '0');
+    return Boolean(ts && Date.now() - ts < MUTATION_BYPASS_MS);
+  } catch {
+    return false;
+  }
+}
+
+function buildPublicGetUrl(baseUrl) {
+  if (!shouldBypassPublicCache()) return baseUrl;
+  const sep = baseUrl.includes('?') ? '&' : '?';
+  return `${baseUrl}${sep}_fresh=${Math.floor(Date.now() / 1000)}`;
+}
+
 async function apiJson(url, options = {}) {
+  const method = String(options.method || 'GET').toUpperCase();
+  const isMutation = method !== 'GET' && method !== 'HEAD';
+
   const res = await fetch(url, {
     credentials: 'same-origin',
     ...options,
@@ -15,7 +44,23 @@ async function apiJson(url, options = {}) {
     err.data = data;
     throw err;
   }
+  if (isMutation) {
+    markRecentMutation();
+  }
   return data;
+}
+
+function dedupePublicJson(cacheKey, url) {
+  const existing = inFlightGets.get(cacheKey);
+  if (existing) return existing;
+  const promise = apiJson(buildPublicGetUrl(url), shouldBypassPublicCache() ? { cache: 'no-store' } : {})
+    .finally(() => {
+      if (inFlightGets.get(cacheKey) === promise) {
+        inFlightGets.delete(cacheKey);
+      }
+    });
+  inFlightGets.set(cacheKey, promise);
+  return promise;
 }
 
 export async function getAlumniPage(filters = {}, options = {}) {
@@ -26,7 +71,12 @@ export async function getAlumniPage(filters = {}, options = {}) {
     }
   });
   const qs = params.toString() ? `?${params.toString()}` : '';
-  return apiJson(`/api/alumni${qs}`, options?.signal ? { signal: options.signal } : {});
+  const url = buildPublicGetUrl(`/api/alumni${qs}`);
+  const fetchOpts = {
+    ...(shouldBypassPublicCache() ? { cache: 'no-store' } : {}),
+    ...(options?.signal ? { signal: options.signal } : {})
+  };
+  return apiJson(url, fetchOpts);
 }
 
 export async function getAlumni(filters = {}) {
@@ -105,11 +155,13 @@ export async function uploadProfilePhoto(uid, file, folder = 'alumni') {
 }
 
 export async function getPageContent(page = 'all') {
-  return apiJson(`/api/content?page=${encodeURIComponent(page)}`);
+  const p = String(page || 'all').trim() || 'all';
+  return dedupePublicJson(`page:${p}`, `/api/content?page=${encodeURIComponent(p)}`);
 }
 
 export async function getContentSection(section) {
-  const data = await apiJson(`/api/content?section=${encodeURIComponent(section)}`);
+  const s = String(section || '').trim();
+  const data = await dedupePublicJson(`section:${s}`, `/api/content?section=${encodeURIComponent(s)}`);
   return data.items || [];
 }
 

@@ -15,7 +15,7 @@ import {
 } from '../lib/security.mjs';
 
 const DIRECTORY_SELECT_COLS = `
-  uid, roll_no, email, personal_email, phone, grad_year, batch_label, degree, branch,
+  uid, roll_no, name, email, personal_email, phone, grad_year, batch_label, degree, branch,
   verified, featured, is_admin, role, admin_dept, is_system_account, is_active,
   profile_complete, photo_url, headline, job_title, company, industry, city, country,
   experience_years, bio, skills_json, achievements_json, career_history_json, higher_studies_json,
@@ -238,7 +238,14 @@ export default async function handler(req, res) {
         payload.facets = cachedFacets;
       }
 
-      return sendJson(res, 200, payload);
+      return sendJson(
+        res,
+        200,
+        payload,
+        url.searchParams.has('_fresh')
+          ? {}
+          : { cacheControl: 'public, max-age=15, s-maxage=120, stale-while-revalidate=600' }
+      );
     }
 
     if (req.method === 'PUT') {

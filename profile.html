@@ -31,13 +31,18 @@
   <link rel="stylesheet" href="css/components.css" />
   <link rel="stylesheet" href="css/pages/directory.css" />
   <link rel="stylesheet" href="css/pages/profile.css" />
+  <link rel="modulepreload" href="js/nav.js" />
+  <link rel="modulepreload" href="js/storage-service.js" />
+  <link rel="modulepreload" href="js/auth.js" />
+  <link rel="modulepreload" href="lib/profile-fields.mjs" />
+  <link rel="modulepreload" href="js/pages/profile.js" />
 </head>
 <body>
 
   <header class="site-header">
     <div class="container header-inner">
       <a href="index.html" class="brand" aria-label="GIET University Alumni Network Home">
-        <div class="brand-crest"><img src="giet-logo.webp" alt="GIET University Crest" class="brand-logo-img" /></div>
+        <div class="brand-crest"><img src="giet-logo.webp" alt="GIET University Crest" class="brand-logo-img" width="242" height="230" decoding="async" /></div>
         <div class="brand-info">
           <span class="brand-title">GIET University</span>
           <span class="brand-subtitle">Alumni Network</span>
@@ -68,7 +73,7 @@
   <div id="mobile-nav-drawer" class="mobile-drawer" role="dialog" aria-modal="true" aria-label="Mobile Navigation">
     <div class="mobile-drawer-header">
       <a href="index.html" class="brand" aria-label="GIET University Alumni Network Home">
-        <div class="brand-crest"><img src="giet-logo.webp" alt="GIET University Logo" class="brand-logo-img" /></div>
+        <div class="brand-crest"><img src="giet-logo.webp" alt="GIET University Logo" class="brand-logo-img" width="242" height="230" decoding="async" /></div>
         <div class="brand-info">
           <span class="brand-title">GIET University</span>
           <span class="brand-subtitle">Alumni Network</span>
@@ -122,7 +127,7 @@
 
           <div class="profile-hero-grid">
             <div class="profile-portrait-wrap">
-              <img id="pub-avatar" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Alumni Portrait" class="profile-portrait-img" />
+              <img id="pub-avatar" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Alumni Portrait" class="profile-portrait-img" width="140" height="140" decoding="async" />
               <div id="pub-verified-badge" class="profile-verified-badge" title="Verified GIET University Alumnus" style="display: none;">
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
                 <span class="verified-label">Verified</span>
@@ -213,7 +218,7 @@
 
             <div class="institutional-record-card">
               <div class="record-card-banner">
-                <div class="crest-seal"><img src="giet-logo.webp" alt="GIET Seal" style="width:32px;height:32px;object-fit:contain;" /></div>
+                <div class="crest-seal"><img src="giet-logo.webp" alt="GIET Seal" width="32" height="32" decoding="async" style="width:32px;height:32px;object-fit:contain;" /></div>
                 <div class="record-card-heading">
                   <h3 class="record-title">Official Alumni Record</h3>
                   <p class="record-sub">GIET University Academic Registry</p>
@@ -272,7 +277,7 @@
 
                 <div class="avatar-upload-row">
                   <div class="avatar-preview-wrap">
-                    <img id="avatar-preview-img" src="data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20160%20160%27%3E%3Crect%20width%3D%27160%27%20height%3D%27160%27%20fill%3D%27%23E2E8F0%27%2F%3E%3Ccircle%20cx%3D%2780%27%20cy%3D%2760%27%20r%3D%2727%27%20fill%3D%27%2394A3B8%27%2F%3E%3Cpath%20d%3D%27M32%20146c0-26.5%2021.5-44%2048-44s48%2017.5%2048%2044%27%20fill%3D%27%2394A3B8%27%2F%3E%3C%2Fsvg%3E" alt="Profile Photo Preview" class="avatar-preview-img" />
+                    <img id="avatar-preview-img" src="data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20160%20160%27%3E%3Crect%20width%3D%27160%27%20height%3D%27160%27%20fill%3D%27%23E2E8F0%27%2F%3E%3Ccircle%20cx%3D%2780%27%20cy%3D%2760%27%20r%3D%2727%27%20fill%3D%27%2394A3B8%27%2F%3E%3Cpath%20d%3D%27M32%20146c0-26.5%2021.5-44%2048-44s48%2017.5%2048%2044%27%20fill%3D%27%2394A3B8%27%2F%3E%3C%2Fsvg%3E" alt="Profile Photo Preview" class="avatar-preview-img" width="96" height="96" decoding="async" />
                   </div>
                   <div class="avatar-upload-info">
                     <div style="display: flex; gap: var(--space-2); flex-wrap: wrap; align-items: center;">
@@ -727,7 +732,7 @@
                 <div class="id-badge-inner">
                   <div class="id-badge-main">
                     <div class="alumni-card-photo-wrapper">
-                      <img id="preview-avatar" src="giet-logo.webp" alt="Preview Avatar" class="alumni-card-photo" />
+                      <img id="preview-avatar" src="giet-logo.webp" alt="Preview Avatar" class="alumni-card-photo" width="72" height="72" decoding="async" />
                     </div>
                     <div class="alumni-card-body">
                       <div class="id-badge-credential">
@@ -769,7 +774,7 @@
       <div class="footer-grid">
         <div class="footer-brand">
           <div class="brand" style="color: #fff;">
-            <div class="brand-crest"><img src="giet-logo.webp" alt="GIET University Logo" class="brand-logo-img" /></div>
+            <div class="brand-crest"><img src="giet-logo.webp" alt="GIET University Logo" class="brand-logo-img" width="242" height="230" decoding="async" /></div>
             <div class="brand-info">
               <span class="brand-title" style="color: #fff;">GIET University</span>
               <span class="brand-subtitle">Alumni Network</span>

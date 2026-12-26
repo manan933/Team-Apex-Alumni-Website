@@ -14,6 +14,11 @@ import {
 
 const safeColorHex = (val, fallback) => (/^#[0-9a-fA-F]{3,8}$/.test(String(val || '').trim()) ? String(val).trim() : fallback);
 
+const initialHomeFetch = getPageContent('home').then(
+  (data) => ({ ok: true, data }),
+  (err) => ({ ok: false, err })
+);
+
 function formatDate(isoString) {
   if (!isoString) return '';
   const d = new Date(isoString);
@@ -23,7 +28,9 @@ function formatDate(isoString) {
 
 document.addEventListener('DOMContentLoaded', async () => {
   try {
-    const data = await getPageContent('home');
+    const result = await initialHomeFetch;
+    if (!result.ok) throw result.err;
+    const data = result.data;
     const bySection = data.bySection || {};
     const fallbackTicker = bySection.home_ticker || [];
     const spotlightList = data.alumniSpotlight || [];

@@ -20,8 +20,7 @@ import {
   safeExternalURL,
   getFallbackAvatarDataURI,
   formatRoleCompanyHtml,
-  formatAcademicCredential,
-  initGlobalNavUI
+  formatAcademicCredential
 } from '../nav.js';
 
 let activeAlumnus = null;

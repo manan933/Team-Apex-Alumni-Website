@@ -1,4 +1,4 @@
-const CACHE_NAME = 'giet-alumni-v2.2.1';
+const CACHE_NAME = 'giet-alumni-v2.3.0';
 
 const PRECACHE_ASSETS = [
   './',
@@ -15,6 +15,8 @@ const PRECACHE_ASSETS = [
   './css/components.css',
   './js/nav.js',
   './js/pwa.js',
+  './js/storage-service.js',
+  './js/auth.js',
   './giet-logo.webp',
   './icons/icon-192x192.png',
   './favicon.png'
@@ -66,7 +68,7 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) {
     return;
   }
-  if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/_vercel/')) {
+  if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/_vercel/') || url.pathname === '/sw.js') {
     return;
   }
 
@@ -79,14 +81,22 @@ self.addEventListener('fetch', (event) => {
       event.respondWith(
         fetch(request)
           .then((networkResponse) => {
-            if (networkResponse && networkResponse.ok) {
+            if (
+              networkResponse &&
+              networkResponse.ok &&
+              !NO_SWR_HTML.some((path) => url.pathname.endsWith(path))
+            ) {
               const clone = networkResponse.clone();
               caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
             }
             return networkResponse;
           })
           .catch(async () => {
-            return (await caches.match(request)) || (await caches.match('./offline.html'));
+            return (
+              (!NO_SWR_HTML.some((path) => url.pathname.endsWith(path)) &&
+                (await caches.match(request, { ignoreSearch: true }))) ||
+              (await caches.match('./offline.html'))
+            );
           })
       );
       return;
@@ -94,20 +104,29 @@ self.addEventListener('fetch', (event) => {
 
     event.respondWith((async () => {
       const cache = await caches.open(CACHE_NAME);
-      try {
-        const networkResponse = await fetch(request.url, { cache: 'no-cache' });
-        if (networkResponse && networkResponse.ok) {
-          cache.put(request, networkResponse.clone());
-        }
-        return networkResponse;
-      } catch {
-        const cached = await cache.match(request, { ignoreSearch: true });
-        return cached || (await cache.match('./offline.html')) || new Response('Offline - GIET Alumni Network', {
-          status: 503,
-          statusText: 'Service Unavailable',
-          headers: { 'Content-Type': 'text/plain' }
-        });
+      const cached = await cache.match(request, { ignoreSearch: true });
+
+      const revalidatePromise = fetch(request, { cache: 'no-cache' })
+        .then((networkResponse) => {
+          if (networkResponse && networkResponse.ok && networkResponse.type === 'basic') {
+            cache.put(request, networkResponse.clone());
+          }
+          return networkResponse;
+        })
+        .catch(() => null);
+
+      if (cached) {
+        event.waitUntil(revalidatePromise);
+        return cached;
       }
+
+      const fresh = await revalidatePromise;
+      if (fresh) return fresh;
+      return (await cache.match('./offline.html')) || new Response('Offline - GIET Alumni Network', {
+        status: 503,
+        statusText: 'Service Unavailable',
+        headers: { 'Content-Type': 'text/plain' }
+      });
     })());
     return;
   }
@@ -116,15 +135,24 @@ self.addEventListener('fetch', (event) => {
   if (isCodeAsset) {
     event.respondWith((async () => {
       const cache = await caches.open(CACHE_NAME);
-      try {
-        const networkResponse = await fetch(request.url, { cache: 'no-cache' });
-        if (networkResponse && networkResponse.ok) {
-          cache.put(request, networkResponse.clone());
-        }
-        return networkResponse;
-      } catch {
-        return (await cache.match(request)) || new Response('', { status: 408, statusText: 'Offline' });
+      const cached = await cache.match(request);
+
+      const revalidatePromise = fetch(request, { cache: 'no-cache' })
+        .then((networkResponse) => {
+          if (networkResponse && networkResponse.ok && networkResponse.type === 'basic') {
+            cache.put(request, networkResponse.clone());
+          }
+          return networkResponse;
+        })
+        .catch(() => null);
+
+      if (cached) {
+        event.waitUntil(revalidatePromise);
+        return cached;
       }
+
+      const fresh = await revalidatePromise;
+      return fresh || new Response('', { status: 408, statusText: 'Offline' });
     })());
     return;
   }
@@ -146,22 +174,6 @@ self.addEventListener('fetch', (event) => {
         return networkResponse;
       } catch {
         return new Response('', { status: 408, statusText: 'Offline' });
-      }
-    })());
-    return;
-  }
-
-  if (url.pathname.endsWith('.html') || url.pathname.endsWith('/')) {
-    event.respondWith((async () => {
-      const cache = await caches.open(CACHE_NAME);
-      try {
-        const networkResponse = await fetch(request);
-        if (networkResponse && networkResponse.ok) {
-          cache.put(request, networkResponse.clone());
-        }
-        return networkResponse;
-      } catch {
-        return (await cache.match(request)) || new Response('', { status: 408, statusText: 'Offline' });
       }
     })());
     return;

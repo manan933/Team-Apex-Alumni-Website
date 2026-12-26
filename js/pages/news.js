@@ -23,6 +23,11 @@ let currentArticlesPage = 1;
 let currentCommunityPage = 1;
 let scrollObserver = null;
 
+const initialNewsFetch = getPageContent('news').then(
+  (data) => ({ ok: true, data }),
+  (err) => ({ ok: false, err })
+);
+
 function readingTime(text = '') {
   const words = String(text).trim().split(/\s+/).filter(Boolean).length;
   return Math.max(1, Math.ceil(words / 220));
@@ -741,7 +746,9 @@ document.addEventListener('DOMContentLoaded', async () => {
   initStaticBindings();
 
   try {
-    const res = await getPageContent('news');
+    const result = await initialNewsFetch;
+    if (!result.ok) throw result.err;
+    const res = result.data;
     const bySection = res.bySection || {};
     const featured = bySection.news_featured || [];
     const latestNews = bySection.news_latest || [];

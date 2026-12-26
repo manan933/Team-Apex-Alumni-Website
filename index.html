@@ -14,11 +14,13 @@
   <meta property="og:description" content="Official alumni portal of GIET University, Gunupur. Explore our alumni directory, campus events, stories, and giving." />
   <meta property="og:url" content="https://apexalumni.vercel.app/" />
   <meta property="og:image" content="https://apexalumni.vercel.app/hero-convocation-1.webp" />
+  <meta property="og:image:alt" content="GIET University Gunupur Convocation Graduates" />
   <meta property="og:locale" content="en_US" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="GIET University Alumni Network — Official Community" />
   <meta name="twitter:description" content="Official alumni portal of GIET University, Gunupur — directory, events, stories, and student support." />
   <meta name="twitter:image" content="https://apexalumni.vercel.app/hero-convocation-1.webp" />
+  <meta name="twitter:image:alt" content="GIET University Gunupur Convocation Graduates" />
 
   <script type="application/ld+json">
   {
@@ -26,6 +28,7 @@
     "@graph": [
       {
         "@type": "EducationalOrganization",
+        "description": "Official alumni portal of GIET University, Gunupur connecting graduates, sharing campus news, events, and student endowments.",
         "name": "GIET University Alumni Network",
         "url": "https://apexalumni.vercel.app/",
         "logo": "https://apexalumni.vercel.app/giet-logo.webp",
@@ -34,6 +37,7 @@
           "@type": "PostalAddress",
           "addressLocality": "Gunupur",
           "addressRegion": "Odisha",
+          "postalCode": "765022",
           "addressCountry": "IN"
         },
         "sameAs": ["https://www.giet.edu/"]
@@ -118,6 +122,10 @@
   <link rel="stylesheet" href="css/base.css" />
   <link rel="stylesheet" href="css/components.css" />
   <link rel="stylesheet" href="css/pages/home.css" />
+  <link rel="modulepreload" href="js/nav.js" />
+  <link rel="modulepreload" href="js/storage-service.js" />
+  <link rel="modulepreload" href="js/auth.js" />
+  <link rel="modulepreload" href="js/pages/home.js" />
 </head>
 <body>
 
@@ -125,7 +133,7 @@
     <div class="container header-inner">
       <a href="index.html" class="brand" aria-label="GIET University Alumni Network Home">
         <div class="brand-crest">
-          <img src="giet-logo.webp" alt="GIET University Logo" class="brand-logo-img" />
+          <img src="giet-logo.webp" alt="GIET University Logo" class="brand-logo-img" width="242" height="230" decoding="async" />
         </div>
         <div class="brand-info">
           <span class="brand-title">GIET University</span>
@@ -159,7 +167,7 @@
     <div class="mobile-drawer-header">
       <a href="index.html" class="brand" aria-label="GIET University Alumni Network Home">
         <div class="brand-crest">
-          <img src="giet-logo.webp" alt="GIET University Logo" class="brand-logo-img" />
+          <img src="giet-logo.webp" alt="GIET University Logo" class="brand-logo-img" width="242" height="230" decoding="async" />
         </div>
         <div class="brand-info">
           <span class="brand-title">GIET University</span>
@@ -401,7 +409,7 @@
 
           <div class="voice-card-footer">
             <a href="profile.html?id=alumni-001" class="voice-author-info" id="voice-author-link">
-              <img src="giet-logo.webp" alt="Alumni portrait" class="voice-author-avatar" id="voice-author-avatar" />
+              <img src="giet-logo.webp" alt="Alumni portrait" class="voice-author-avatar" id="voice-author-avatar" width="50" height="50" loading="lazy" decoding="async" />
               <div>
                 <div class="voice-author-name" id="voice-author-name">GIET Alumnus</div>
                 <div class="voice-author-role" id="voice-author-role">GIET University Graduate</div>
@@ -471,7 +479,7 @@
         <div class="footer-brand">
           <div class="brand" style="color: #fff;">
             <div class="brand-crest">
-              <img src="giet-logo.webp" alt="GIET University Logo" class="brand-logo-img" />
+              <img src="giet-logo.webp" alt="GIET University Logo" class="brand-logo-img" width="242" height="230" decoding="async" />
             </div>
             <div class="brand-info">
               <span class="brand-title" style="color: #fff;">GIET University</span>

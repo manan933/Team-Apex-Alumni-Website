@@ -12,6 +12,11 @@ import { getCurrentUser } from '../auth.js';
 const STORAGE_KEY_NOTIFIED = 'giet_notified_donation_ids';
 const DEFAULT_AVATAR_PATH = getFallbackAvatarDataURI('GIET');
 
+const initialDonateFetch = getPageContent('donate').then(
+  (data) => ({ ok: true, data }),
+  (err) => ({ ok: false, err })
+);
+
 let currentDonorsList = [];
 let recentGiftToastTimeout = null;
 let hasAnimatedInitialAmounts = false;
@@ -51,7 +56,9 @@ function mapCmsDonor(item) {
 
 async function loadDonorsFromDb() {
   try {
-    const res = await getPageContent('donate');
+    const result = await initialDonateFetch;
+    if (!result.ok) throw result.err;
+    const res = result.data;
     const cmsDonors = (res.bySection?.donor || []).map(mapCmsDonor);
     const pledges = (res.pledges || []).map(p => ({
       id: p.id,

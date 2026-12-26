@@ -35,16 +35,25 @@ export default async function handler(req, res) {
     if (req.method === 'GET') {
       const section = sanitizeText(url.searchParams.get('section'), 80);
       const page = sanitizeText(url.searchParams.get('page'), 40).toLowerCase();
+      const bypassCache = url.searchParams.has('_fresh');
+      const publicCacheOpt = bypassCache
+        ? {}
+        : { cacheControl: 'public, max-age=15, s-maxage=120, stale-while-revalidate=600' };
 
       if (section) {
         const rs = await db.execute({
           sql: 'SELECT * FROM content_items WHERE section = ? ORDER BY sort_order ASC, created_at DESC',
           args: [section]
         });
-        return sendJson(res, 200, {
-          section,
-          items: rs.rows.map(serializeContentItem)
-        });
+        return sendJson(
+          res,
+          200,
+          {
+            section,
+            items: rs.rows.map(serializeContentItem)
+          },
+          publicCacheOpt
+        );
       }
 
       const sectionsToLoad = PAGE_SECTIONS[page];
@@ -72,11 +81,11 @@ export default async function handler(req, res) {
       });
 
       const payload = { bySection };
+      const authorUid = sanitizeText(url.searchParams.get('authorUid'), 120);
+      const statusFilter = sanitizeText(url.searchParams.get('status') || 'approved', 40);
+      const isPublicCatalogRead = !bypassCache && !authorUid && statusFilter.toLowerCase() === 'approved';
 
       if (!page || page === 'all' || page === 'home' || page === 'news') {
-        const authorUid = sanitizeText(url.searchParams.get('authorUid'), 120);
-        const statusFilter = sanitizeText(url.searchParams.get('status') || 'approved', 40);
-
         let subSql = 'SELECT * FROM submissions';
         const subArgs = [];
         if (authorUid) {
@@ -153,7 +162,14 @@ export default async function handler(req, res) {
         }));
       }
 
-      return sendJson(res, 200, payload);
+      return sendJson(
+        res,
+        200,
+        payload,
+        isPublicCatalogRead
+          ? { cacheControl: 'public, max-age=15, s-maxage=120, stale-while-revalidate=600' }
+          : {}
+      );
     }
 
     if (req.method === 'POST') {

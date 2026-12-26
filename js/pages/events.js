@@ -11,6 +11,11 @@ import {
 const PAGE_SIZE = 6;
 const EVENT_FALLBACK_IMG = 'giet-logo.webp';
 
+const initialEventsFetch = getPageContent('events').then(
+  (data) => ({ ok: true, data }),
+  (err) => ({ ok: false, err })
+);
+
 let pastEventsData = [];
 let upcomingEventsData = [];
 let pastEventsCurrentPage = 1;
@@ -290,7 +295,9 @@ function closeMediaModal() {
 
 async function initEventsPage() {
   try {
-    const res = await getPageContent('events');
+    const result = await initialEventsFetch;
+    if (!result.ok) throw result.err;
+    const res = result.data;
     const bySection = res.bySection || {};
     pastEventsData = (bySection.event_past || []).map(normalizeEvent);
     upcomingEventsData = (bySection.event_upcoming || []).map(normalizeEvent);

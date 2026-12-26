@@ -603,6 +603,39 @@ function initScrollReveals() {
 
 function initLinkPrefetch() {
   if (navigator.connection?.saveData) return;
+  const eff = navigator.connection?.effectiveType || '';
+  if (eff === 'slow-2g' || eff === '2g') return;
+
+  try {
+    if (
+      HTMLScriptElement.supports &&
+      HTMLScriptElement.supports('speculationrules') &&
+      !document.querySelector('script[type="speculationrules"]')
+    ) {
+      const spec = document.createElement('script');
+      spec.type = 'speculationrules';
+      spec.textContent = JSON.stringify({
+        prefetch: [
+          {
+            where: {
+              and: [
+                { href_matches: '/*.html' },
+                { not: { href_matches: '/admin.html' } },
+                { not: { href_matches: '/login.html' } },
+                { not: { href_matches: '/signup.html' } },
+                { not: { href_matches: '/profile.html' } },
+                { not: { href_matches: '/chat.html' } }
+              ]
+            },
+            eagerness: 'moderate'
+          }
+        ]
+      });
+      document.head.appendChild(spec);
+      return;
+    }
+  } catch {}
+
   const prefetched = new Set();
 
   const warmHref = (link) => {
