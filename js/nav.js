@@ -417,8 +417,8 @@ function initAuthUI() {
           ? `Dept Admin • ${adminDeptInfo?.shortLabel || user.adminDept}`
           : (user.rollNo ? `Alumni ID: ${user.rollNo}` : (user.uid || user.email || '')));
       const adminNavLabel = isSuperAdmin
-        ? 'Admin Console (Super)'
-        : (user.adminDept ? `${user.adminDept} Admin Studio` : 'Admin Studio');
+        ? 'Admin Console'
+        : (user.adminDept ? `${user.adminDept} Admin Console` : 'Admin Console');
 
       if (navAuthContainer) {
         navAuthContainer.innerHTML = `

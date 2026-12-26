@@ -148,7 +148,7 @@ export default async function handler(req, res) {
       const password = String(body.password || '');
 
       if (!alumniId || !password) {
-        return sendJson(res, 400, { error: 'Please enter your Alumni ID and password.' });
+        return sendJson(res, 400, { error: 'Please enter your ID and password.' });
       }
       if (password.length > 256) {
         return sendJson(res, 400, { error: 'Password exceeds maximum allowed length.' });
@@ -190,7 +190,7 @@ export default async function handler(req, res) {
         if (ipFail.blocked) {
           return sendRateLimited(res, ipFail.retryAfterSec, 'Too many failed sign-in attempts.');
         }
-        return sendJson(res, 401, { error: 'Invalid Alumni ID or password. Check your credentials and try again.' });
+        return sendJson(res, 401, { error: 'Invalid ID or password. Please check your credentials and try again.' });
       }
 
       if (Number(row.is_active ?? 1) === 0) {
@@ -242,7 +242,7 @@ export default async function handler(req, res) {
         return sendJson(res, 400, { error: 'Full name, Alumni ID, and password are required.' });
       }
       if (/^ADMIN-/i.test(rollNo)) {
-        return sendJson(res, 400, { error: 'IDs starting with ADMIN- are reserved for university administrators.' });
+        return sendJson(res, 400, { error: 'This ID prefix is reserved. Please enter your university Alumni ID.' });
       }
       if (gradYear && (gradYear < 1990 || gradYear > 2040)) {
         return sendJson(res, 400, { error: 'Please enter a valid graduation year.' });

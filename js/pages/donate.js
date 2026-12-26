@@ -426,7 +426,7 @@ function initDonationFormModal() {
       });
 
       closeModal();
-      showToast('Thank you! Your contribution has been recorded in Turso DB.', 'success');
+      showToast('Thank you! Your contribution pledge has been recorded.', 'success');
       openReceiptModal(saved);
 
       currentDonorsList.unshift(saved);

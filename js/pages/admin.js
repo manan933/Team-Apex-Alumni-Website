@@ -279,10 +279,10 @@ const SECTION_SCHEMAS = {
   home_ticker: {
     group: 'Homepage Dynamic Areas',
     title: 'Home Hero Marquee Ticker',
-    desc: 'Manage fallback highlights below the hero on index.html (Super Admin only).',
+    desc: 'Manage spotlight highlights below the hero on index.html (Super Admin only).',
     idKey: 'id',
     fields: [
-      { key: 'title', label: 'Ticker Text *', type: 'text', required: true, full: true, placeholder: "Shakti Prasad Pattnaik ('18) • Amazon" },
+      { key: 'title', label: 'Ticker Text *', type: 'text', required: true, full: true, placeholder: "Name ('18) • Company or Role" },
       { key: 'sortOrder', label: 'Order', type: 'number' }
     ]
   },
@@ -336,8 +336,8 @@ const SECTION_SCHEMAS = {
     idKey: 'uid',
     allowCreate: true,
     fields: [
-      { key: 'loginId', label: 'Login ID *', type: 'text', required: true, placeholder: 'e.g. ADMIN-CSE' },
-      { key: 'name', label: 'Display Name *', type: 'text', required: true, placeholder: 'e.g. CSE Department Admin' },
+      { key: 'loginId', label: 'Login ID *', type: 'text', required: true, placeholder: 'Enter assigned administrator ID' },
+      { key: 'name', label: 'Display Name *', type: 'text', required: true, placeholder: 'Enter department administrator title' },
       {
         key: 'adminDept',
         label: 'Assigned Department *',
@@ -819,7 +819,7 @@ function renderSectionForm(editItem = null) {
     try {
       if (saveBtn) saveBtn.disabled = true;
       await adminSaveItem(currentSection, payload);
-      showToast(editingItemId ? 'Updated in Turso DB!' : 'Added and published live!', 'success');
+      showToast(editingItemId ? 'Record updated successfully!' : 'Added and published live!', 'success');
       editingItemId = null;
       renderSectionForm(null);
       await loadSectionItems();
@@ -1269,7 +1269,7 @@ function initSheetSync() {
       setStatus('Fetching read-only snapshot from Google Sheets and checking for new or updated alumni...', 'neutral');
 
       const res = await adminSyncGoogleSheetNow();
-      const summaryMsg = `Sync complete: +${Number(res.inserted || 0)} new, ${Number(res.updated || 0)} updated, ${Number(res.skippedUnchanged || 0).toLocaleString()} unchanged (${Number(res.totalInDb || 0).toLocaleString()} total alumni in DB).`;
+      const summaryMsg = `Sync complete: +${Number(res.inserted || 0)} new, ${Number(res.updated || 0)} updated, ${Number(res.skippedUnchanged || 0).toLocaleString()} unchanged (${Number(res.totalInDb || 0).toLocaleString()} total alumni records).`;
       setStatus(summaryMsg, 'success');
       showToast(`Google Sheet synced: +${Number(res.inserted || 0)} new, ${Number(res.updated || 0)} updated`, 'success');
       await loadSectionItems();
@@ -1295,7 +1295,7 @@ function initBulkImporter() {
     if (!file) return;
 
     try {
-      showToast('Parsing spreadsheet read-only...', 'info');
+      showToast('Reading import file...', 'info');
       let rawRows = [];
       if (file.name.toLowerCase().endsWith('.csv')) {
         rawRows = parseSimpleCsv(await file.text());
@@ -1328,7 +1328,7 @@ function initBulkImporter() {
             <span>Replace existing alumni records cleanly before importing (leave unchecked to safely merge)</span>
           </label>
           <div style="display:flex; gap:8px;">
-            <button type="button" id="confirm-bulk-import-btn" class="btn btn-accent btn-sm">Import ${rows.length} Alumni into Turso DB</button>
+            <button type="button" id="confirm-bulk-import-btn" class="btn btn-accent btn-sm">Import ${rows.length} Alumni Records</button>
             <button type="button" id="cancel-bulk-import-btn" class="btn btn-outline btn-sm">Cancel</button>
           </div>
         </div>
@@ -1353,7 +1353,7 @@ function initBulkImporter() {
             const result = await adminBulkImportAlumni(slice, { replaceAll: replaceAll && i === 0 });
             importedTotal += Number(result.imported || 0);
           }
-          showToast(`Successfully imported ${importedTotal} alumni into Turso DB!`, 'success');
+          showToast(`Successfully imported ${importedTotal} alumni records!`, 'success');
           previewBox.style.display = 'none';
           previewBox.innerHTML = '';
           fileInput.value = '';
@@ -1362,11 +1362,11 @@ function initBulkImporter() {
         } catch (err) {
           showToast(err.message || 'Bulk import failed.', 'danger');
           btn.disabled = false;
-          btn.textContent = `Import ${rows.length} Alumni into Turso DB`;
+          btn.textContent = `Import ${rows.length} Alumni Records`;
         }
       });
     } catch (err) {
-      showToast(err.message || 'Could not parse spreadsheet.', 'danger');
+      showToast(err.message || 'Could not read the uploaded file.', 'danger');
     }
   });
 }

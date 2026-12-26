@@ -76,7 +76,7 @@ function initLoginForm() {
     if (!alumniId || !password) {
       if (!alumniId) idInput?.setAttribute('aria-invalid', 'true');
       if (!password) pwdInput?.setAttribute('aria-invalid', 'true');
-      showAlert(alertBox, 'Please provide both your Alumni ID and password.', 'error');
+      showAlert(alertBox, 'Please provide both your ID and password.', 'error');
       (!alumniId ? idInput : pwdInput)?.focus();
       return;
     }
@@ -89,7 +89,7 @@ function initLoginForm() {
       const user = await login(alumniId, password);
       const roleNote = user.role === 'super_admin'
         ? 'Super Admin Console'
-        : (user.role === 'dept_admin' && user.adminDept ? `${user.adminDept} Admin Studio` : 'GIET Alumni Network');
+        : (user.role === 'dept_admin' && user.adminDept ? `${user.adminDept} Department Admin` : 'GIET Alumni Network');
       showToast(`Welcome, ${user.name || 'GIET Member'} (${roleNote})!`, 'success');
 
       setTimeout(() => {
@@ -98,7 +98,7 @@ function initLoginForm() {
     } catch (err) {
       console.error(err);
       pwdInput?.setAttribute('aria-invalid', 'true');
-      showAlert(alertBox, err.message || 'Invalid Alumni ID or password.', 'error');
+      showAlert(alertBox, err.message || 'Invalid ID or password.', 'error');
     } finally {
       submitBtn.disabled = false;
       submitBtn.textContent = 'Sign In to Network';

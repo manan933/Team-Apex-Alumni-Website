@@ -413,11 +413,11 @@ function renderAlumniGrid(alumniList = null) {
     grid.innerHTML = (totalNetworkAlumni === 0 && !Object.values(filterState).some(v => v !== ''))
       ? `
         <div class="directory-empty-state">
-          <h3 class="directory-empty-title">Alumni Directory Ready for Real Data</h3>
+          <h3 class="directory-empty-title">No Alumni Records Available</h3>
           <p class="directory-empty-desc">
-            Import your college spreadsheet via the Admin Studio (Bulk Import) or the CLI importer script to populate verified GIET University graduates here.
+            Alumni directory profiles are currently being updated. Sign in with your Alumni ID to view or complete your profile.
           </p>
-          <a href="admin.html" class="btn btn-primary btn-sm">Open Admin Studio &rarr;</a>
+          <a href="login.html" class="btn btn-primary btn-sm">Alumni Sign In &rarr;</a>
         </div>
       `
       : `

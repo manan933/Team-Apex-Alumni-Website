@@ -336,6 +336,10 @@
   line-height: var(--leading-normal);
 }
 
+.donation-form {
+  padding: var(--space-5) var(--space-6) var(--space-6);
+}
+
 .donation-modal-box {
   max-width: 580px;
 }
@@ -1258,6 +1262,10 @@
   }
 
   .donor-details-card,
+  .donation-modal-box .donation-form {
+    padding: var(--space-4) 0 0;
+  }
+
   .donation-modal-box,
   .receipt-modal-box {
     padding: var(--space-5) var(--space-4) calc(var(--space-5) + env(safe-area-inset-bottom));

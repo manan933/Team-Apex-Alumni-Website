@@ -388,7 +388,7 @@ export default async function handler(req, res) {
 
       if (targetSection === 'alumni' && body.action === 'bulk-import' && Array.isArray(body.rows)) {
         if (!isSuperAdmin) {
-          return sendJson(res, 403, { error: 'Bulk spreadsheet import is restricted to the Super Admin.' });
+          return sendJson(res, 403, { error: 'Bulk alumni import is restricted to the Super Admin.' });
         }
         if (body.replaceAll) {
           await db.execute({ sql: 'DELETE FROM alumni WHERE COALESCE(is_system_account, 0) = 0', args: [] });
@@ -573,7 +573,7 @@ export default async function handler(req, res) {
         const email = body.email !== undefined ? (sanitizeText(body.email, 200).toLowerCase() || null) : cur?.email;
         const rollNo = body.rollNo !== undefined ? (sanitizeText(body.rollNo, 80).toUpperCase() || null) : cur?.roll_no;
         if (!cur && rollNo && /^ADMIN-/i.test(rollNo)) {
-          return sendJson(res, 400, { error: 'IDs starting with ADMIN- are reserved for system administrators.' });
+          return sendJson(res, 400, { error: 'This ID prefix is reserved for administrator accounts.' });
         }
 
         const gradYear = body.gradYear !== undefined && body.gradYear !== ''
