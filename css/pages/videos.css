@@ -38,15 +38,6 @@
   display: none !important;
 }
 
-.vg-hero-subtitle {
-  font-size: clamp(var(--text-base), 1.8vw, var(--text-lg));
-  color: #CBD5E1;
-  max-width: 580px;
-  line-height: var(--leading-relaxed);
-  padding-left: 0;
-  margin: var(--space-3) 0 0;
-}
-
 .videos-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -417,12 +408,6 @@
   #theater-modal .theater-dialog {
     max-width: 94vw;
   }
-
-  .category-pill {
-    min-height: 44px;
-    display: inline-flex;
-    align-items: center;
-  }
 }
 
 @media (hover: none) {
@@ -440,11 +425,6 @@
   .vg-hero-heading {
     font-size: 1.875rem;
     line-height: 2.25rem;
-    padding-left: 0;
-  }
-
-  .vg-hero-subtitle {
-    font-size: var(--text-base);
     padding-left: 0;
   }
 

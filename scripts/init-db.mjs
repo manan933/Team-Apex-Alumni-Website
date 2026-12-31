@@ -227,25 +227,6 @@ export const SEED_CONTENT_ITEMS = [
     image_url: 'images/news/giet-civil-engineering-site.webp'
   }),
 
-  cItem('camp-hl-1', 'news_highlight', 1, {
-    title: 'Gunupur Academic & Engineering Campus',
-    badge_text: 'FOUNDED 1997',
-    description: 'Serving undergraduate and postgraduate students across engineering, pharmacy, and management programs in Odisha.',
-    image_url: 'videos images/campus1.webp'
-  }),
-  cItem('camp-hl-2', 'news_highlight', 2, {
-    title: 'Shurjan & Avyakta Annual Campus Gatherings',
-    badge_text: 'ALUMNI EVENTS',
-    description: 'Annual campus fests bringing students and returning graduates together for talks, stage events, and networking.',
-    image_url: 'videos images/reunioun1.webp'
-  }),
-  cItem('camp-hl-3', 'news_highlight', 3, {
-    title: '₹28.5L+ in Verified Alumni & Campus Contributions',
-    badge_text: 'STUDENT SUPPORT',
-    description: 'Contributions supporting student scholarships, digital projectors, water coolers, and campus safety equipment.',
-    image_url: 'eventImages/convocation.webp'
-  }),
-
   cItem('spotlight-shakti-pattnaik', 'news_spotlight', 1, {
     title: 'Shakti Prasad Pattnaik',
     subtitle: 'Software Engineer, Amazon',
@@ -330,19 +311,6 @@ export const SEED_CONTENT_ITEMS = [
     company_or_org: 'Cognizant Technology Solutions',
     badge_text: 'Project Manager'
   }),
-
-  cItem('kh-1', 'key_highlight', 1, { badge_text: '🏆', title: 'National Award', description: 'Education Excellence Recognition' }),
-  cItem('kh-2', 'key_highlight', 2, { badge_text: '🌱', title: '500+ Saplings', description: 'Planted During Van Mahotsav' }),
-  cItem('kh-3', 'key_highlight', 3, { badge_text: '🩸', title: '300+ Units', description: 'Collected at NSS Blood Camp' }),
-  cItem('kh-4', 'key_highlight', 4, { badge_text: '🚀', title: 'TEJAS Summit', description: 'Startup Odisha & DPIIT Event' }),
-  cItem('kh-5', 'key_highlight', 5, { badge_text: '🎓', title: 'Oct 16, 2026', description: '3rd Annual Convocation Date' }),
-  cItem('kh-6', 'key_highlight', 6, { badge_text: '🤝', title: '11 Donors', description: 'Verified Campus Contributors' }),
-
-  cItem('tl-1', 'timeline', 1, { date_label: 'OCT 16', badge_text: '🎓', title: '3rd Annual Convocation Ceremony', description: 'Scheduled at GIET University, Gunupur for graduating batches.' }),
-  cItem('tl-2', 'timeline', 2, { date_label: 'SEP 24', badge_text: '🩸', title: 'NSS Day Blood Donation Camp', description: 'Over 300 units collected at the campus MBA Auditorium.' }),
-  cItem('tl-3', 'timeline', 3, { date_label: 'SEP 2026', badge_text: '💻', title: 'LEARNATHON 5.0 Concludes', description: 'Student teams presented software and IoT prototypes after a four-day campus sprint.' }),
-  cItem('tl-4', 'timeline', 4, { date_label: 'AUG 2026', badge_text: '🚀', title: 'TEJAS Startup Odisha Summit Held at AIC-GIETU', description: 'Founders, STPI, IIT Bhubaneswar, and PhonePe representatives joined campus sessions.' }),
-  cItem('tl-5', 'timeline', 5, { date_label: '2026', badge_text: '🏆', title: 'National Education Excellence Award', description: 'Presented to GIET University by Union Minister of State Shri Ramdas Athawale.' }),
 
   cItem('past-event-1', 'event_past', 1, {
     title: 'Convocation',

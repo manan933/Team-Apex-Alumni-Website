@@ -1206,7 +1206,6 @@
     grid-template-columns: repeat(3, 1fr);
   }
 
-  .stitch-pill,
   .stitch-featured-actions .btn,
   .stitch-mini-footer .btn,
   .stitch-featured-actions .stitch-ext-link,
@@ -1345,17 +1344,6 @@
   font-style: normal;
   font-weight: 800;
   color: var(--color-accent, #D4AF37);
-}
-
-.hero-description {
-  font-family: var(--font-sans) !important;
-  color: rgba(255, 255, 255, 0.92) !important;
-  font-size: 1.125rem !important;
-  font-weight: 400 !important;
-  line-height: 1.75rem !important;
-  max-width: 720px !important;
-  margin: 0 auto var(--space-6) !important;
-  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6) !important;
 }
 
 .hero-actions-wrap {
@@ -1548,12 +1536,6 @@
     font-size: clamp(1.75rem, 8.5vw, 2.05rem) !important;
     line-height: 1.18 !important;
     letter-spacing: -0.5px !important;
-  }
-
-  .hero-description {
-    font-size: 0.9375rem !important;
-    line-height: 1.45 !important;
-    margin-bottom: var(--space-4) !important;
   }
 
   .hero-actions-wrap {

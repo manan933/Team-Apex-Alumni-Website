@@ -15,7 +15,6 @@
   --color-bg-main: #F8FAFC;
   --color-bg-alt: #F1F5F9;
   --color-cream: #FAF8F4;
-  --color-cream-deep: #F3EFE6;
   --color-surface: #FFFFFF;
   --color-surface-glass: rgba(255, 255, 255, 0.92);
   --color-surface-dark-glass: rgba(11, 25, 44, 0.94);
@@ -125,8 +124,6 @@
 
   --max-width-container: 1240px;
   --max-width-narrow: 860px;
-  --max-width-content: 720px;
-  --max-width-wide: 1440px;
   --header-height: 72px;
   --header-height-scrolled: 62px;
 

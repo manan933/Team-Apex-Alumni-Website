@@ -362,15 +362,6 @@
   align-items: center;
 }
 
-.admin-upload-thumb {
-  width: 56px;
-  height: 40px;
-  object-fit: cover;
-  border-radius: var(--radius-xs);
-  border: 1px solid var(--color-border);
-  flex-shrink: 0;
-}
-
 .admin-list-header {
   display: flex;
   justify-content: space-between;

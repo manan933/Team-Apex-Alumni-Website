@@ -230,7 +230,7 @@ export function closeAccessibleModal(modal) {
   lastFocusedBeforeModal.delete(modal);
 }
 
-export function initGlobalNavUI() {
+function initGlobalNavUI() {
   if (globalNavBooted) return;
   globalNavBooted = true;
 
@@ -806,10 +806,10 @@ function initCommandPalette() {
 
   const COMMANDS = [
     { title: 'Alumni Directory', desc: 'Browse verified graduates by batch, domain & location', url: 'directory.html', tag: 'Directory', keys: 'directory search people alumni graduates batch' },
-    { title: 'Alumni Events & Reunions', desc: 'Convocations, chapter meetups, seminars & RSVP calendar', url: 'events.html', tag: 'Events', keys: 'events reunion convocation rsvp meetups' },
+    { title: 'Alumni Events', desc: 'Convocations, chapter meetups, seminars & event calendar', url: 'events.html', tag: 'Events', keys: 'events convocation meetups gatherings' },
     { title: 'News & Gazette Stories', desc: 'Campus breakthroughs, achievements & alumni dispatches', url: 'news.html', tag: 'Gazette', keys: 'news gazette stories articles achievements' },
     { title: 'Keynote Video Archive', desc: 'Lectures, alumni spotlights & campus documentaries', url: 'videos.html', tag: 'Videos', keys: 'videos watch talks keynote media' },
-    { title: 'Endowment & Ways to Give', desc: 'Support scholarships, innovation labs & 80G funds', url: 'donate.html', tag: 'Giving', keys: 'donate endowment scholarship fund 80g' },
+    { title: 'Endowment & Ways to Give', desc: 'Support scholarships, innovation labs & campus funds', url: 'donate.html', tag: 'Giving', keys: 'donate endowment scholarship fund giving' },
     { title: 'My Alumni Profile', desc: 'View your official academic & career record', url: 'profile.html', tag: 'Portal', keys: 'profile account record bio', authOnly: true },
     { title: 'Complete Your Profile', desc: 'Add student & career details and choose what to Show or Hide', url: 'profile.html?edit=1', tag: 'Profile', keys: 'complete profile edit privacy show hide details', authOnly: true },
     { title: 'Department Chat', desc: 'Signed-in text group discussion for your academic department', url: 'chat.html', tag: 'Community', keys: 'department chat group messages discussion', authOnly: true },

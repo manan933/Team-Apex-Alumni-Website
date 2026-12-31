@@ -1,6 +1,5 @@
 main,
-.modal-overlay,
-.news-toast {
+.modal-overlay {
 
   --font-ui: var(--font-sans);
   --font-label: var(--font-sans);
@@ -47,21 +46,6 @@ main,
   --radius-md: 12px;
   --radius-lg: 20px;
   --radius-full: 9999px;
-}
-
-.section-heading > div > span:not(.heading-badge):not(.eyebrow),
-.section-heading::before,
-.section-heading > div::before,
-.slide-number,
-.small-overlay > span.auto-index,
-.trending-panel li > span.trending-index {
-  display: none !important;
-  visibility: hidden !important;
-  width: 0 !important;
-  height: 0 !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  opacity: 0 !important;
 }
 
 ol.trending-list,
@@ -195,20 +179,6 @@ textarea:focus-visible {
   letter-spacing: -0.6px;
 }
 
-.heading-badge {
-  font-family: var(--font-label);
-  background: #FEF3C7;
-  color: var(--gold-rich);
-  font-size: 0.76rem;
-  font-weight: 800;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  padding: 4px 12px;
-  border-radius: var(--radius-sm);
-  border: 1px solid #FCD34D;
-  display: inline-block;
-}
-
 .heading-description {
   font-family: var(--font-ui);
   color: var(--text-muted-dark);
@@ -217,17 +187,6 @@ textarea:focus-visible {
   margin: 0;
   font-weight: 500;
   max-width: 540px;
-}
-
-.eyebrow {
-  font-family: var(--font-label);
-  color: var(--gold-rich);
-  font-weight: 800;
-  font-size: 0.78rem;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  display: inline-block;
-  margin-bottom: 4px;
 }
 
 .news-hero {
@@ -279,16 +238,6 @@ textarea:focus-visible {
   white-space: nowrap;
 }
 
-.hero-label {
-  font-family: var(--font-label);
-  color: var(--gold-bright);
-  font-size: 0.82rem;
-  font-weight: 800;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  margin-bottom: 18px;
-}
-
 .hero-copy h1 {
   font-family: var(--font-display);
   color: #FFFFFF;
@@ -311,16 +260,6 @@ textarea:focus-visible {
   color: var(--gold-bright);
   font-style: normal;
   font-weight: 800;
-}
-
-.hero-intro {
-  font-family: var(--font-ui);
-  color: #F8FAFC;
-  font-size: clamp(1rem, 1.5vw, 1.125rem);
-  max-width: 740px;
-  margin: 0 auto 38px;
-  line-height: 1.75rem;
-  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.5);
 }
 
 .hero-scroll-btn {
@@ -386,11 +325,6 @@ textarea:focus-visible {
   font-weight: 600;
 }
 
-.stat-divider {
-  color: rgba(255, 255, 255, 0.25);
-  font-size: 1.2rem;
-}
-
 @media (max-width: 900px) {
   .hero-stats-strip {
     flex-wrap: wrap;
@@ -416,10 +350,6 @@ textarea:focus-visible {
   .stat-pill + .stat-pill {
     padding-left: 0;
     border-left: none;
-  }
-
-  .stat-divider {
-    display: none;
   }
 }
 
@@ -1147,21 +1077,6 @@ textarea:focus-visible {
   object-fit: cover;
 }
 
-.card-badge {
-  position: absolute;
-  top: 16px;
-  left: 16px;
-  font-family: var(--font-label);
-  background: var(--bg-navy);
-  color: #FFFFFF;
-  font-size: 0.72rem;
-  font-weight: 800;
-  letter-spacing: 0.14em;
-  padding: 5px 12px;
-  border-radius: var(--radius-sm);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
-}
-
 .image-story-content {
   padding: 26px;
   display: flex;
@@ -1539,19 +1454,6 @@ textarea:focus-visible {
   color: var(--text-heading-dark);
 }
 
-.reader-pullquote {
-  font-family: var(--font-display);
-  font-style: italic;
-  font-size: 1.35rem;
-  line-height: 1.6;
-  color: var(--burgundy-rich);
-  border-left: 4px solid var(--gold-rich);
-  background: var(--bg-surface-tint);
-  padding: 22px 28px;
-  margin: 32px 0;
-  border-radius: 0 var(--radius-md) var(--radius-md) 0;
-}
-
 .reader-author {
   margin-top: 40px;
   padding: 26px;
@@ -1802,10 +1704,6 @@ textarea:focus-visible {
     border-left: none;
   }
 
-  .stat-divider {
-    display: none;
-  }
-
   .spotlight-image {
     height: 260px;
   }
@@ -1871,13 +1769,6 @@ textarea:focus-visible {
     align-items: center;
     padding: 8px 16px;
     -webkit-tap-highlight-color: transparent;
-  }
-
-  .news-toast {
-    left: 14px;
-    right: 14px;
-    bottom: calc(76px + env(safe-area-inset-bottom));
-    justify-content: center;
   }
 }
 
@@ -1955,8 +1846,7 @@ textarea:focus-visible {
     padding: 20px 0;
   }
 
-  .hero-copy h1,
-  .hero-intro {
+  .hero-copy h1 {
     color: #000000 !important;
   }
 
